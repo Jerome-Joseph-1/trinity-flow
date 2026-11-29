@@ -10,7 +10,7 @@ export function SiteHeader() {
       <nav aria-label="Main">
         <Link href="/pricing">Pricing</Link>
         <a href={SITE.github} rel="noopener">GitHub</a>
-        <form action={signInWithGoogle}><button className="site-signin">Sign in</button></form>
+        <form action={signInWithGoogle}><button type="submit" className="site-signin">Sign in</button></form>
         <Link href="/app" className="btn pri sm">Open the app</Link>
       </nav>
     </header>
