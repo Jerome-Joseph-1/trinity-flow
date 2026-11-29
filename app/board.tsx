@@ -135,6 +135,8 @@ export function Board({ readOnly, query, filter, onOpen, onAddAt, onDropFiles, o
           onOpen();
         }}
         onNodeClick={onOpen} onEdgeClick={onOpen} onNodeDoubleClick={onOpen} onEdgeDoubleClick={onOpen}
+        // A real hand moves the pointer a pixel or two while clicking; still count that as a click, not a drag.
+        nodeClickDistance={4} nodeDragThreshold={4} paneClickDistance={4}
         zoomOnDoubleClick={false} panOnScroll selectionOnDrag panOnDrag={[1]}
         onDelete={({ nodes: n, edges: e }) => onDelete(n.length + e.length)}
         deleteKeyCode={readOnly ? null : ['Backspace', 'Delete']}
