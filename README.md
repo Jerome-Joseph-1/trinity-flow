@@ -14,7 +14,7 @@ Free and open source under the [MIT licence](LICENSE). Every feature works on yo
 
 You need Docker with Compose. Pick how people get in:
 
-- **Single user (no sign-in):** leave the Google settings empty. The app opens straight away with one account and keeps everything on your server. Anyone who can reach it can use it, so run it on your own machine, a private network, or behind your own access control (a VPN or a reverse proxy with a login).
+- **Single user (no sign-in):** leave the Google settings empty (with `SELF_HOSTED=true`, the default in `.env.example`). The app opens straight away with one account and keeps everything on your server. Anyone who can reach it can use it, so run it on your own machine, a private network, or behind your own access control (a VPN or a reverse proxy with a login).
 - **Google sign-in:** fill in the Google settings below. Everyone gets their own private account.
 
 1. **Get the code and settings**
@@ -49,7 +49,9 @@ You need Docker with Compose. Pick how people get in:
 
 | Variable | Purpose |
 |---|---|
-| `SELF_HOSTED` | `true` opens the app at `/` instead of the public site and pricing pages. |
+| `SELF_HOSTED` | `true` opens the app at `/` instead of the public site, pricing and legal pages. Together with an empty `AUTH_GOOGLE_ID`, it turns on single-user mode. |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_SECRET` | Google sign-in with a private account per person. Leave empty for single-user mode. |
+| `SINGLE_USER_NAME` | The name shown in single-user mode (default "Owner"). |
 | `STORAGE_LIMIT_MB` | Storage per account, counting text and images (default 500). |
 | `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Any S3-compatible storage works (SeaweedFS, MinIO, Cloudflare R2, AWS S3, Backblaze B2). With an external service, drop the `storage` services from `docker-compose.yml`, and allow `PUT` with the `content-type` header from your app's origin in the bucket's CORS settings. |
 | `DATABASE_URL` | Any PostgreSQL 14+ (set automatically for the bundled one). |
