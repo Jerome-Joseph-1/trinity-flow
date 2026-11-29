@@ -1,0 +1,293 @@
+'use client';
+import { useState } from 'react';
+import dynamic from 'next/dynamic';
+import { DropdownMenu } from 'radix-ui';
+import {
+  AlignLeft, ArrowLeft, ArrowRight, Calendar, ChevronDown, Eye, EyeOff, Flag, Minimize2, Globe, Link2, Maximize2, MoreHorizontal, Plus, Tag, Trash2, User, X,
+} from 'lucide-react';
+import { useBoard } from '@/lib/store';
+import {
+  COLORS, KINDS, MAX_PINNED, SECTION_TYPES, SHAPES, STATUSES,
+  MARKERS, type CardData, type CardNode, type Kind, type Marker, type Section, type Shape, type Status,
+EDGE_COLORS, type EdgeColor,
+} from '@/lib/types';
+import { STATUS_ICON } from './board';
+import { Tip } from './ui';
+import { MarkerGlyph } from './marker';
+import { notePlain, wordCount } from '@/lib/note-text';
+
+// The editor is loaded only when a card with a note is open.
+const NotePreviewBody = dynamic(() => import('./note-editor').then((m) => m.NotePreviewBody), { ssr: false });
+const NoteDialog = dynamic(() => import('./note-editor').then((m) => m.NoteDialog), { ssr: false });
+
+function Note({ s, set, cardTitle, readOnly }: { s: Section; set: (p: Partial<Section>) => void; cardTitle: string; readOnly?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const text = s.text ?? '';
+  const words = wordCount(text);
+  const show = (e: React.MouseEvent) => { e.preventDefault(); setOpen(true); };
+  return (
+    <>
+      <div className={`docp${text.trim() ? '' : ' empty'}`}>
+        {text.trim() ? <div className="docp-body"><NotePreviewBody text={text} /></div> : <span className="muted">{readOnly ? 'Empty' : 'Write a note…'}</span>}
+        <div className="docp-f">{words > 0 && <span>{words} word{words === 1 ? '' : 's'}</span>}<Maximize2 size={14} className="push" /></div>
+        {/* A link, not a button, so it still opens on read-only boards (where the form is disabled). */}
+        <a href="#note" className="docp-open" aria-label={`Open ${s.title}`} title={notePlain(text).slice(0, 80) || undefined} onClick={show} />
+      </div>
+      {open && <NoteDialog text={text} readOnly={readOnly} cardTitle={cardTitle} sectionTitle={s.title} onChange={(t) => set({ text: t })} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+const LABELS = ['supports', 'contradicts', 'employed by', 'appears in', 'occurred before', 'reported by', 'owns', 'about'];
+const FIELDS: Partial<Record<Kind, [keyof CardData, string, typeof User, string?][]>> = {
+  event: [['date', 'Date', Calendar, 'date']],
+  source: [['author', 'Author', User], ['publisher', 'Publisher', Globe], ['url', 'URL', Link2, 'url'], ['published', 'Published', Calendar, 'date'], ['accessed', 'Accessed', Calendar, 'date'], ['reference', 'Page or time', AlignLeft]],
+  document: [['excerpt', 'Excerpt', AlignLeft], ['reference', 'Page or time', AlignLeft], ['url', 'URL', Link2, 'url'], ['published', 'Date', Calendar, 'date']],
+  image: [['author', 'Taken by', User], ['date', 'Date', Calendar, 'date'], ['url', 'Source URL', Link2, 'url']],
+  person: [['url', 'Profile URL', Link2, 'url']],
+  org: [['url', 'Website', Link2, 'url']],
+};
+const SHAPE_ICON: Record<Shape, string> = { card: 'shape-card', circle: 'shape-circle', square: 'shape-square', pill: 'shape-pill' };
+const uid = () => crypto.randomUUID().slice(0, 8);
+// Items added in this session take the cursor; existing empty items don't when the panel opens.
+const fresh = new Set<string>();
+const newItem = () => { const id = uid(); fresh.add(id); return { id, text: '', done: false }; };
+const freshTitles = new Set<string>();
+/** Call when a card is created: its title takes the cursor the first time the panel shows it. */
+export const focusTitleNext = (id: string) => { freshTitles.add(id); };
+/** Focuses an element when it mounts, once, if `id` is waiting in `pending`. */
+const focusOnce = (pending: Set<string>, id: string) => (el: HTMLElement | null) => { if (el && pending.delete(id)) el.focus(); };
+
+function Row({ icon: Icon, label, children }: { icon: React.ComponentType<{ size?: number }>; label: string; children: React.ReactNode }) {
+  return <div className="prow"><span className="k"><Icon size={16} />{label}</span><div className="v">{children}</div></div>;
+}
+
+export function Inspector({ readOnly, onClose, onFocus }: { readOnly?: boolean; onClose: () => void; onFocus: (id: string) => void }) {
+  const { nodes, edges, updateNode, updateEdge, onEdgesChange, onNodesChange } = useBoard();
+  const node = nodes.find((n) => n.selected);
+  const edge = !node ? edges.find((e) => e.selected) : undefined;
+  if (!node && !edge) return null;
+  const title = (id: string) => nodes.find((n) => n.id === id)?.data.title || 'Untitled';
+  const close = <Tip label="Close  Esc"><button className="ib" onClick={onClose} aria-label="Close"><X size={16} /></button></Tip>;
+
+  if (edge) return (
+    <aside className="inspector" aria-label="Connection">
+      <div className="insp-h"><span className="kind-btn static">Connection</span><span className="grow" />
+        {!readOnly && <Tip label="Delete  ⌫"><button className="ib" onClick={() => onEdgesChange([{ type: 'remove', id: edge.id }])} aria-label="Delete connection"><Trash2 size={16} /></button></Tip>}{close}</div>
+      <fieldset className="insp-b" disabled={readOnly}>
+        <div className="crow static"><span className="ell">{title(edge.source)}</span><ArrowRight size={16} /><span className="ell">{title(edge.target)}</span></div>
+        <div className="sec2">
+          <label className="sec2-h" htmlFor="edge-label">Label</label>
+          <input id="edge-label" className="input" value={String(edge.label ?? '')} placeholder="e.g. supports"
+            onChange={(e) => updateEdge(edge.id, { label: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && onClose()} />
+          <div className="suggest">{LABELS.map((l) => <button key={l} className="chip btn-chip" onClick={() => updateEdge(edge.id, { label: l })}>{l}</button>)}</div>
+        </div>
+        <div className="sec2">
+          <span className="sec2-h">Colour</span>
+          <div className="dots" role="radiogroup" aria-label="Line colour">
+            {(Object.keys(COLORS) as EdgeColor[]).map((c) => {
+              const on = ((edge.data?.color as EdgeColor) ?? 'none') === c;
+              return <button key={c} role="radio" aria-checked={on} aria-label={COLORS[c]} title={COLORS[c]} className={`dot line${on ? ' on' : ''}`} style={{ background: EDGE_COLORS[c] }} onClick={() => updateEdge(edge.id, { data: { ...edge.data, color: c === 'none' ? undefined : c } })} />;
+            })}
+          </div>
+        </div>
+      </fieldset>
+    </aside>
+  );
+
+  const n = node!;
+  const d = n.data;
+  const update = (patch: Partial<CardData>) => updateNode(n.id, patch);
+  const KindIcon = KINDS[d.kind].icon;
+  return (
+    <aside className="inspector" aria-label="Card details">
+      <div className="insp-h">
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger asChild><button className="kind-btn"><KindIcon size={16} />{KINDS[d.kind].label}<ChevronDown size={14} /></button></DropdownMenu.Trigger>
+          <DropdownMenu.Portal><DropdownMenu.Content className="menu" align="start" sideOffset={4}>
+            {(Object.keys(KINDS) as Kind[]).map((k) => {
+              const Icon = KINDS[k].icon;
+              return <DropdownMenu.Item key={k} className="mi" onSelect={() => update({ kind: k, status: k === 'claim' ? d.status ?? 'question' : undefined })}><Icon size={16} />{KINDS[k].label}</DropdownMenu.Item>;
+            })}
+          </DropdownMenu.Content></DropdownMenu.Portal>
+        </DropdownMenu.Root>
+        <span className="grow" />
+        {!readOnly && <Tip label={d.start ? 'Start card (board opens here)' : 'Set as start card'}><button className={`ib${d.start ? ' eye on' : ''}`} aria-pressed={!!d.start} aria-label="Start here" onClick={() => useBoard.getState().setStart(d.start ? null : n.id)}><Flag size={16} /></button></Tip>}
+        {!readOnly && <Tip label="Delete  ⌫"><button className="ib" onClick={() => onNodesChange([{ type: 'remove', id: n.id }])} aria-label="Delete card"><Trash2 size={16} /></button></Tip>}
+        {close}
+      </div>
+
+      <fieldset className="insp-b" disabled={readOnly}>
+        <textarea key={n.id} className="insp-t" rows={Math.max(1, Math.ceil((d.title.length + 1) / 30))} value={d.title} placeholder="Untitled" ref={readOnly ? undefined : focusOnce(freshTitles, n.id)} onChange={(e) => update({ title: e.target.value })} aria-label="Title" />
+        {d.kind === 'image' && d.src && <img className="insp-img" src={d.src} alt={d.summary || d.title} />}
+        {d.kind === 'claim' && (
+          <div className="seg4" role="radiogroup" aria-label="Claim status">
+            {(Object.keys(STATUSES) as Status[]).map((s) => {
+              const Icon = STATUS_ICON[s];
+              return <button key={s} role="radio" aria-checked={d.status === s} className={d.status === s ? `on st-text-${s}` : ''} onClick={() => update({ status: s })}><Icon size={14} />{s === 'question' ? 'Question' : STATUSES[s]}</button>;
+            })}
+          </div>
+        )}
+
+        <div className="plist">
+          <Row icon={AlignLeft} label={d.kind === 'image' ? 'Caption' : 'Summary'}>
+            <input className="bare" value={d.summary ?? ''} placeholder={d.kind === 'image' ? 'Add a caption' : 'Add a one-line summary'} onChange={(e) => update({ summary: e.target.value })} />
+          </Row>
+          <Row icon={Tag} label="Tags"><Tags tags={d.tags ?? []} onChange={(tags) => update({ tags })} /></Row>
+          {FIELDS[d.kind]?.map(([key, label, icon, type]) => (
+            <Row key={key} icon={icon} label={label}>
+              <input className="bare" type={type ?? 'text'} value={(d[key] as string) ?? ''} placeholder="Empty" onChange={(e) => update({ [key]: e.target.value })} />
+            </Row>
+          ))}
+          <Row icon={() => <span className="shape-k" />} label="Shape">
+            <div className="shape-t" role="radiogroup" aria-label="Shape">
+              {(Object.keys(SHAPES) as Shape[]).map((s) => (
+                <Tip key={s} label={SHAPES[s]}><button role="radio" aria-checked={(d.shape ?? 'card') === s} aria-label={SHAPES[s]} className={(d.shape ?? 'card') === s ? 'on' : ''} onClick={() => update({ shape: s })}><span className={SHAPE_ICON[s]} /></button></Tip>
+              ))}
+              {n.height && <Tip label="Back to the default size"><button className="btn sm push" onClick={() => useBoard.getState().resetSize([n.id])}><Minimize2 size={14} />Reset size</button></Tip>}
+            </div>
+          </Row>
+          <Row icon={() => <span className={`dot tint-${d.color ?? 'none'}`} />} label="Colour">
+            <div className="dots" role="radiogroup" aria-label="Colour">
+              {(Object.keys(COLORS) as (keyof typeof COLORS)[]).map((c) => (
+                <button key={c} role="radio" aria-checked={(d.color ?? 'none') === c} aria-label={COLORS[c]} title={COLORS[c]} className={`dot tint-${c}${(d.color ?? 'none') === c ? ' on' : ''}`} onClick={() => update({ color: c })} />
+              ))}
+            </div>
+          </Row>
+        </div>
+
+        <Sections sections={d.sections ?? []} onChange={(sections) => update({ sections })} cardTitle={d.title} readOnly={readOnly} />
+
+        <div className="sec2">
+          <div className="sec2-h">Connections
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild><button className="btn sm push"><Plus size={14} />Connect</button></DropdownMenu.Trigger>
+              <DropdownMenu.Portal><DropdownMenu.Content className="menu scroll" align="end" sideOffset={4}>
+                <DropdownMenu.Label className="m-label">Connect to…</DropdownMenu.Label>
+                {nodes.filter((o) => o.id !== n.id).map((o) => (
+                  <DropdownMenu.Item key={o.id} className="mi" onSelect={() => useBoard.getState().onConnect({ source: n.id, target: o.id, sourceHandle: 'r', targetHandle: 'l' })}>
+                    <span className="ell">{o.data.title || 'Untitled'}</span>
+                  </DropdownMenu.Item>
+                ))}
+              </DropdownMenu.Content></DropdownMenu.Portal>
+            </DropdownMenu.Root>
+          </div>
+          <Links node={n} edges={edges} title={title} onFocus={onFocus} />
+        </div>
+      </fieldset>
+    </aside>
+  );
+}
+
+function Links({ node, edges, title, onFocus }: { node: CardNode; edges: ReturnType<typeof useBoard.getState>['edges']; title: (id: string) => string; onFocus: (id: string) => void }) {
+  const links = edges.filter((e) => e.source === node.id || e.target === node.id);
+  if (!links.length) return <p className="muted">Drag from a dot on the card’s edge to another card, or use Connect.</p>;
+  return <>{links.map((e) => {
+    const out = e.source === node.id, other = out ? e.target : e.source;
+    return <button key={e.id} className="crow" onClick={() => onFocus(other)}>
+      {out ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}{e.label ? <span className="lab">{String(e.label)}</span> : null}<span className="ell">{title(other)}</span>
+    </button>;
+  })}</>;
+}
+
+function Tags({ tags, onChange }: { tags: string[]; onChange: (t: string[]) => void }) {
+  const [draft, setDraft] = useState('');
+  const add = () => { const t = draft.trim(); if (t && !tags.includes(t)) onChange([...tags, t]); setDraft(''); };
+  return (
+    <div className="tags">
+      {tags.map((t) => <span key={t} className="chip">{t}<button aria-label={`Remove ${t}`} onClick={() => onChange(tags.filter((x) => x !== t))}><X size={12} /></button></span>)}
+      <input className="bare" value={draft} placeholder={tags.length ? '' : 'Add a tag'} onChange={(e) => setDraft(e.target.value)} onBlur={add}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(); } if (e.key === 'Backspace' && !draft && tags.length) onChange(tags.slice(0, -1)); }} />
+    </div>
+  );
+}
+
+function Sections({ sections, onChange, cardTitle, readOnly }: { sections: Section[]; onChange: (s: Section[]) => void; cardTitle: string; readOnly?: boolean }) {
+  const pinned = sections.filter((s) => s.pinned).length;
+  const set = (id: string, patch: Partial<Section>) => onChange(sections.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+  return (
+    <div className="sec2">
+      <div className="sec2-h">Sections{sections.length > 0 && <span className="push muted">{pinned} of {MAX_PINNED} on card</span>}</div>
+      {sections.map((s) => {
+        const Icon = SECTION_TYPES[s.type].icon;
+        const canPin = s.pinned || pinned < MAX_PINNED;
+        return (
+          <div key={s.id} className="sect">
+            <div className="sect-h"><Icon size={16} />
+              <input className="bare sect-t" value={s.title} onChange={(e) => set(s.id, { title: e.target.value })} aria-label="Section name" />
+              <Tip label={s.pinned ? 'Shown on card' : canPin ? 'Show on card' : `Up to ${MAX_PINNED} sections can show on a card`}>
+                <button className={`ib sm eye${s.pinned ? ' on' : ''}`} aria-pressed={!!s.pinned} aria-label="Show on card" disabled={!canPin} onClick={() => set(s.id, { pinned: !s.pinned })}>{s.pinned ? <Eye size={15} /> : <EyeOff size={15} />}</button>
+              </Tip>
+              <DropdownMenu.Root>
+                <DropdownMenu.Trigger asChild><button className="ib sm" aria-label="Section options"><MoreHorizontal size={15} /></button></DropdownMenu.Trigger>
+                <DropdownMenu.Portal><DropdownMenu.Content className="menu" align="end">
+                  <DropdownMenu.Item className="mi danger" onSelect={() => onChange(sections.filter((x) => x.id !== s.id))}><Trash2 size={16} />Delete section</DropdownMenu.Item>
+                </DropdownMenu.Content></DropdownMenu.Portal>
+              </DropdownMenu.Root>
+            </div>
+            <div className="sect-b">{s.type === 'text' ? <Note s={s} set={(p) => set(s.id, p)} cardTitle={cardTitle} readOnly={readOnly} /> : <SectionEditor s={s} set={(p) => set(s.id, p)} />}</div>
+          </div>
+        );
+      })}
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild><button className="btn addsec"><Plus size={14} />Add section</button></DropdownMenu.Trigger>
+        <DropdownMenu.Portal><DropdownMenu.Content className="menu" align="center" sideOffset={4}>
+          {(Object.keys(SECTION_TYPES) as Section['type'][]).map((t) => {
+            const Icon = SECTION_TYPES[t].icon;
+            return <DropdownMenu.Item key={t} className="mi" onSelect={() => onChange([...sections, { id: uid(), type: t, title: SECTION_TYPES[t].label, ...((t === 'checklist' || t === 'points') && { items: [] }), ...(t === 'points' && { marker: 'dot' as Marker }) }])}><Icon size={16} />{SECTION_TYPES[t].label}</DropdownMenu.Item>;
+          })}
+        </DropdownMenu.Content></DropdownMenu.Portal>
+      </DropdownMenu.Root>
+    </div>
+  );
+}
+
+function SectionEditor({ s, set }: { s: Section; set: (p: Partial<Section>) => void }) {
+  if (s.type === 'link') return <input className="input" type="url" value={s.url ?? ''} placeholder="https://" onChange={(e) => set({ url: e.target.value })} />;
+  if (s.type === 'points') return <Points s={s} set={set} />;
+  if (s.type !== 'checklist') return <textarea className={`notes${s.type === 'quote' ? ' quote' : ''}`} value={s.text ?? ''} placeholder={s.type === 'quote' ? 'Paste the passage' : 'Write something…'} onChange={(e) => set({ text: e.target.value })} />;
+  const items = s.items ?? [];
+  const setItems = (next: typeof items) => set({ items: next });
+  return (
+    <div className="checklist">
+      {items.map((it, i) => (
+        <div key={it.id} className={`chk${it.done ? ' done' : ''}`}>
+          <input type="checkbox" aria-label={`Done: ${it.text || `item ${i + 1}`}`} checked={it.done} onChange={(e) => setItems(items.map((x) => (x.id === it.id ? { ...x, done: e.target.checked } : x)))} />
+          <input className="bare" value={it.text} aria-label={`Item ${i + 1}`} ref={focusOnce(fresh, it.id)} onChange={(e) => setItems(items.map((x) => (x.id === it.id ? { ...x, text: e.target.value } : x)))}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') { e.preventDefault(); const next = [...items]; next.splice(i + 1, 0, newItem()); setItems(next); }
+              if (e.key === 'Backspace' && !it.text) { e.preventDefault(); setItems(items.filter((x) => x.id !== it.id)); }
+            }} />
+        </div>
+      ))}
+      <button className="btn sm add-item" onClick={() => setItems([...items, newItem()])}><Plus size={14} />Add item</button>
+    </div>
+  );
+}
+
+function Points({ s, set }: { s: Section; set: (p: Partial<Section>) => void }) {
+  const items = s.items ?? [];
+  const marker = s.marker ?? 'dot';
+  const setItems = (next: typeof items) => set({ items: next });
+  return (
+    <div className="checklist">
+      <div className="markers" role="radiogroup" aria-label="Marker">
+        {(Object.keys(MARKERS) as Marker[]).map((m) => (
+          <Tip key={m} label={MARKERS[m]}><button role="radio" aria-checked={marker === m} aria-label={MARKERS[m]} className={marker === m ? 'on' : ''} onClick={() => set({ marker: m })}>
+            {m === 'none' ? <span className="mk-none-icon">Aa</span> : <MarkerGlyph marker={m} i={0} size={13} />}</button></Tip>
+        ))}
+      </div>
+      {items.map((it, i) => (
+        <div key={it.id} className="pt">
+          <MarkerGlyph marker={marker} i={i} />
+          <input className="bare" value={it.text} aria-label={`Point ${i + 1}`} ref={focusOnce(fresh, it.id)} onChange={(e) => setItems(items.map((x) => (x.id === it.id ? { ...x, text: e.target.value } : x)))}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') { e.preventDefault(); const next = [...items]; next.splice(i + 1, 0, newItem()); setItems(next); }
+              if (e.key === 'Backspace' && !it.text) { e.preventDefault(); setItems(items.filter((x) => x.id !== it.id)); }
+            }} />
+        </div>
+      ))}
+      <button className="btn sm add-item" onClick={() => setItems([...items, newItem()])}><Plus size={14} />Add point</button>
+    </div>
+  );
+}

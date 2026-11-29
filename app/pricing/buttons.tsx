@@ -1,0 +1,28 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { signInForCheckout } from '../actions';
+import { Spinner, SubmitButton } from '../ui';
+
+/** Checkout is a navigation; show a spinner while Polar's page loads. */
+export function PlanButton({ plan, label }: { plan: 'monthly' | 'yearly'; label: string }) {
+  const [busy, setBusy] = useState(false);
+  return <a className="btn pri" href={`/api/billing/checkout?plan=${plan}`} aria-busy={busy} onClick={() => setBusy(true)}>{busy && <Spinner />}{label}</a>;
+}
+
+/** Shown when the checkout route sent someone back because they need to sign in, or billing isn't set up yet. */
+export function CheckoutNotice() {
+  const [state, setState] = useState<{ plan?: string; unavailable?: boolean }>({});
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    setState({ plan: q.get('signin') ?? undefined, unavailable: q.get('billing') === 'unavailable' });
+  }, []);
+  if (state.unavailable) return <div className="banner warn" role="status">Subscriptions aren’t open yet. Everything is free in the meantime.</div>;
+  if (!state.plan) return null;
+  return (
+    <form action={signInForCheckout} className="banner" role="status">
+      <input type="hidden" name="plan" value={state.plan} />
+      <span>Sign in first so your storage is linked to your account. You’ll go straight to checkout after.</span>
+      <SubmitButton className="btn pri sm push">Sign in with Google</SubmitButton>
+    </form>
+  );
+}

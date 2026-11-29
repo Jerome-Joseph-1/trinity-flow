@@ -1,0 +1,62 @@
+import type { Edge, Node } from '@xyflow/react';
+import { AlignLeft, Building2, Calendar, FileText, Image, Link2, List, ListChecks, MapPin, MessageSquareText, Quote, StickyNote, User } from 'lucide-react';
+
+export const KINDS = {
+  note: { label: 'Note', icon: StickyNote },
+  person: { label: 'Person', icon: User },
+  org: { label: 'Organization', icon: Building2 },
+  place: { label: 'Place', icon: MapPin },
+  event: { label: 'Event', icon: Calendar },
+  claim: { label: 'Claim', icon: MessageSquareText },
+  source: { label: 'Source', icon: Link2 },
+  document: { label: 'Document', icon: FileText },
+  image: { label: 'Image', icon: Image },
+} as const;
+export type Kind = keyof typeof KINDS;
+
+export const STATUSES = {
+  verified: 'Verified',
+  alleged: 'Alleged',
+  hypothesis: 'Hypothesis',
+  question: 'Open question',
+} as const;
+export type Status = keyof typeof STATUSES;
+
+export const SHAPES = { card: 'Card', circle: 'Circle', square: 'Rounded square', pill: 'Pill' } as const;
+export type Shape = keyof typeof SHAPES;
+
+export const COLORS = { none: 'None', blue: 'Blue', green: 'Green', amber: 'Amber', red: 'Red', purple: 'Purple' } as const;
+/** Line colours for connections: the same names as card colours, strong enough to read as a thin line. */
+export const EDGE_COLORS: Record<keyof typeof COLORS, string> = { none: '#A9A59B', blue: '#2E5BD8', green: '#2F8A55', amber: '#B7791F', red: '#CC4436', purple: '#7652D6' };
+export type EdgeColor = keyof typeof COLORS;
+
+export const SECTION_TYPES = {
+  checklist: { label: 'Checklist', icon: ListChecks },
+  points: { label: 'Points', icon: List },
+  text: { label: 'Text', icon: AlignLeft },
+  quote: { label: 'Quote', icon: Quote },
+  link: { label: 'Link', icon: Link2 },
+} as const;
+export const MAX_PINNED = 3;
+export type ChecklistItem = { id: string; text: string; done: boolean };
+export const MARKERS = { dot: 'Dots', number: 'Numbers', tick: 'Ticks', cross: 'Crosses', none: 'No marker' } as const;
+export type Marker = keyof typeof MARKERS;
+export type Section = { id: string; type: keyof typeof SECTION_TYPES; title: string; text?: string; url?: string; items?: ChecklistItem[]; marker?: Marker; pinned?: boolean };
+
+export type CardData = {
+  kind: Kind;
+  title: string;
+  summary?: string;
+  sections?: Section[];
+  start?: boolean; // the card the board opens on
+  tags?: string[];
+  status?: Status;
+  shape?: Shape;
+  color?: keyof typeof COLORS;
+  date?: string;
+  src?: string; // image
+  author?: string; publisher?: string; url?: string; published?: string; accessed?: string; reference?: string; excerpt?: string; // source/document
+};
+export type CardNode = Node<CardData, 'card'>;
+export type Project = { id: string; name: string; nodes: CardNode[]; edges: Edge[]; updatedAt?: number; example?: boolean; shared?: string };
+export type Desk = { name: string; symbol: string; logo?: string; seeded?: string[] };

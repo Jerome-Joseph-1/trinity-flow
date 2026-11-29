@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+<rect width="640" height="400" fill="#E9E5DA"/>
+<path d="M0 230 C120 210 200 260 300 240 C400 220 470 280 640 250 L640 400 L0 400Z" fill="#C9D6DA"/>
+<path d="M260 400 C280 330 330 300 420 290 L640 286 L640 400Z" fill="#BCCBD0"/>
+<g fill="#D9D3C4"><rect x="40" y="60" width="90" height="60"/><rect x="150" y="50" width="70" height="80"/><rect x="240" y="70" width="110" height="50"/><rect x="380" y="40" width="80" height="90"/><rect x="480" y="60" width="120" height="60"/><rect x="60" y="140" width="140" height="50"/><rect x="230" y="140" width="90" height="60"/><rect x="350" y="150" width="130" height="50"/></g>
+<g stroke="#FFFFFF" stroke-width="6" fill="none"><path d="M0 135 H640"/><path d="M225 0 V215"/><path d="M470 0 V215"/></g>
+<path d="M300 380 C340 330 400 310 520 300" fill="none" stroke="#5E7C86" stroke-width="2" stroke-dasharray="7 6"/>
+<rect x="430" y="232" width="120" height="20" fill="#A99F8B"/>
+<circle cx="490" cy="270" r="9" fill="#2E5BD8" stroke="#fff" stroke-width="3"/>
+<text x="508" y="276" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#2B2A27">Pier 7</text>
+<text x="40" y="380" font-family="Arial, sans-serif" font-size="12" fill="#5E7C86" letter-spacing="2">SOUTH BASIN</text>
+</svg>

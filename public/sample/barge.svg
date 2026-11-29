@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+<rect width="640" height="400" fill="#DDE3E5"/>
+<rect width="640" height="120" fill="#E7EBEC"/>
+<path d="M0 196 L70 178 L150 188 L240 166 L330 182 L420 162 L520 180 L640 170 L640 214 L0 214Z" fill="#B8C3C5"/>
+<path d="M0 206 L120 196 L260 204 L380 194 L520 202 L640 196 L640 218 L0 218Z" fill="#A6B2B4"/>
+<g stroke="#8E9A9C" stroke-width="3" fill="none"><path d="M470 196 L470 120 L540 120"/><path d="M470 140 L520 120"/><path d="M90 200 L90 140 L140 140"/></g>
+<rect y="216" width="640" height="184" fill="#7F9399"/>
+<g stroke="#93A6AB" stroke-width="2" opacity=".8"><path d="M20 240 H120"/><path d="M200 252 H300"/><path d="M420 236 H560"/><path d="M60 330 H200"/><path d="M380 350 H520"/><path d="M240 376 H330"/></g>
+<rect x="540" y="196" width="100" height="22" fill="#5E676A"/>
+<g fill="#4E5659"><rect x="552" y="218" width="6" height="60"/><rect x="584" y="218" width="6" height="64"/><rect x="616" y="218" width="6" height="58"/></g>
+<path d="M120 268 L500 268 L478 318 L146 318 Z" fill="#3D484C"/>
+<rect x="120" y="258" width="380" height="12" fill="#2F383B"/>
+<text x="182" y="302" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#E6E9E8">NORTHPIER MARINE</text>
+<rect x="160" y="226" width="70" height="34" fill="#C9A23E"/>
+<rect x="170" y="234" width="18" height="12" fill="#3D484C"/>
+<g stroke="#C9A23E" stroke-width="5" fill="none" stroke-linecap="round"><path d="M300 258 L300 150"/><path d="M300 150 L420 196"/><path d="M300 170 L388 200"/></g>
+<path d="M420 196 L420 232" stroke="#2F383B" stroke-width="2"/>
+<rect x="410" y="232" width="20" height="16" fill="#2F383B"/>
+<path d="M146 318 L478 318 L470 330 L154 330Z" fill="#6E8187" opacity=".7"/>
+</svg>

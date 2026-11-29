@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 620" width="480" height="620">
+<rect width="480" height="620" fill="#E9E6DE"/>
+<rect x="28" y="24" width="424" height="572" fill="#FCFBF7" stroke="#DAD6CB"/>
+<text x="60" y="72" font-family="Georgia, serif" font-size="13" letter-spacing="1.5" fill="#3B3A36">MARLOW PORT AUTHORITY</text>
+<text x="60" y="96" font-family="Arial, sans-serif" font-size="11" fill="#6E6B63">BID EVALUATION — SOUTH BASIN DREDGING · CONFIDENTIAL</text>
+<rect x="60" y="110" width="360" height="1.5" fill="#3B3A36"/>
+<g fill="#CFCBC0"><rect x="60" y="132" width="350" height="6"/><rect x="60" y="148" width="320" height="6"/><rect x="60" y="164" width="340" height="6"/><rect x="60" y="180" width="200" height="6"/></g>
+<g font-family="Arial, sans-serif" font-size="11" fill="#3B3A36">
+<rect x="60" y="208" width="360" height="22" fill="#F1EFE8"/>
+<text x="68" y="223">Bidder</text><text x="230" y="223">Cost</text><text x="330" y="223">Readiness</text>
+<text x="68" y="248">Kessler D&amp;M</text><text x="230" y="248">$38.6M</text><text x="330" y="248">9.1</text>
+<text x="68" y="270">Hale Marine</text><text x="230" y="270">$34.4M</text><text x="330" y="270">7.4</text>
+<text x="68" y="292">Orca Civil</text><text x="230" y="292">$36.0M</text><text x="330" y="292">6.8</text>
+</g>
+<g fill="none" stroke="#E2DED4"><path d="M60 256 H420"/><path d="M60 278 H420"/><path d="M60 300 H420"/></g>
+<rect x="56" y="324" width="330" height="16" fill="#F3E3A1"/>
+<g fill="#CFCBC0"><rect x="60" y="329" width="320" height="6"/><rect x="60" y="352" width="350" height="6"/><rect x="60" y="368" width="310" height="6"/><rect x="60" y="384" width="340" height="6"/><rect x="60" y="400" width="180" height="6"/><rect x="60" y="428" width="350" height="6"/><rect x="60" y="444" width="300" height="6"/><rect x="60" y="460" width="330" height="6"/></g>
+<text x="60" y="560" font-family="Arial, sans-serif" font-size="10" fill="#8C897F">Page 6 of 14</text>
+</svg>

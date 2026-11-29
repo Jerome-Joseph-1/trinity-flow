@@ -1,0 +1,150 @@
+'use client';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
+import {
+  Background, BackgroundVariant, ConnectionMode, Controls, Handle, MarkerType, NodeResizer, Position, ReactFlow,
+  useReactFlow, type Edge, type NodeProps, type XYPosition,
+} from '@xyflow/react';
+import { AlertTriangle, Check, CircleCheck, CircleHelp, Flag, Lightbulb, Link2 } from 'lucide-react';
+import { goToStart, useBoard } from '@/lib/store';
+import { notePlain } from '@/lib/note-text';
+import { MarkerGlyph } from './marker';
+import { filterCount, matches, type Filter } from '@/lib/filter';
+import { KINDS, MAX_PINNED, STATUSES, type CardNode, type Section, type Status, EDGE_COLORS, type EdgeColor } from '@/lib/types';
+
+export const STATUS_ICON = { verified: CircleCheck, alleged: AlertTriangle, hypothesis: Lightbulb, question: CircleHelp };
+export function StatusBadge({ status }: { status: Status }) {
+  const Icon = STATUS_ICON[status];
+  return <span className={`st st-${status}`}><Icon size={13} />{STATUSES[status]}</span>;
+}
+
+// Up to MAX_PINNED sections the user chose to show on the card face.
+function Pinned({ s }: { s: Section }) {
+  if (s.type === 'checklist') {
+    const items = s.items ?? [];
+    return <div className="pin"><span className="pin-t">{s.title} · {items.filter((i) => i.done).length}/{items.length}</span>
+      {items.slice(0, 4).map((i) => <span key={i.id} className={`pin-i${i.done ? ' done' : ''}`}><span className={`mini-cb${i.done ? ' on' : ''}`}>{i.done && <Check size={9} strokeWidth={3} />}</span>{i.text}</span>)}</div>;
+  }
+  if (s.type === 'points') {
+    const items = (s.items ?? []).filter((i) => i.text);
+    return items.length ? <div className="pin"><span className="pin-t">{s.title}</span>
+      {items.slice(0, 5).map((i, n) => <span key={i.id} className="pin-i"><MarkerGlyph marker={s.marker} i={n} size={11} />{i.text}</span>)}
+      {items.length > 5 && <span className="pin-more">+{items.length - 5} more</span>}</div> : null;
+  }
+  if (s.type === 'link') return s.url ? <div className="pin"><span className="pin-i"><Link2 size={12} />{s.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]}</span></div> : null;
+  const text = s.type === 'quote' ? s.text : notePlain(s.text);
+  return text ? <div className="pin"><span className="pin-t">{s.title}</span><span className={s.type === 'quote' ? 'pin-q' : 'pin-x'}>{text}</span></div> : null;
+}
+
+const fmtDate = (d?: string) => d && new Date(`${d}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+
+const initials = (t: string) => t.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const sides = [['t', Position.Top], ['r', Position.Right], ['b', Position.Bottom], ['l', Position.Left]] as const;
+
+// On a resized card the summary takes the remaining height; clamp it to the lines that fit there.
+function useFitLines(active: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!active) { el.style.webkitLineClamp = ''; return; }
+    const fit = () => { el.style.webkitLineClamp = String(Math.max(1, Math.floor(el.clientHeight / Number.parseFloat(getComputedStyle(el).lineHeight)))); };
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    fit();
+    return () => ro.disconnect();
+  }, [active]);
+  return ref;
+}
+
+const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNode>) {
+  const sized = useBoard((st) => !!st.nodes.find((n) => n.id === id)?.height); // set only by resizing
+  const fitRef = useFitLines(sized);
+  const Icon = KINDS[data.kind].icon;
+  const shape = data.shape ?? 'card';
+  const handles = <>{sides.map(([id, pos]) => <Handle key={id} id={id} type="source" position={pos} />)}{data.start && <span className="start-tag"><Flag size={12} />Start here</span>}</>;
+
+  // The caption hangs below the shape, so the bottom connection point sits under the caption instead of under the shape.
+  if (shape === 'circle' || shape === 'square') return (
+    <div className={`node-c ${shape}`}>
+      {sides.filter(([id]) => id !== 'b').map(([id, pos]) => <Handle key={id} id={id} type="source" position={pos} />)}
+      {data.start && <span className="start-tag"><Flag size={12} />Start here</span>}
+      <div className={`disc tint-${data.color ?? 'none'}`}>{initials(data.title) || <Icon size={20} />}</div>
+      <div className="node-c-label"><div className="nm"><span>{data.title}</span></div>{data.summary && <div className="sub"><span>{data.summary}</span></div>}
+        <Handle id="b" type="source" position={Position.Bottom} /></div>
+    </div>
+  );
+  if (shape === 'pill') return <div className={`node-p tint-${data.color ?? 'none'}`}>{handles}<Icon size={16} />{data.title}</div>;
+
+  return (
+    <div className={`card tint-${data.color ?? 'none'}${sized ? ' sized' : ''}`}>
+      <NodeResizer isVisible={selected} minWidth={160} minHeight={72} lineClassName="rs-line" handleClassName="rs-handle" />
+      {handles}
+      {data.kind === 'image' && data.src && <div className="card-img"><img src={data.src} alt={data.summary || data.title} loading="lazy" draggable={false} /></div>}
+      <div className="card-h"><Icon size={16} /><div className="card-t">{data.title || 'Untitled'}</div></div>
+      {(data.date || data.published) && <div className="card-m">{fmtDate(data.date || data.published)}</div>}
+      {data.status ? <div className="card-f"><StatusBadge status={data.status} /></div>
+        : data.excerpt ? <div className="card-q" ref={fitRef}>“{data.excerpt}”{data.reference && ` ${data.reference}`}</div>
+        : data.summary && data.kind !== 'image' ? <div className="card-s" ref={fitRef}>{data.summary}</div> : null}
+      {data.sections?.filter((x) => x.pinned).slice(0, MAX_PINNED).map((x) => <Pinned key={x.id} s={x} />)}
+    </div>
+  );
+});
+const nodeTypes = { card: CardView };
+
+const edgeDefaults: Partial<Edge> = { labelBgPadding: [6, 3], labelBgBorderRadius: 10, labelShowBg: true };
+const edgeLook = (e: Edge) => {
+  const color = EDGE_COLORS[(e.data?.color as EdgeColor) ?? 'none'] ?? EDGE_COLORS.none;
+  return { markerEnd: { type: MarkerType.Arrow, width: 16, height: 16, color }, style: { stroke: color } };
+};
+
+export function Board({ readOnly, query, filter, onOpen, onAddAt, onDropFiles, onDelete }: {
+  readOnly?: boolean; query: string; filter: Filter;
+  onOpen: () => void;
+  onAddAt: (p: XYPosition) => void;
+  onDropFiles: (files: File[], p: XYPosition) => void;
+  onDelete: (count: number) => void;
+}) {
+  const { nodes, edges, onNodesChange, onEdgesChange, onConnect } = useBoard();
+  const rf = useReactFlow();
+
+  // Search and filters dim (or hide) non-matching cards in place.
+  const filtering = !!query.trim() || filterCount(filter) > 0;
+  const shownNodes = useMemo(() => nodes.map((n) => ({ ...n, className: !filtering ? '' : matches(n, filter, query) ? 'match' : filter.hide ? 'dim gone' : 'dim' })), [nodes, query, filter, filtering]);
+  const dimmed = new Set(shownNodes.filter((n) => n.className === 'dim').map((n) => n.id));
+  const shownEdges = edges.map((e) => ({ ...edgeDefaults, ...e, ...edgeLook(e), className: dimmed.has(e.source) || dimmed.has(e.target) ? (filter.hide ? 'dim gone' : 'dim') : '' }));
+
+  return (
+    <div className="board" onDoubleClick={(e) => !readOnly && (e.target as Element).classList.contains('react-flow__pane') && onAddAt(rf.screenToFlowPosition({ x: e.clientX, y: e.clientY }))}
+      onDragOver={(e) => e.preventDefault()} onDrop={(e) => {
+      const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/'));
+      if (!files.length || readOnly) return;
+      e.preventDefault();
+      onDropFiles(files, rf.screenToFlowPosition({ x: e.clientX, y: e.clientY }));
+    }}>
+      <ReactFlow
+        nodes={shownNodes} edges={shownEdges} nodeTypes={nodeTypes}
+        onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
+        onConnect={(c) => { onConnect(c); onOpen(); }}
+        connectionMode={ConnectionMode.Loose}
+        onConnectEnd={(e, s) => {
+          // Dropping anywhere on a card connects to the side facing the source.
+          const target = (e.target as Element).closest('.react-flow__node')?.getAttribute('data-id');
+          if (s.isValid || !s.fromNode || !target || target === s.fromNode.id) return;
+          const dx = rf.getNode(target)!.position.x - s.fromNode.position.x;
+          onConnect({ source: s.fromNode.id, sourceHandle: s.fromHandle?.id ?? null, target, targetHandle: dx >= 0 ? 'l' : 'r' });
+          onOpen();
+        }}
+        onNodeClick={onOpen} onEdgeClick={onOpen} onNodeDoubleClick={onOpen} onEdgeDoubleClick={onOpen}
+        zoomOnDoubleClick={false} panOnScroll selectionOnDrag panOnDrag={[1]}
+        onDelete={({ nodes: n, edges: e }) => onDelete(n.length + e.length)}
+        deleteKeyCode={readOnly ? null : ['Backspace', 'Delete']}
+        nodesDraggable={!readOnly} nodesConnectable={!readOnly} multiSelectionKeyCode="Shift"
+        onInit={(inst) => goToStart(inst, 0) || inst.fitView({ maxZoom: 1, padding: 0.15 })} minZoom={0.2} maxZoom={2}
+        proOptions={{ hideAttribution: true }}
+      >
+        <Background variant={BackgroundVariant.Dots} gap={22} size={2.4} color="#C9C4B8" />
+        <Controls position="bottom-right" showInteractive={false} fitViewOptions={{ maxZoom: 1, padding: 0.15 }} />
+      </ReactFlow>
+    </div>
+  );
+}
