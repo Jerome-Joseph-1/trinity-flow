@@ -146,7 +146,9 @@ export async function withUser(handler: (user: User) => Promise<Response>) {
 // Limits. Free accounts get 500 MB of cloud storage, Pro 50 GB. Text gets a 50 MB allowance past the
 // limit so typing never stops abruptly; images and new files stop exactly at the limit.
 const MB = 1024 * 1024;
-export const FREE_LIMIT = Number(process.env.STORAGE_LIMIT_MB || 500) * MB;
+// Self-hosted copies have no storage limit (only the server's disk) unless STORAGE_LIMIT_MB sets one.
+export const UNLIMITED = process.env.SELF_HOSTED === 'true' && !process.env.STORAGE_LIMIT_MB;
+export const FREE_LIMIT = UNLIMITED ? Number.MAX_SAFE_INTEGER : Number(process.env.STORAGE_LIMIT_MB || 500) * MB;
 export const PRO_LIMIT = Number(process.env.PRO_STORAGE_LIMIT_GB || 50) * 1024 * MB;
 export const TEXT_ALLOWANCE = 50 * MB;
 export const CARD_TEXT_CAP = 100 * 1024;

@@ -40,7 +40,7 @@ export function Account({ user, onDesk, compact }: { user: { name: string; image
       <DropdownMenu.Trigger asChild><button className="av-btn" aria-label="Account">{user.image ? <img src={user.image} alt="" /> : user.name[0]}</button></DropdownMenu.Trigger>
       <DropdownMenu.Portal><DropdownMenu.Content className="menu" align="end" sideOffset={6}>
         <DropdownMenu.Label className="m-label">{user.name}</DropdownMenu.Label>
-        <StorageBar />
+        <StorageBar inMenu />
         <DropdownMenu.Separator className="m-sep" />
         <DropdownMenu.Item className="mi" asChild><a href="/app/settings"><Settings2 size={16} />Settings and storage</a></DropdownMenu.Item>
         <DropdownMenu.Item className="mi" onSelect={onDesk}><Settings2 size={16} />Desk name and symbol</DropdownMenu.Item>
@@ -69,9 +69,10 @@ export function Thumb({ preview }: { preview: Preview | null }) {
   );
 }
 
-export function StorageBar() {
-  const { used, limit } = useQuota();
-  if (used === null) return null;
+export function StorageBar({ inMenu }: { inMenu?: boolean }) {
+  const { used, limit, unlimited } = useQuota();
+  if (used === null || (unlimited && inMenu)) return null;
+  if (unlimited) return <div className="storage-t"><span>Storage</span><span>{mb(used)} used</span></div>;
   const pct = Math.min(100, (used / limit) * 100);
   return (
     <div className="storage" role="group" aria-label="Storage">

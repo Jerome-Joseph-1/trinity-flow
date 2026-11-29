@@ -73,7 +73,7 @@ export function Settings({ user }: { user: User }) {
           <h1 className="set-h1">Settings</h1>
           {message && <div className={`banner ${message.error ? 'error' : ''}`} role="status">{message.text}</div>}
 
-          {user && (
+          {user && !(quota.unlimited && !quota.billing) && (
             <section className="set-sec" id="plan">
               <h2>Plan</h2>
               {quota.used === null ? <p className="muted"><Spinner /> Loading…</p> : quota.plan === 'pro' ? (
@@ -121,7 +121,7 @@ export function Settings({ user }: { user: User }) {
                       setPicked([]); await Promise.all([loadStorage(), refreshUsage()]);
                       return `Deleted. Freed ${mb((await res.json()).freed)}.`;
                     })}>{busy === 'delete-images' ? <Spinner /> : <Trash2 size={16} />}Delete {picked.length || ''} selected</button>
-                    {picked.length > 0 && quota.used !== null && <span className="muted">Frees {mb(pickedSize)}. You’d be at {mb(Math.max(0, quota.used - pickedSize))} of {mb(quota.limit)}.</span>}
+                    {picked.length > 0 && quota.used !== null && <span className="muted">Frees {mb(pickedSize)}.{!quota.unlimited && ` You’d be at ${mb(Math.max(0, quota.used - pickedSize))} of ${mb(quota.limit)}.`}</span>}
                   </div>
                 </>}
               </>}

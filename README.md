@@ -52,7 +52,7 @@ You need Docker with Compose. Pick how people get in:
 | `SELF_HOSTED` | `true` opens the app at `/` instead of the public site, pricing and legal pages. Together with an empty `AUTH_GOOGLE_ID`, it turns on single-user mode. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_SECRET` | Google sign-in with a private account per person. Leave empty for single-user mode. |
 | `SINGLE_USER_NAME` | The name shown in single-user mode (default "Owner"). |
-| `STORAGE_LIMIT_MB` | Storage per account, counting text and images (default 500). |
+| `STORAGE_LIMIT_MB` | Optional storage cap per account in MB, counting text and images. Empty means no limit. |
 | `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Any S3-compatible storage works (SeaweedFS, MinIO, Cloudflare R2, AWS S3, Backblaze B2). With an external service, drop the `storage` services from `docker-compose.yml`, and allow `PUT` with the `content-type` header from your app's origin in the bucket's CORS settings. |
 | `DATABASE_URL` | Any PostgreSQL 14+ (set automatically for the bundled one). |
 

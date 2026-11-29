@@ -6,7 +6,7 @@ export const SAFE_IMAGE_TYPES = Object.keys(UPLOAD_TYPES);
 export const isSafeImage = (f: File) => !!UPLOAD_TYPES[f.type]?.includes(extOf(f.name));
 
 type Quota = {
-  used: number | null; limit: number; dialog: boolean; billing?: boolean;
+  used: number | null; limit: number; dialog: boolean; billing?: boolean; unlimited?: boolean;
   plan?: 'free' | 'pro'; source?: 'subscription' | 'grant'; status?: string; periodEnd?: string | null; cancelAtPeriodEnd?: boolean; graceEnds?: string | null;
 };
 export const useQuota = create<Quota>(() => ({ used: null, limit: 500 * 1024 * 1024, dialog: false }));
