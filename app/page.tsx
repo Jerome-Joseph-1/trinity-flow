@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { Check, Cloud, Monitor, Server } from 'lucide-react';
 import { currentPrices } from '@/lib/billing';
 import { FREE_STORAGE, LAUNCH_UNTIL, PLANS, PRO_STORAGE, SITE, fmtDate } from '@/lib/plans';
 import { FAQ, JsonLd, SiteFooter, SiteHeader } from './site';
+import { AccountAction } from './site-auth';
 
 export const metadata: Metadata = {
   title: { absolute: 'Askedin Flow · An open-source research board for independent researchers' },
@@ -17,6 +18,18 @@ const SELF_HOST = `${SITE.github}#self-hosting-with-docker`;
 
 const Calendar = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>;
 const Doc = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg>;
+
+function Where({ icon, name, what, rows, action }: { icon: React.ReactNode; name: string; what: string; rows: [string, string][]; action: React.ReactNode }) {
+  return (
+    <div>
+      <span className="ic" aria-hidden="true">{icon}</span>
+      <h3>{name}</h3>
+      <p className="what">{what}</p>
+      <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <div className="act">{action}</div>
+    </div>
+  );
+}
 
 function Plan({ name, forWho, price, per, note, cta, rows, pro }: {
   name: string; forWho: string; price: string; per?: string; note: string; cta: React.ReactNode; rows: [string, string][]; pro?: boolean;
@@ -109,10 +122,16 @@ export default async function Landing() {
         <section className="lp-band">
           <div className="lp-wrap">
             <h2>Where your boards are stored</h2>
-            <div className="lp-cols" style={{ marginTop: 40 }}>
-              <div className="lp-col"><h3>This browser</h3><p>No account. Nothing leaves your device.</p></div>
-              <div className="lp-col"><h3>Your account</h3><p>Sign in with Google to sync privately across devices and share read-only links.</p><p className="meta">{FREE_STORAGE} free · {PRO_STORAGE} with Pro</p></div>
-              <div className="lp-col"><h3>Your server</h3><p>Self-host the whole app with Docker. MIT licensed.</p><pre className="lp-code">docker compose --profile app up -d</pre></div>
+            <div className="lp-where">
+              <Where icon={<Monitor size={22} strokeWidth={1.75} />} name="This browser" what="Open the app and start. Boards stay on this device."
+                rows={[['Sign-in', 'None'], ['Storage', 'This device'], ['Share links', 'Sign in to share']]}
+                action={<Link href="/app">Open the app →</Link>} />
+              <Where icon={<Cloud size={22} strokeWidth={1.75} />} name="Your account" what="Private boards that follow you to every device."
+                rows={[['Sign-in', 'Google'], ['Storage', `${FREE_STORAGE} free · ${PRO_STORAGE} Pro`], ['Share links', 'Read-only']]}
+                action={<AccountAction />} />
+              <Where icon={<Server size={22} strokeWidth={1.75} />} name="Your server" what="The whole app on your own machine, under the MIT licence."
+                rows={[['Sign-in', 'Google, or none'], ['Storage', 'Your own disk'], ['Share links', 'Read-only']]}
+                action={<><pre className="lp-code">docker compose --profile app up -d</pre><a href={SELF_HOST} rel="noopener">Setup guide →</a></>} />
             </div>
           </div>
         </section>

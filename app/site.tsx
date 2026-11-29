@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { signInWithGoogle } from './actions';
+import { HeaderSignIn } from './site-auth';
 import { FREE_STORAGE, LAUNCH_UNTIL, PLANS, PRO_STORAGE, SITE, fmtDate } from '@/lib/plans';
 
 // Shared pieces of the public site (server components, fully static).
@@ -10,7 +10,7 @@ export function SiteHeader() {
       <nav aria-label="Main">
         <Link href="/pricing">Pricing</Link>
         <a href={SITE.github} rel="noopener">GitHub</a>
-        <form action={signInWithGoogle}><button type="submit" className="site-signin">Sign in</button></form>
+        <HeaderSignIn />
         <Link href="/app" className="btn pri sm">Open the app</Link>
       </nav>
     </header>
