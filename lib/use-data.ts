@@ -5,7 +5,7 @@ import { EXAMPLES, makeProject } from './templates';
 import { summaryOf, type ProjectSummary } from './preview';
 import type { Desk, Project } from './types';
 
-export type User = { name: string; email: string; image?: string | null } | null;
+export type User = { name: string; email: string; image?: string | null; local?: boolean } | null;
 
 /** Desk, the first page of project summaries and the examples for the current storage mode. First run seeds the examples. */
 export function useData(user: User) {

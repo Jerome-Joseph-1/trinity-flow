@@ -28,7 +28,7 @@ export function DeskSymbol({ desk, size = 22 }: { desk: Desk; size?: number }) {
 }
 
 /** Signed in: avatar menu. Signed out: a quiet "this browser only" marker and a sign-in button. */
-export function Account({ user, onDesk, compact }: { user: { name: string; image?: string | null } | null; onDesk: () => void; compact?: boolean }) {
+export function Account({ user, onDesk, compact }: { user: { name: string; image?: string | null; local?: boolean } | null; onDesk: () => void; compact?: boolean }) {
   if (!user) return (
     <>
       {!compact && <Tip label="Signed out: projects are stored in this browser only"><span className="local-pill"><HardDrive size={14} />This browser only</span></Tip>}
@@ -44,7 +44,7 @@ export function Account({ user, onDesk, compact }: { user: { name: string; image
         <DropdownMenu.Separator className="m-sep" />
         <DropdownMenu.Item className="mi" asChild><a href="/app/settings"><Settings2 size={16} />Settings and storage</a></DropdownMenu.Item>
         <DropdownMenu.Item className="mi" onSelect={onDesk}><Settings2 size={16} />Desk name and symbol</DropdownMenu.Item>
-        <DropdownMenu.Item className="mi" onSelect={() => signOutUser()}><LogOut size={16} />Sign out</DropdownMenu.Item>
+        {!user.local && <DropdownMenu.Item className="mi" onSelect={() => signOutUser()}><LogOut size={16} />Sign out</DropdownMenu.Item>}
       </DropdownMenu.Content></DropdownMenu.Portal>
     </DropdownMenu.Root>
   );

@@ -12,7 +12,10 @@ Free and open source under the [MIT licence](LICENSE). Every feature works on yo
 
 ## Self-hosting with Docker
 
-You need Docker with Compose, and a Google OAuth client for sign-in.
+You need Docker with Compose. Pick how people get in:
+
+- **Single user (no sign-in):** leave the Google settings empty. The app opens straight away with one account and keeps everything on your server. Anyone who can reach it can use it, so run it on your own machine, a private network, or behind your own access control (a VPN or a reverse proxy with a login).
+- **Google sign-in:** fill in the Google settings below. Everyone gets their own private account.
 
 1. **Get the code and settings**
 
@@ -24,8 +27,7 @@ You need Docker with Compose, and a Google OAuth client for sign-in.
 
 2. **Fill in `.env`**
 
-   - `AUTH_SECRET`: a random value, e.g. from `openssl rand -base64 33`.
-   - `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`: create an OAuth client (type *Web application*) in Google Cloud Console › APIs & Services › Credentials. Add `<your URL>/api/auth/callback/google` as an authorised redirect URI, e.g. `http://localhost:3000/api/auth/callback/google`.
+   - For Google sign-in only: `AUTH_SECRET` (a random value, e.g. from `openssl rand -base64 33`) and `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`: create an OAuth client (type *Web application*) in Google Cloud Console › APIs & Services › Credentials. Add `<your URL>/api/auth/callback/google` as an authorised redirect URI, e.g. `http://localhost:3000/api/auth/callback/google`.
    - `S3_PUBLIC_ENDPOINT`: the address browsers use to reach storage on port 8333. `http://localhost:8333` works on your own machine; on a server use its address, e.g. `http://192.168.1.20:8333` or `https://files.example.com` behind a proxy.
    - Change `POSTGRES_PASSWORD`, and change the storage secret in **both** `.env` (`S3_SECRET_ACCESS_KEY`) and `docker/s3.json`.
 

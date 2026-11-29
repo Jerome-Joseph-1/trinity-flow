@@ -159,7 +159,7 @@ export function Settings({ user }: { user: User }) {
             )}
           </section>
 
-          {user && (
+          {user && !user.local && (
             <section className="set-sec danger" id="delete">
               <h2>Delete account</h2>
               <p>Deletes every project, image and share link from our servers right away. Download everything first if you want a copy. If you have an active subscription, cancel it in Manage billing first.</p>
