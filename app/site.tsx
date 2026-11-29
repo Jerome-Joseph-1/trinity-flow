@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { signInWithGoogle } from './actions';
 import { FREE_STORAGE, LAUNCH_UNTIL, PLANS, PRO_STORAGE, SITE, fmtDate } from '@/lib/plans';
 
 // Shared pieces of the public site (server components, fully static).
@@ -9,6 +10,7 @@ export function SiteHeader() {
       <nav aria-label="Main">
         <Link href="/pricing">Pricing</Link>
         <a href={SITE.github} rel="noopener">GitHub</a>
+        <form action={signInWithGoogle}><button className="site-signin">Sign in</button></form>
         <Link href="/app" className="btn pri sm">Open the app</Link>
       </nav>
     </header>
@@ -31,10 +33,10 @@ export const FAQ: [string, string][] = [
   ['Is it really free?', `Yes. Every feature is free. Work stays in your browser without an account, or sign in for ${FREE_STORAGE} of private cloud storage. Pro only adds storage.`],
   ['What does Pro pay for?', `Storage, and nothing else: ${PRO_STORAGE} for your projects and images, kept in sync across devices. No feature is locked behind it.`],
   ['Can I host it myself?', 'Yes, and we encourage it. Askedin Flow is open source. Run it with your own database and storage and it costs you nothing.'],
-  ['Who can see my research?', 'Only you. Projects are private unless you share a read-only link, and you can delete that link at any time.'],
-  ['Can I get my data out?', 'Always. Settings › Download everything gives you a zip of every project and image, readable without the app and importable into a self-hosted copy.'],
-  ['What happens if I stop paying?', `Nothing is deleted or locked. If you’re over the free ${FREE_STORAGE}, you can still open, export and delete everything; new uploads pause until you’re under the limit.`],
-  ['Is there a team plan?', 'Not yet. Teams are coming soon, so you can research together on shared boards.'],
+  ['Who can see my research?', 'Only you. A board is private unless you create a read-only link, which you can delete at any time.'],
+  ['Can I get my data out?', 'Yes. Settings › Download everything gives you a zip of every board and image, which you can import into any copy of the app.'],
+  ['What happens if I stop paying?', `Pro stays on until the end of the period you paid for, then your account moves to Free (${FREE_STORAGE}). Nothing is deleted. If you’re using more than ${FREE_STORAGE}, every board still opens and you can export, share and delete as usual. New image uploads stop until you’re back under ${FREE_STORAGE}, and text can grow by up to 50 MB more so you’re never cut off mid-note. If a payment fails, Pro stays on for 14 days while you update your card.`],
+  ['Is there a team plan?', 'Not yet. Shared boards are next on the list.'],
   ['Can I cancel anytime?', 'Yes, from Manage billing. You keep Pro until the end of the period you’ve paid for.'],
 ];
 
