@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { signInForCheckout } from '../actions';
 import { Spinner, SubmitButton } from '../ui';
 
-/** Checkout is a navigation; show a spinner while Polar's page loads. */
+/** Checkout is a navigation; show a spinner while the checkout page loads. */
 export function PlanButton({ plan, label }: { plan: 'monthly' | 'yearly'; label: string }) {
   const [busy, setBusy] = useState(false);
   return <a className="btn pri" href={`/api/billing/checkout?plan=${plan}`} aria-busy={busy} onClick={() => setBusy(true)}>{busy && <Spinner />}{label}</a>;

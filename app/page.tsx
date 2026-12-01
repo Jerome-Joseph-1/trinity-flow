@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: 'Add people, events, claims and sources as cards, connect them, and mark what’s verified. Free and open source; pay only if you want cloud storage.',
   alternates: { canonical: '/' },
 };
-export const revalidate = 3600; // prices come from Polar, refreshed hourly
+export const revalidate = 3600; // prices come from the payment provider, refreshed hourly
 
 const LANDING_FAQ = ['Who can see my research?', 'Can I get my data out?', 'What happens if I stop paying?', 'Is there a team plan?'];
 const SELF_HOST = `${SITE.github}#self-hosting-with-docker`;

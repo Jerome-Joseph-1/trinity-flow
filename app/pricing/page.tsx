@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: `Askedin Flow is free and open source. Pro is $${PLANS.monthly.launch}/month for ${PRO_STORAGE} of cloud storage. No feature is paywalled.`,
   alternates: { canonical: '/pricing' },
 };
-export const revalidate = 3600; // prices come from Polar, refreshed hourly
+export const revalidate = 3600; // prices come from the payment provider, refreshed hourly
 
 export default async function Pricing() {
   const price = await currentPrices();
@@ -35,7 +35,7 @@ export default async function Pricing() {
               <ul><li><Check size={16} />Everything in Pro monthly</li><li><Check size={16} />About {Math.round((1 - price.yearly / (price.monthly * 12)) * 100)}% less than monthly</li></ul>
               <PlanButton plan="yearly" label="Go Pro yearly" /></div>
           </div>
-          <p className="muted small">{launchNote} Prices in US dollars; sales tax or VAT is added at checkout where it applies. Payments are handled by Polar, our merchant of record.</p>
+          <p className="muted small">{launchNote} Prices in US dollars; sales tax or VAT is added at checkout where it applies. Payments are handled by Dodo Payments, our merchant of record.</p>
           <p className="muted small">Teams are coming soon. Prefer to run it yourself? <a href={SITE.github} rel="noopener">Self-host for free</a>.</p>
         </section>
         <section className="band"><h2>Questions</h2><dl className="faq">{FAQ.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl></section>

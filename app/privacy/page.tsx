@@ -16,7 +16,7 @@ export default function Privacy() {
       <ul>
         <li><b>Account details</b> from your sign-in provider (Google): your name, email address and profile picture. Used to identify you and contact you about your account. Legal basis: contract.</li>
         <li><b>Your content</b>: projects, cards and uploaded images, stored so you can use them on any device. Legal basis: contract.</li>
-        <li><b>Billing records</b> if you subscribe: plan, status and renewal dates. Polar handles card details and billing addresses; we never see your card number. Legal basis: contract and legal obligations.</li>
+        <li><b>Billing records</b> if you subscribe: plan, status and renewal dates. Dodo Payments handles card details and billing addresses; we never see your card number. Legal basis: contract and legal obligations.</li>
         <li><b>Technical logs</b>: IP addresses and request logs kept by our hosting providers for security and debugging, for up to 30 days. Legal basis: legitimate interest in keeping the service secure.</li>
         <li><b>Usage statistics</b>: anonymous page-view counts from Vercel Web Analytics, which uses no cookies and doesn’t identify you.</li>
       </ul>
@@ -30,12 +30,12 @@ export default function Privacy() {
         <li>Neon (database)</li>
         <li>Cloudflare R2 (image storage)</li>
         <li>Google (sign-in)</li>
-        <li>Polar and its payment partner Stripe (payments, as merchant of record)</li>
+        <li>Dodo Payments (payments, as merchant of record)</li>
       </ul>
       <p>Some of them process data outside your country, including in the United States, under standard contractual safeguards. Shared links show a board to anyone who has the link until you delete it.</p>
 
       <h2>How long we keep it</h2>
-      <p>Account data and content are kept while your account exists. When you delete your account they are removed immediately from the live service and from backups within 30 days. Billing records are kept by Polar as tax law requires.</p>
+      <p>Account data and content are kept while your account exists. When you delete your account they are removed immediately from the live service and from backups within 30 days. Billing records are kept by Dodo Payments as tax law requires.</p>
 
       <h2>Your rights</h2>
       <p>You can access, export, correct and delete your data yourself in Settings, and object to or restrict processing by emailing us. Depending on where you live (for example under the GDPR, UK GDPR, or India’s Digital Personal Data Protection Act), you may also complain to your data protection authority. We reply to requests within 30 days.</p>

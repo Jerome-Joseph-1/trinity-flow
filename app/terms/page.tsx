@@ -26,7 +26,7 @@ export default function Terms() {
       <p>All features are free. The Free plan includes {FREE_STORAGE} of cloud storage. Pro adds {PRO_STORAGE} of cloud storage and priority email support. Storage counts your projects and uploaded images. If you go over your limit, nothing is deleted or locked: you can still view, rearrange, export and delete everything, but new uploads and growth pause until you’re back under the limit.</p>
 
       <h2>6. Payments</h2>
-      <p>Pro is sold through Polar (polar.sh), which acts as our merchant of record and reseller. Polar processes your payment, charges any applicable sales tax or VAT, and issues your receipts; its buyer terms also apply to your purchase. Prices are shown in US dollars before tax. Subscriptions renew automatically every month or year until cancelled. If we change the price of your plan, we’ll email you at least 30 days before the change applies to your next renewal, and you can cancel before then.</p>
+      <p>Pro is sold through Dodo Payments (dodopayments.com), which acts as our merchant of record and reseller. Dodo Payments processes your payment, charges any applicable sales tax or VAT, and issues your receipts; its buyer terms also apply to your purchase. Prices are shown in US dollars before tax. Subscriptions renew automatically every month or year until cancelled. If we change the price of your plan, we’ll email you at least 30 days before the change applies to your next renewal, and you can cancel before then.</p>
       <p>Launch prices are honoured for as long as your subscription stays active. If it ends and you subscribe again later, the price at that time applies.</p>
 
       <h2>7. Cancellation and refunds</h2>
