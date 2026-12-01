@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Check, Cloud, Monitor, Server } from 'lucide-react';
-import { currentPrices } from '@/lib/billing';
+import { billingEnabled, currentPrices } from '@/lib/billing';
 import { FREE_STORAGE, LAUNCH_UNTIL, PLANS, PRO_STORAGE, SITE, fmtDate } from '@/lib/plans';
 import { FAQ, JsonLd, SiteFooter, SiteHeader } from './site';
 import { AccountAction } from './site-auth';
@@ -145,13 +145,13 @@ export default async function Landing() {
                 rows={[['Cloud storage', FREE_STORAGE], ['Boards', 'Unlimited'], ['Features', 'All'], ['Support', 'Email']]} />
               <Plan pro name="Pro" forWho="For large boards, lots of images, or many projects." price={`$${price.monthly}`} per="/month"
                 note={`or $${price.yearly} a year. Launch price, kept while you stay subscribed.`}
-                cta={<Link href="/pricing" className="btn pri">Go Pro</Link>}
+                cta={billingEnabled() ? <Link href="/pricing" className="btn pri">Go Pro</Link> : <span className="btn pri soon" aria-disabled="true">Coming soon</span>}
                 rows={[['Cloud storage', PRO_STORAGE], ['Boards', 'Unlimited'], ['Features', 'All'], ['Support', 'Priority email']]} />
               <Plan name="Self-hosted" forWho="On your own server, with your own database and storage." price="$0" note="MIT licensed. Set up with Docker."
                 cta={<a href={SELF_HOST} className="btn sec" rel="noopener">Read the setup guide</a>}
                 rows={[['Cloud storage', 'Your own'], ['Boards', 'Unlimited'], ['Features', 'All'], ['Support', 'GitHub issues']]} />
             </div>
-            <p className="lp-small">Launch prices apply to subscriptions started before {fmtDate(LAUNCH_UNTIL)}. After that, new subscriptions are ${PLANS.monthly.regular}/month or ${PLANS.yearly.regular}/year. Cancel any time; nothing is deleted.</p>
+            <p className="lp-small">{!billingEnabled() && 'Pro isn’t available yet and will be released soon; every feature works on the free plan today. '}Launch prices apply to subscriptions started before {fmtDate(LAUNCH_UNTIL)}. After that, new subscriptions are ${PLANS.monthly.regular}/month or ${PLANS.yearly.regular}/year. Cancel any time; nothing is deleted.</p>
           </div>
         </section>
 

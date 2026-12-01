@@ -650,3 +650,6 @@ label.btn.disabled{opacity:.6;pointer-events:none}
 .lp-cols,.lp-split,.lp-plans,.lp-faq,.lp-where{grid-template-columns:1fr}.lp-where>div{border-left:0;border-top:1px solid var(--line)}.lp-where>div:first-child{border-top:0}.lp-cols{gap:48px}
 .site-h .site-signin{display:none}
 }
+
+/* A plan that can't be bought yet. */
+.btn.pri.soon,.btn.pri.soon:hover,.plan .btn.pri.soon,.lp-plan .btn.pri.soon{background:var(--surface-3);color:var(--text-2);border-color:var(--line-2);cursor:not-allowed;box-shadow:none}

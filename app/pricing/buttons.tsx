@@ -4,8 +4,9 @@ import { signInForCheckout } from '../actions';
 import { Spinner, SubmitButton } from '../ui';
 
 /** Checkout is a navigation; show a spinner while the checkout page loads. */
-export function PlanButton({ plan, label }: { plan: 'monthly' | 'yearly'; label: string }) {
+export function PlanButton({ plan, label, available }: { plan: 'monthly' | 'yearly'; label: string; available: boolean }) {
   const [busy, setBusy] = useState(false);
+  if (!available) return <span className="btn pri soon" aria-disabled="true">Coming soon</span>;
   return <a className="btn pri" href={`/api/billing/checkout?plan=${plan}`} aria-busy={busy} onClick={() => setBusy(true)}>{busy && <Spinner />}{label}</a>;
 }
 
