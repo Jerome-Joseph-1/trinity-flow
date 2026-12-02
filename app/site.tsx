@@ -8,11 +8,14 @@ export function SiteHeader() {
     <header className="site-h">
       <Link href="/" className="brand"><img src="/icon.svg" alt="" width={24} height={24} />Askedin Flow</Link>
       <nav aria-label="Main">
+        <Link href="/#examples">Examples</Link>
         <Link href="/pricing">Pricing</Link>
         <a href={SITE.github} rel="noopener">GitHub</a>
+      </nav>
+      <div className="site-h-r">
         <HeaderSignIn />
         <Link href="/app" className="btn pri sm">Open the app</Link>
-      </nav>
+      </div>
     </header>
   );
 }

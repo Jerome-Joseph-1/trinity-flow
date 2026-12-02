@@ -4,7 +4,7 @@ import { ContextMenu } from 'radix-ui';
 import { useReactFlow, type XYPosition } from '@xyflow/react';
 import { ArrowLeftRight, Copy, Flag, Minimize2, Image as ImageIcon, Maximize, PanelRight, Plus, Scan, SquareDashedMousePointer, Trash2 } from 'lucide-react';
 import { useBoard } from '@/lib/store';
-import { COLORS, KINDS, SECTION_TYPES, SHAPES, STATUSES, type CardData, type Kind, type Section, type Status } from '@/lib/types';
+import { ARROWS, COLORS, KINDS, LINES, SECTION_TYPES, SHAPES, STATUSES, type CardData, type EdgeData, type Kind, type Section, type Status } from '@/lib/types';
 
 type Target = { type: 'node' | 'edge' | 'pane'; id?: string; at: XYPosition };
 
@@ -81,11 +81,16 @@ export function BoardMenu({ readOnly, children, onOpen, onAdd, onUpload, onDupli
 
           {t.type === 'edge' && t.id && <>
             {item(PanelRight, 'Edit label', onOpen, '↵')}
-            {item(ArrowLeftRight, 'Reverse direction', () => {
-              const e = board.edges.find((x) => x.id === t.id)!;
-              board.updateEdge(e.id, { source: e.target, target: e.source, sourceHandle: e.targetHandle, targetHandle: e.sourceHandle });
-            })}
-            {(() => { const e = board.edges.find((x) => x.id === t.id); return e && sub('Colour', Object.entries(COLORS), (k) => board.updateEdge(e.id, { data: { ...e.data, color: k === 'none' ? undefined : k } }), (e.data?.color as string) ?? 'none'); })()}
+            {item(ArrowLeftRight, 'Swap direction', () => board.swapEdge(t.id!))}
+            {(() => {
+              const e = board.edges.find((x) => x.id === t.id);
+              const d = (e?.data ?? {}) as EdgeData;
+              return e && <>
+                {sub('Colour', Object.entries(COLORS), (k) => board.styleEdge(e.id, { color: k as EdgeData['color'] }), d.color ?? 'none')}
+                {sub('Arrows', Object.entries(ARROWS), (k) => board.styleEdge(e.id, { arrows: k as EdgeData['arrows'] }), d.arrows ?? 'end')}
+                {sub('Line', Object.entries(LINES), (k) => board.styleEdge(e.id, { line: k as EdgeData['line'] }), d.line ?? 'solid')}
+              </>;
+            })()}
             <ContextMenu.Separator className="m-sep" />
             {item(Trash2, 'Delete connection', () => board.onEdgesChange([{ type: 'remove', id: t.id! }]), '⌫', true)}
           </>}

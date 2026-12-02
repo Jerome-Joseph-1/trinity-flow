@@ -3,7 +3,7 @@ import { temporal } from 'zundo';
 import { debounce } from 'throttle-debounce';
 import isEqual from 'fast-deep-equal';
 import { addEdge, applyEdgeChanges, applyNodeChanges, type Connection, type Edge, type EdgeChange, type NodeChange } from '@xyflow/react';
-import type { CardData, CardNode } from './types';
+import type { CardData, CardNode, EdgeData } from './types';
 
 type Board = {
   nodes: CardNode[];
@@ -15,6 +15,8 @@ type Board = {
   addNode: (node: CardNode) => void;
   updateNode: (id: string, data: Partial<CardData>) => void;
   updateEdge: (id: string, patch: Partial<Edge>) => void;
+  styleEdge: (id: string, patch: Partial<EdgeData>) => void;
+  swapEdge: (id: string) => void;
   select: (ids: string[]) => void;
   setStart: (id: string | null) => void;
   resetSize: (ids: string[]) => void;
@@ -41,6 +43,14 @@ export const useBoard = create<Board>()(temporal((set, get) => ({
   addNode: (node) => set({ nodes: [...get().nodes.map((n) => ({ ...n, selected: false })), { ...node, selected: true }], edges: get().edges.map((e) => ({ ...e, selected: false })) }),
   updateNode: (id, data) => set({ nodes: get().nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...data } } : n)) }),
   updateEdge: (id, patch) => set({ edges: get().edges.map((e) => (e.id === id ? { ...e, ...patch } : e)) }),
+  // Default values are stored as absent, so older boards and new ones look the same in the data.
+  styleEdge: (id, patch) => set({ edges: get().edges.map((e) => {
+    if (e.id !== id) return e;
+    const data: Record<string, unknown> = { ...e.data, ...patch };
+    for (const k of Object.keys(data)) if (data[k] === undefined || data[k] === 'none' && k === 'color' || data[k] === 'end' || data[k] === 'solid') delete data[k];
+    return { ...e, data };
+  }) }),
+  swapEdge: (id) => set({ edges: get().edges.map((e) => (e.id === id ? { ...e, source: e.target, target: e.source, sourceHandle: e.targetHandle, targetHandle: e.sourceHandle } : e)) }),
   resetSize: (ids) => set({ nodes: get().nodes.map((n) => (ids.includes(n.id) ? { ...n, width: undefined, height: undefined } : n)) }),
   setStart: (id) => set({ nodes: get().nodes.map((n) => ({ ...n, data: { ...n.data, start: n.id === id ? true : undefined } })) }),
   select: (ids) => set({ nodes: get().nodes.map((n) => ({ ...n, selected: ids.includes(n.id) })), edges: get().edges.map((e) => ({ ...e, selected: false })) }),

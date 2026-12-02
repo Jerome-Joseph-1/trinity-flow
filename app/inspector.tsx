@@ -3,13 +3,13 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { DropdownMenu } from 'radix-ui';
 import {
-  AlignLeft, ArrowLeft, ArrowRight, Calendar, ChevronDown, Eye, EyeOff, Flag, Minimize2, Globe, Link2, Maximize2, MoreHorizontal, Plus, Tag, Trash2, User, X,
+  AlignLeft, ArrowLeft, ArrowLeftRight, ArrowRight, Calendar, ChevronDown, Eye, EyeOff, Flag, Minimize2, Globe, Link2, Maximize2, MoreHorizontal, Plus, Tag, Trash2, User, X,
 } from 'lucide-react';
 import { useBoard } from '@/lib/store';
 import {
   COLORS, KINDS, MAX_PINNED, SECTION_TYPES, SHAPES, STATUSES,
   MARKERS, type CardData, type CardNode, type Kind, type Marker, type Section, type Shape, type Status,
-EDGE_COLORS, type EdgeColor,
+EDGE_COLORS, ARROWS, LINES, type EdgeColor, type EdgeData, type Arrows, type Line,
 } from '@/lib/types';
 import { STATUS_ICON } from './board';
 import { Tip } from './ui';
@@ -47,6 +47,18 @@ const FIELDS: Partial<Record<Kind, [keyof CardData, string, typeof User, string?
   person: [['url', 'Profile URL', Link2, 'url']],
   org: [['url', 'Website', Link2, 'url']],
 };
+/** Small line drawings for the arrow and line pickers. */
+function LineGlyph({ arrows = 'none', dashed }: { arrows?: Arrows; dashed?: boolean }) {
+  const head = (x: number, dir: 1 | -1) => `M${x - 5 * dir} 1.5 ${x} 6l${-5 * dir} 4.5`;
+  return (
+    <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 6h32" strokeDasharray={dashed ? '4 4' : undefined} />
+      {arrows !== 'none' && <path d={head(36, 1)} />}
+      {arrows === 'both' && <path d={head(4, -1)} />}
+    </svg>
+  );
+}
+
 const SHAPE_ICON: Record<Shape, string> = { card: 'shape-card', circle: 'shape-circle', square: 'shape-square', pill: 'shape-pill' };
 const uid = () => crypto.randomUUID().slice(0, 8);
 // Items added in this session take the cursor; existing empty items don't when the panel opens.
@@ -63,7 +75,7 @@ function Row({ icon: Icon, label, children }: { icon: React.ComponentType<{ size
 }
 
 export function Inspector({ readOnly, onClose, onFocus }: { readOnly?: boolean; onClose: () => void; onFocus: (id: string) => void }) {
-  const { nodes, edges, updateNode, updateEdge, onEdgesChange, onNodesChange } = useBoard();
+  const { nodes, edges, updateNode, updateEdge, styleEdge, swapEdge, onEdgesChange, onNodesChange } = useBoard();
   const node = nodes.find((n) => n.selected);
   const edge = !node ? edges.find((e) => e.selected) : undefined;
   if (!node && !edge) return null;
@@ -75,7 +87,8 @@ export function Inspector({ readOnly, onClose, onFocus }: { readOnly?: boolean; 
       <div className="insp-h"><span className="kind-btn static">Connection</span><span className="grow" />
         {!readOnly && <Tip label="Delete  ⌫"><button className="ib" onClick={() => onEdgesChange([{ type: 'remove', id: edge.id }])} aria-label="Delete connection"><Trash2 size={16} /></button></Tip>}{close}</div>
       <fieldset className="insp-b" disabled={readOnly}>
-        <div className="crow static"><span className="ell">{title(edge.source)}</span><ArrowRight size={16} /><span className="ell">{title(edge.target)}</span></div>
+        <div className="crow static ends"><span className="ell">{title(edge.source)}</span><ArrowRight size={16} /><span className="ell">{title(edge.target)}</span>
+          {!readOnly && <Tip label="Swap direction"><button className="ib sm" onClick={() => swapEdge(edge.id)} aria-label="Swap direction"><ArrowLeftRight size={16} /></button></Tip>}</div>
         <div className="sec2">
           <label className="sec2-h" htmlFor="edge-label">Label</label>
           <input id="edge-label" className="input" value={String(edge.label ?? '')} placeholder="e.g. supports"
@@ -87,9 +100,28 @@ export function Inspector({ readOnly, onClose, onFocus }: { readOnly?: boolean; 
           <div className="dots" role="radiogroup" aria-label="Line colour">
             {(Object.keys(COLORS) as EdgeColor[]).map((c) => {
               const on = ((edge.data?.color as EdgeColor) ?? 'none') === c;
-              return <button key={c} role="radio" aria-checked={on} aria-label={COLORS[c]} title={COLORS[c]} className={`dot line${on ? ' on' : ''}`} style={{ background: EDGE_COLORS[c] }} onClick={() => updateEdge(edge.id, { data: { ...edge.data, color: c === 'none' ? undefined : c } })} />;
+              return <button key={c} role="radio" aria-checked={on} aria-label={COLORS[c]} title={COLORS[c]} className={`dot line${on ? ' on' : ''}`} style={{ background: EDGE_COLORS[c] }} onClick={() => styleEdge(edge.id, { color: c })} />;
             })}
           </div>
+        </div>
+        <div className="sec2">
+          <span className="sec2-h" id="edge-arrows">Arrows</span>
+          <div className="opts three" role="radiogroup" aria-labelledby="edge-arrows">
+            {(Object.keys(ARROWS) as Arrows[]).map((a) => {
+              const on = ((edge.data as EdgeData | undefined)?.arrows ?? 'end') === a;
+              return <button key={a} role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => styleEdge(edge.id, { arrows: a as EdgeData['arrows'] })}><LineGlyph arrows={a} />{ARROWS[a]}</button>;
+            })}
+          </div>
+        </div>
+        <div className="sec2">
+          <span className="sec2-h" id="edge-line">Line</span>
+          <div className="opts" role="radiogroup" aria-labelledby="edge-line">
+            {(Object.keys(LINES) as Line[]).map((l) => {
+              const on = ((edge.data as EdgeData | undefined)?.line ?? 'solid') === l;
+              return <button key={l} role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => styleEdge(edge.id, { line: l as EdgeData['line'] })}><LineGlyph dashed={l === 'dashed'} />{LINES[l]}</button>;
+            })}
+          </div>
+          <p className="hint">Use dashed lines for links you haven’t confirmed yet.</p>
         </div>
       </fieldset>
     </aside>

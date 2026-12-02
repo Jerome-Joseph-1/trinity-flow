@@ -1,22 +1,41 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DropdownMenu, Tooltip } from 'radix-ui';
 import { useHotkeys } from 'react-hotkeys-hook';
-import { Globe, HardDrive, MoreHorizontal, Plus, Search, Trash2 } from 'lucide-react';
-import { makeProject } from '@/lib/templates';
+import { ChevronDown, Globe, HardDrive, MoreHorizontal, Plus, Search, Trash2 } from 'lucide-react';
+import { makeProject, TEMPLATES } from '@/lib/templates';
+import { EXAMPLE_META, exampleMeta } from '@/lib/examples-meta';
 import { useData, type User } from '@/lib/use-data';
 import type { ProjectSummary } from '@/lib/preview';
 import { signInWithGoogle } from './actions';
 import { NewProject, Onboarding, Palette, QuotaDialog } from './dialogs';
 import { blockIfFull, mb, refreshUsage, useQuota } from '@/lib/quota';
-import { Account, DeskSymbol, PlanBadge, Spinner, StorageBanner, SubmitButton, Thumb } from './ui';
+import { Account, DeskSymbol, PlanBadge, Spinner, StorageBanner, Thumb } from './ui';
 
 const ago = (t?: number) => {
   if (!t) return '';
   const m = Math.round((Date.now() - t) / 60000);
   return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+};
+
+// The greeting depends on the visitor's clock, so it's worked out in the browser only.
+const noop = () => () => {};
+function useGreeting(name?: string) {
+  return useSyncExternalStore(noop, () => {
+    const h = new Date().getHours();
+    const part = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    return name ? `${part}, ${name}` : part;
+  }, () => '');
+}
+
+// Small drawings for the "Start a board" tiles, one per template.
+const TPL_ART: Record<string, [string, React.ReactNode]> = {
+  blank: ['#F8F7F4', <svg key="b" width="64" height="44" viewBox="0 0 64 44" aria-hidden="true"><rect x="2" y="2" width="60" height="40" rx="8" fill="none" stroke="#C9C5BC" strokeWidth="1.5" strokeDasharray="4 4" /><path d="M32 15v14M25 22h14" stroke="#8C897F" strokeWidth="2" strokeLinecap="round" /></svg>],
+  investigation: ['#FDF6EA', <svg key="i" width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><g stroke="#E2B55C" strokeWidth="1.5"><path d="M60 35 L22 14M60 35 L22 56M60 35 L98 14M60 35 L98 56" /></g><rect x="44" y="26" width="32" height="18" rx="4" fill="#fff" stroke="#D9A24A" strokeWidth="1.5" /><g fill="#fff" stroke="#E3D3B4" strokeWidth="1.5"><rect x="6" y="6" width="28" height="15" rx="4" /><rect x="6" y="49" width="28" height="15" rx="4" /><rect x="86" y="6" width="28" height="15" rx="4" /><rect x="86" y="49" width="28" height="15" rx="4" /></g></svg>],
+  timeline: ['#EAF7F4', <svg key="t" width="130" height="40" viewBox="0 0 130 40" aria-hidden="true"><path d="M8 20h114" stroke="#8ED3C7" strokeWidth="1.5" /><g fill="#fff" stroke="#5CC0B1" strokeWidth="1.5"><rect x="4" y="10" width="28" height="20" rx="4" /><rect x="38" y="10" width="28" height="20" rx="4" /><rect x="72" y="10" width="28" height="20" rx="4" /><rect x="106" y="10" width="20" height="20" rx="4" /></g></svg>],
+  'claim-check': ['#FDEFEC', <svg key="c" width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><g stroke="#EDA196" strokeWidth="1.5"><path d="M60 26 L24 50M60 26 L60 50M60 26 L96 50" /></g><rect x="40" y="6" width="40" height="20" rx="4" fill="#fff" stroke="#E07A6C" strokeWidth="1.5" /><g fill="#fff" stroke="#F0C3BC" strokeWidth="1.5"><rect x="8" y="48" width="32" height="16" rx="4" /><rect x="44" y="48" width="32" height="16" rx="4" /><rect x="80" y="48" width="32" height="16" rx="4" /></g></svg>],
 };
 
 export function Home({ user }: { user: User }) {
@@ -28,6 +47,17 @@ export function Home({ user }: { user: User }) {
   useHotkeys('n', () => setDialog('new'));
 
   useEffect(() => { if (user) void refreshUsage(); }, [user]);
+  const greeting = useGreeting(user?.local ? undefined : user?.name.split(' ')[0]);
+  const opening = useSyncExternalStore(noop, () => new URLSearchParams(window.location.search).has('example'), () => false);
+
+  // /app?example=harbor (from the landing page) opens that example once the examples are loaded.
+  useEffect(() => {
+    if (!examples) return;
+    const slug = new URLSearchParams(window.location.search).get('example');
+    const name = EXAMPLE_META.find((e) => e.slug === slug)?.name;
+    const p = name && examples.find((x) => x.name === name);
+    if (p) router.replace(`/app/p/${p.id}`);
+  }, [examples, router]);
 
   async function create(template: string, name: string) {
     if (user && blockIfFull()) return;
@@ -50,6 +80,16 @@ export function Home({ user }: { user: User }) {
   }
 
   const mine = projects ?? [];
+  const exampleCard = (p: ProjectSummary) => {
+    const m = exampleMeta(p.name);
+    if (!m) return card(p);
+    return (
+      <Link key={p.id} href={`/app/p/${p.id}`} className="pcard ex">
+        <span className="pthumb"><img src={`/landing/ex-${m.slug}.webp`} alt="" loading="lazy" /><span className="chip ptag ex-tag"><i style={{ background: m.dot }} />{m.tag}</span></span>
+        <span className="pbody"><span className="pname ell">{p.name}</span><span className="pdesc">{m.text}</span></span>
+      </Link>
+    );
+  };
   const card = (p: ProjectSummary) => (
     <div key={p.id} className={`pcard${busy === p.id ? ' busy' : ''}`} aria-busy={busy === p.id}>
       {busy === p.id && <span className="pbusy"><Spinner size={20} /></span>}
@@ -66,12 +106,16 @@ export function Home({ user }: { user: User }) {
     </div>
   );
 
+  if (opening && !error) return <div className="page"><div className="loading-board" role="status"><Spinner size={22} />Opening example…</div></div>;
+
   return (
     <Tooltip.Provider delayDuration={300}>
       <div className="page">
         {user && <StorageBanner />}
         <header className="top2">
-          <button className="home-btn" onClick={() => setDialog('desk')} title="Desk name and symbol">{desk && <><DeskSymbol desk={desk} size={24} />{desk.name}</>}</button>
+          <button className="desk-btn" onClick={() => setDialog('desk')} aria-label={desk ? `Desk: ${desk.name}. Change name or symbol` : 'Desk'}>
+            {desk && <><DeskSymbol desk={desk} size={26} /><span className="ell">{desk.name}</span><ChevronDown size={14} className="chev" /></>}
+          </button>
           <div className="top-r">
             <button className="search-btn" onClick={() => setDialog('palette')}><Search size={16} />Search<kbd className="kbd">⌘K</kbd></button>
             {user && <PlanBadge />}
@@ -79,23 +123,36 @@ export function Home({ user }: { user: User }) {
           </div>
         </header>
         <main className="home-in">
-          <div className="home-h"><h1>Projects</h1><button className="btn pri push" onClick={() => setDialog('new')}><Plus size={16} />New project</button></div>
-          {!user && (
-            <div className="banner"><HardDrive size={18} /><span><b>Stored in this browser only.</b> Nothing is sent to a server. Sign in to keep projects in your account.</span>
-              <form action={signInWithGoogle} className="push"><SubmitButton>Sign in with Google</SubmitButton></form></div>
-          )}
+          <div className="hello">
+            <div>
+              <h1>{greeting || '\u00a0'}</h1>
+              {!user && <p className="where"><HardDrive size={16} />Saved in this browser.
+                <form action={signInWithGoogle}><button type="submit" className="link-btn">Sign in</button></form> to keep your boards on every device.</p>}
+            </div>
+            <button className="btn pri lg" onClick={() => setDialog('new')}><Plus size={16} />New project</button>
+          </div>
           {error && <div className="banner error">Couldn’t load projects: {error}</div>}
+
+          <section aria-labelledby="start-h">
+            <h2 className="sec-t" id="start-h">Start a board</h2>
+            <div className="htpls">
+              {TEMPLATES.map((t) => (
+                <button key={t.id} className="htpl" disabled={!!busy} aria-busy={busy === t.id} onClick={() => create(t.id, t.id === 'blank' ? 'Untitled project' : t.name)}>
+                  <span className="pv" style={{ background: TPL_ART[t.id]?.[0] }}>{busy === t.id ? <Spinner size={20} /> : TPL_ART[t.id]?.[1]}</span>
+                  <span className="tx"><b>{t.name}</b><span>{t.description}</span></span>
+                </button>
+              ))}
+            </div>
+          </section>
+
           {!projects && !error && <div className="pgrid" aria-busy="true" aria-label="Loading projects">{[0, 1, 2, 3].map((i) => <div key={i} className="pcard skel"><span className="pthumb" /><span className="pbody"><span className="sk sk-t" /><span className="sk sk-m" /></span></div>)}</div>}
           {projects && (
             <>
-              <section><h2 className="sec-t">Your projects <span>{total || ''}</span></h2>
-                <div className="pgrid">
-                  <button className="pcard pnew" onClick={() => setDialog('new')}><span className="plus"><Plus size={18} /></span>New project</button>
-                  {mine.map(card)}
-                </div>
+              <section aria-labelledby="mine-h"><h2 className="sec-t" id="mine-h">Your projects <span>{total || ''}</span></h2>
+                {mine.length ? <div className="pgrid">{mine.map(card)}</div> : <p className="muted">No projects yet. Pick a starting point above.</p>}
                 {next && <button className="btn sec load-more" onClick={loadMore} disabled={loadingMore} aria-busy={loadingMore}>{loadingMore && <Spinner />}Load more</button>}
               </section>
-              {!!examples?.length && <section><h2 className="sec-t">Examples</h2><div className="pgrid">{examples.map(card)}</div></section>}
+              {!!examples?.length && <section aria-labelledby="ex-h"><h2 className="sec-t" id="ex-h">Examples to explore</h2><div className="pgrid">{examples.map(exampleCard)}</div></section>}
             </>
           )}
         </main>

@@ -18,7 +18,7 @@ import { useData, type User } from '@/lib/use-data';
 import { blockIfFull, isSafeImage, refreshUsage, SAFE_IMAGE_TYPES } from '@/lib/quota';
 import { KINDS, STATUSES, type CardData, type CardNode, type Kind, type Project } from '@/lib/types';
 import { Board } from './board';
-import { FilterBar } from './filter-bar';
+import { FilterMenu } from './filter-bar';
 import { filterCount, NO_FILTER, type Filter } from '@/lib/filter';
 import { BoardMenu } from './board-menu';
 import { focusTitleNext, Inspector } from './inspector';
@@ -47,7 +47,6 @@ function App({ user, projectId, shared }: Props) {
   const [view, setView] = useState<View>('board');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>(NO_FILTER);
-  const [filterOpen, setFilterOpen] = useState(false);
   const [inspector, setInspector] = useState(false);
   const [dialog, setDialog] = useState<null | 'desk' | 'new' | 'palette'>(null);
   const [lightbox, setLightbox] = useState(-1);
@@ -263,7 +262,15 @@ function App({ user, projectId, shared }: Props) {
       <main className="main">
         {user && !readOnly && <StorageBanner />}
         <header className="top2">
-          <Tip label="All projects"><Link href="/app" className="home-btn"><ChevronLeft size={16} className="back" />{desk && <><DeskSymbol desk={desk} size={24} />{desk.name}</>}</Link></Tip>
+          <Tip label="All projects"><Link href="/app" className="ib back-btn" aria-label="All projects"><ChevronLeft size={18} /></Link></Tip>
+          <nav className="bc" aria-label="Breadcrumb">
+            {desk && <Link href="/app" className="bc-desk"><DeskSymbol desk={desk} size={26} /><span className="ell">{desk.name}</span></Link>}
+            <span className="bc-sl" aria-hidden="true">/</span>
+            {project && <input className="bc-t" value={project.name} aria-label="Project name" readOnly={readOnly} size={Math.max(8, project.name.length)}
+              onChange={(e) => setOpened({ ...project, name: e.target.value })}
+              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              onBlur={() => project && save({ ...project, ...snapshot() })} />}
+          </nav>
           {readOnly && <span className="local-pill"><Eye size={14} />View only</span>}
           <div className="top-r">
             <button className="search-btn" onClick={() => setDialog('palette')}><Search size={16} />Search<kbd className="kbd">⌘K</kbd></button>
@@ -279,21 +286,20 @@ function App({ user, projectId, shared }: Props) {
             <Account user={user} onDesk={() => setDialog('desk')} />
           </div>
         </header>
-        <div className="titlebar">
-          {project && <input className="page-t" value={project.name} aria-label="Project name" readOnly={readOnly}
-            onChange={(e) => setOpened({ ...project, name: e.target.value })}
-            onBlur={() => project && save({ ...project, ...snapshot() })} />}
-        </div>
         <div className="viewbar">
-          {VIEWS.map(([id, label, Icon]) => <button key={id} className={`tab${view === id ? ' on' : ''}`} onClick={() => setView(id)}><Icon size={16} />{label}</button>)}
+          <div className="seg" role="tablist" aria-label="View">
+            {VIEWS.map(([id, label, Icon]) => <button key={id} role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}><Icon size={16} />{label}</button>)}
+          </div>
           <div className="vb-r">
             <label className={`field search${query ? ' focus' : ''}`}>
               <Search size={16} /><input ref={searchRef} value={query} onChange={(e) => { setQuery(e.target.value); setView('board'); }} placeholder="Search board" aria-label="Search this board" />
               {query ? <button className="ib xs" onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button> : <kbd className="kbd">⌘F</kbd>}
             </label>
             {hasStart && <Tip label="Go to start  Home"><button className="btn start-btn" onClick={toStart}><Flag size={16} />Go to start</button></Tip>}
-            <Tip label="Filter by type, tag or status"><button className={`btn${filterOpen || filterCount(filter) ? ' on' : ''}`} aria-expanded={filterOpen} onClick={() => setFilterOpen((o) => !o)}>
-              <ListFilter size={16} />Filter{filterCount(filter) > 0 && <span className="n">{filterCount(filter)}</span>}</button></Tip>
+            <FilterMenu filter={filter} setFilter={(f) => { setFilter(f); setView('board'); }} query={query}>
+              <button className={`btn${filterCount(filter) ? ' on' : ''}`} title="Filter by type, tag or status">
+                <ListFilter size={16} />Filter{filterCount(filter) > 0 && <span className="fcount">{filterCount(filter)}</span>}</button>
+            </FilterMenu>
             {!readOnly && <span className="vsep" />}
             {!readOnly && <div className="split">
               <Tip label="New note  N"><button className="btn pri sm" onClick={() => addCard('note')}><Plus size={16} />New card</button></Tip>
@@ -310,7 +316,6 @@ function App({ user, projectId, shared }: Props) {
           </div>
         </div>
 
-        {(filterOpen || filterCount(filter) > 0) && <FilterBar filter={filter} setFilter={(f) => { setFilter(f); setView('board'); }} query={query} onClose={() => { setFilterOpen(false); setFilter(NO_FILTER); }} />}
         <section className="content" ref={boardRef}>
           {!current && <div className="loading-board" role="status"><Spinner size={22} />Opening board…</div>}
           <div className="layer" style={{ visibility: view === 'board' ? 'visible' : 'hidden' }}>

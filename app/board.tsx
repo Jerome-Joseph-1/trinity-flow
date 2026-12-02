@@ -9,7 +9,7 @@ import { goToStart, useBoard } from '@/lib/store';
 import { notePlain } from '@/lib/note-text';
 import { MarkerGlyph } from './marker';
 import { filterCount, matches, type Filter } from '@/lib/filter';
-import { KINDS, MAX_PINNED, STATUSES, type CardNode, type Section, type Status, EDGE_COLORS, type EdgeColor } from '@/lib/types';
+import { KINDS, MAX_PINNED, STATUSES, type CardNode, type Section, type Status, EDGE_COLORS, type EdgeData } from '@/lib/types';
 
 export const STATUS_ICON = { verified: CircleCheck, alleged: AlertTriangle, hypothesis: Lightbulb, question: CircleHelp };
 export function StatusBadge({ status }: { status: Status }) {
@@ -93,8 +93,14 @@ const nodeTypes = { card: CardView };
 
 const edgeDefaults: Partial<Edge> = { labelBgPadding: [6, 3], labelBgBorderRadius: 10, labelShowBg: true };
 const edgeLook = (e: Edge) => {
-  const color = EDGE_COLORS[(e.data?.color as EdgeColor) ?? 'none'] ?? EDGE_COLORS.none;
-  return { markerEnd: { type: MarkerType.Arrow, width: 16, height: 16, color }, style: { stroke: color } };
+  const d = (e.data ?? {}) as EdgeData;
+  const color = EDGE_COLORS[d.color ?? 'none'] ?? EDGE_COLORS.none;
+  const head = { type: MarkerType.Arrow, width: 16, height: 16, color };
+  return {
+    markerEnd: d.arrows === 'none' ? undefined : head,
+    markerStart: d.arrows === 'both' ? head : undefined,
+    style: { stroke: color, strokeDasharray: d.line === 'dashed' ? '6 5' : undefined },
+  };
 };
 
 export function Board({ readOnly, query, filter, onOpen, onAddAt, onDropFiles, onDelete }: {

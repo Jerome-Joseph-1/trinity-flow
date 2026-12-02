@@ -1,44 +1,52 @@
 'use client';
-import { DropdownMenu } from 'radix-ui';
-import { ChevronDown, EyeOff, X } from 'lucide-react';
+import { Popover } from 'radix-ui';
 import { useBoard } from '@/lib/store';
 import { filterCount, matches, NO_FILTER, type Filter } from '@/lib/filter';
-import { KINDS, STATUSES } from '@/lib/types';
+import { KINDS, STATUSES, type Kind } from '@/lib/types';
 
-function Multi({ label, options, value, onChange }: { label: string; options: [string, string][]; value: string[]; onChange: (v: string[]) => void }) {
-  const names = options.filter(([k]) => value.includes(k)).map(([, v]) => v);
-  return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <button className={`btn sm sec fchip${value.length ? ' on' : ''}`}>{label}{names.length > 0 && `: ${names.join(', ')}`}<ChevronDown size={14} /></button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal><DropdownMenu.Content className="menu scroll" align="start" sideOffset={4}>
-        {options.length === 0 && <div className="m-label">Nothing to filter by yet</div>}
-        {options.map(([k, v]) => (
-          <DropdownMenu.CheckboxItem key={k} className="mi" checked={value.includes(k)}
-            onSelect={(e) => { e.preventDefault(); onChange(value.includes(k) ? value.filter((x) => x !== k) : [...value, k]); }}>
-            <span className={`cb${value.includes(k) ? ' on' : ''}`} />{v}
-          </DropdownMenu.CheckboxItem>
-        ))}
-      </DropdownMenu.Content></DropdownMenu.Portal>
-    </DropdownMenu.Root>
-  );
-}
+const STATUS_DOT: Record<string, string> = { verified: '#21643D', alleged: '#B7791F', hypothesis: '#5639A8', question: '#8C897F' };
 
-export function FilterBar({ filter, setFilter, query, onClose }: { filter: Filter; setFilter: (f: Filter) => void; query: string; onClose: () => void }) {
+/** The Filter button and its dropdown: type, claim status and tags, all in one place under the button. */
+export function FilterMenu({ filter, setFilter, query, children }: { filter: Filter; setFilter: (f: Filter) => void; query: string; children: React.ReactNode }) {
   const nodes = useBoard((s) => s.nodes);
+  const count = (pick: (n: (typeof nodes)[number]) => boolean) => nodes.filter(pick).length;
   const tags = [...new Set(nodes.flatMap((n) => n.data.tags ?? []))].sort((a, b) => a.localeCompare(b));
   const shown = nodes.filter((n) => matches(n, filter, query)).length;
   const active = filterCount(filter) > 0 || !!query.trim();
+  const toggle = (key: 'kinds' | 'statuses' | 'tags', v: string) =>
+    setFilter({ ...filter, [key]: filter[key].includes(v) ? filter[key].filter((x) => x !== v) : [...filter[key], v] });
+
+  const row = (key: 'kinds' | 'statuses' | 'tags', v: string, label: React.ReactNode, n: number) => (
+    <label key={v} className="mi fm-row">
+      <input type="checkbox" className="cbx" checked={filter[key].includes(v)} onChange={() => toggle(key, v)} />
+      {label}<span className="end">{n}</span>
+    </label>
+  );
+
   return (
-    <div className="filterbar" role="toolbar" aria-label="Filters">
-      <Multi label="Type" options={Object.entries(KINDS).map(([k, v]) => [k, v.label])} value={filter.kinds} onChange={(kinds) => setFilter({ ...filter, kinds })} />
-      <Multi label="Tag" options={tags.map((t) => [t, t])} value={filter.tags} onChange={(t) => setFilter({ ...filter, tags: t })} />
-      <Multi label="Claim status" options={Object.entries(STATUSES)} value={filter.statuses} onChange={(statuses) => setFilter({ ...filter, statuses })} />
-      <button className={`btn sm${filter.hide ? ' on' : ''}`} aria-pressed={filter.hide} onClick={() => setFilter({ ...filter, hide: !filter.hide })}><EyeOff size={14} />Hide others</button>
-      <span className="push muted">{active ? `${shown} of ${nodes.length} cards match` : `${nodes.length} cards`}</span>
-      {filterCount(filter) > 0 && <button className="btn sm" onClick={() => setFilter(NO_FILTER)}>Clear</button>}
-      <button className="ib sm" onClick={onClose} aria-label="Close filters"><X size={14} /></button>
-    </div>
+    <Popover.Root>
+      <Popover.Trigger asChild>{children}</Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content className="menu fmenu" align="end" sideOffset={6} aria-label="Filter">
+          <div className="fm-h"><b>Filter</b><span className="muted">{active ? `${shown} of ${nodes.length} cards match` : `${nodes.length} cards`}</span>
+            {filterCount(filter) > 0 && <button className="btn sm push" onClick={() => setFilter({ ...NO_FILTER, hide: filter.hide })}>Clear all</button>}</div>
+          <div className="m-label">Type</div>
+          {(Object.keys(KINDS) as Kind[]).map((k) => {
+            const Icon = KINDS[k].icon;
+            return row('kinds', k, <><Icon size={16} />{KINDS[k].label}</>, count((n) => n.data.kind === k));
+          })}
+          <div className="m-sep" />
+          <div className="m-label">Claim status</div>
+          {Object.entries(STATUSES).map(([k, v]) => row('statuses', k, <><span className="fm-dot" style={{ background: STATUS_DOT[k] }} />{v}</>, count((n) => n.data.status === k)))}
+          <div className="m-sep" />
+          <div className="m-label">Tags</div>
+          {tags.length ? tags.map((t) => row('tags', t, t, count((n) => !!n.data.tags?.includes(t)))) : <div className="fm-none">No tags on this board yet</div>}
+          <div className="m-sep" />
+          <label className="mi fm-row">Hide cards that don’t match
+            <span className="end"><input type="checkbox" role="switch" className="switch" checked={filter.hide} onChange={() => setFilter({ ...filter, hide: !filter.hide })} /></span>
+          </label>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

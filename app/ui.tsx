@@ -64,7 +64,10 @@ export function Thumb({ preview }: { preview: Preview | null }) {
       ))}
       {all.map((r, i) => r.circle
         ? <circle key={i} cx={r.x + 32} cy={r.y + 32} r={32} fill="#fff" stroke="#D9D5CC" strokeWidth={sw} />
-        : <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} rx={10} fill="#fff" stroke="#D9D5CC" strokeWidth={sw} />)}
+        : <g key={i}><rect x={r.x} y={r.y} width={r.w} height={r.h} rx={10} fill="#fff" stroke="#D9D5CC" strokeWidth={sw} />
+            {/* A title line and a shorter detail line, so each box reads as a card. */}
+            <rect x={r.x + 14} y={r.y + 16} width={r.w * 0.58} height={10} rx={5} fill="#D9D5CC" />
+            {r.h > 60 && <rect x={r.x + 14} y={r.y + 36} width={r.w * 0.36} height={8} rx={4} fill="#ECE9E3" />}</g>)}
     </svg>
   );
 }

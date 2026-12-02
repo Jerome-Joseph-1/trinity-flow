@@ -29,6 +29,13 @@ export const COLORS = { none: 'None', blue: 'Blue', green: 'Green', amber: 'Ambe
 /** Line colours for connections: the same names as card colours, strong enough to read as a thin line. */
 export const EDGE_COLORS: Record<keyof typeof COLORS, string> = { none: '#A9A59B', blue: '#2E5BD8', green: '#2F8A55', amber: '#B7791F', red: '#CC4436', purple: '#7652D6' };
 export type EdgeColor = keyof typeof COLORS;
+/** Which ends of a connection carry an arrow head. New connections point one way. */
+export const ARROWS = { none: 'None', end: 'One way', both: 'Both ways' } as const;
+export type Arrows = keyof typeof ARROWS;
+export const LINES = { solid: 'Solid', dashed: 'Dashed' } as const;
+export type Line = keyof typeof LINES;
+/** What a connection stores beyond its label. Defaults (grey, one way, solid) are left out. */
+export type EdgeData = { color?: EdgeColor; arrows?: Exclude<Arrows, 'end'>; line?: Exclude<Line, 'solid'> };
 
 export const SECTION_TYPES = {
   checklist: { label: 'Checklist', icon: ListChecks },

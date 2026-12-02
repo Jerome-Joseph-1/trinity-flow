@@ -19,9 +19,9 @@ export function HeaderSignIn() {
   return <form action={signInWithGoogle}><button type="submit" className="site-signin">Sign in</button></form>;
 }
 
-/** "Sign in →" for visitors, "Open the app →" once signed in. */
+/** "Sign in" for visitors, "Open your boards" once signed in. */
 export function AccountAction() {
   const signedIn = useSignedIn();
-  if (signedIn) return <Link href="/app">Open the app →</Link>;
-  return <form action={signInWithGoogle}><button type="submit" className="lp-link" disabled={signedIn === null}>Sign in →</button></form>;
+  if (signedIn) return <Link href="/app" className="btn sec sm">Open your boards</Link>;
+  return <form action={signInWithGoogle}><button type="submit" className="btn sec sm" disabled={signedIn === null}>Sign in</button></form>;
 }

@@ -1,35 +1,36 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Check, Cloud, Monitor, Server } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import { billingEnabled, currentPrices } from '@/lib/billing';
 import { FREE_STORAGE, LAUNCH_UNTIL, PLANS, PRO_STORAGE, SITE, fmtDate } from '@/lib/plans';
-import { FAQ, JsonLd, SiteFooter, SiteHeader } from './site';
+import { JsonLd, SiteFooter, SiteHeader } from './site';
 import { AccountAction } from './site-auth';
+import { EXAMPLE_META as EXAMPLES } from '@/lib/examples-meta';
+import { HeroBoard } from './hero-board';
+import { AccountArt, BrowserArt, ServerArt } from './landing-art';
+import './landing.css';
 
 export const metadata: Metadata = {
   title: { absolute: 'Askedin Flow · An open-source research board for independent researchers' },
-  description: 'Add people, events, claims and sources as cards, connect them, and mark what’s verified. Free and open source; pay only if you want cloud storage.',
+  description: 'Lay out the people, events, claims and sources you’ve gathered, connect them, and see what’s confirmed and what still needs checking. Free and open source.',
   alternates: { canonical: '/' },
 };
 export const revalidate = 3600; // prices come from the payment provider, refreshed hourly
 
-const LANDING_FAQ = ['Who can see my research?', 'Can I get my data out?', 'What happens if I stop paying?', 'Is there a team plan?'];
 const SELF_HOST = `${SITE.github}#self-hosting-with-docker`;
 
-const Calendar = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>;
-const Doc = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg>;
 
-function Where({ icon, name, what, rows, action }: { icon: React.ReactNode; name: string; what: string; rows: [string, string][]; action: React.ReactNode }) {
-  return (
-    <div>
-      <span className="ic" aria-hidden="true">{icon}</span>
-      <h3>{name}</h3>
-      <p className="what">{what}</p>
-      <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <div className="act">{action}</div>
-    </div>
-  );
-}
+const QUESTIONS: [string, string][] = [
+  ['Who can see my boards?', 'Only you. A board stays private unless you make a read-only link, and you can delete that link at any time.'],
+  ['Is it really free?', `Yes. Every feature is free, with ${FREE_STORAGE} of cloud storage. Pro only adds more storage, for people who keep a lot of images.`],
+  ['Do I need an account?', 'No. Boards are saved in your browser until you choose to sign in. Once you sign in, they’re kept in your private cloud storage and on every device you use.'],
+  ['Can I get my data out?', 'Yes. Settings › Download everything gives you a zip of every board and image. You can import it into any copy of the app.'],
+  ['Can I run it on my own server?', 'Yes. The app is MIT licensed. One Docker command starts the app, a database and file storage, and the setup guide on GitHub walks you through it.'],
+  ['Can I work with a team?', 'Not yet. Shared boards are next on the list.'],
+];
+
+const Cal = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>;
+const Doc = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg>;
 
 function Plan({ name, forWho, price, per, note, cta, rows, pro }: {
   name: string; forWho: string; price: string; per?: string; note: string; cta: React.ReactNode; rows: [string, string][]; pro?: boolean;
@@ -48,97 +49,103 @@ function Plan({ name, forWho, price, per, note, cta, rows, pro }: {
 
 export default async function Landing() {
   const price = await currentPrices();
-  const faq = FAQ.filter(([q]) => LANDING_FAQ.includes(q));
   return (
     <div className="site lp">
       <SiteHeader />
       <main>
         <section className="lp-wrap lp-hero">
-          <h1>Put your research on one board</h1>
-          <p className="lp-lead">Askedin Flow is a free, open-source tool for independent researchers. Add people, events, claims and sources as cards, connect them, and mark what’s verified.</p>
+          <h1>Make sense of what you’ve found</h1>
+          <p className="lp-lead">A free, open-source board for independent research. Lay out the people, events, claims and sources you’ve gathered, connect them, and see what’s confirmed and what still needs checking.</p>
           <div className="lp-ctas">
             <Link href="/app" className="btn pri lg">Open the app</Link>
-            <a href={SITE.github} className="btn sec lg" rel="noopener">View on GitHub</a>
+            <a href="#examples" className="btn sec lg">Explore an example</a>
+          </div>
+          <p className="lp-reassure">It runs in your browser, and you don’t need an account to start.</p>
+        </section>
+
+        <div className="lp-stage"><div className="lp-wrap wide"><HeroBoard /></div></div>
+
+        <section className="lp-band" id="examples">
+          <div className="lp-wrap">
+            <h2>See it on a real story</h2>
+            <p className="lp-sub">Open any of them in the app and change whatever you like.</p>
+            <div className="lp-ex-grid">
+              {EXAMPLES.map((e) => (
+                <Link key={e.slug} className="lp-ex" href={`/app?example=${e.slug}`}>
+                  <img src={`/landing/ex-${e.slug}.webp`} width={1200} height={e.h} loading="lazy" alt={`${e.name} board`} />
+                  <div className="lp-ex-b">
+                    <span className="lp-tag" style={{ color: e.ink }}><i style={{ background: e.dot }} />{e.tag}</span>
+                    <h3>{e.name}</h3>
+                    <p>{e.text}</p>
+                    <span className="btn sec sm lp-go">Open example</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
 
-        <div className="lp-stage">
+        <section className="lp-band tint">
           <div className="lp-wrap">
-            <img className="lp-shot" src="/landing/hero.webp" width={2880} height={1800} fetchPriority="high"
-              alt="An Askedin Flow board for a harbor dredging investigation: cards for events, claims, companies and documents joined by labelled connections, with a claim open in the side panel marked Alleged and a checklist of next steps." />
-          </div>
-        </div>
-
-        <section className="lp-band">
-          <div className="lp-wrap lp-cols">
-            <div className="lp-feat">
-              <div className="lp-vis" aria-hidden="true">
-                <div className="lp-disc" style={{ left: 14, top: 24 }}><div className="c">DR</div><div className="n">Dana Ruiz</div><div className="r">Councillor</div></div>
-                <div className="lp-mc" style={{ left: 128, top: 20 }}><div className="t"><Calendar />Council awards the contract</div><div className="s">14 Mar 2026 · 7–2 vote</div></div>
-                <div className="lp-mc" style={{ left: 104, top: 92, width: 184 }}><div className="t"><Doc />Bid evaluation memo</div><div className="q">“Highest on readiness” p. 6</div></div>
-              </div>
-              <h3>Cards for every kind of fact</h3>
-              <p>People, organisations, events, claims, documents, links and images, each with its own fields: dates, quotes, page numbers, sources.</p>
-            </div>
-            <div className="lp-feat">
-              <div className="lp-vis" aria-hidden="true">
-                <svg width="100%" height="168" style={{ position: 'absolute', inset: 0 }}>
-                  <path d="M112 56 C176 56 160 120 214 120" fill="none" stroke="#A9A59B" strokeWidth="1.25" />
-                  <path d="M208 116 L215 120 L208 124" fill="none" stroke="#A9A59B" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <div className="lp-mc" style={{ left: 16, top: 30, width: 104 }}><div className="t">Interview</div><div className="s">Spoke 3 Mar</div></div>
-                <div className="lp-mc" style={{ left: 208, top: 94, width: 120 }}><div className="t">Waiver signed</div><div className="s">9 Jan 2026</div></div>
-                <span className="lp-el" style={{ left: 166, top: 88 }}>contradicts</span>
-              </div>
-              <h3>Connections with names</h3>
-              <p>Drag from one card to another and say how they relate: “contradicts”, “funded by”, “occurred before”.</p>
-            </div>
-            <div className="lp-feat">
-              <div className="lp-vis" aria-hidden="true">
-                <div className="lp-pills">
-                  <span className="lp-pill ver"><Check size={13} strokeWidth={2.4} />Verified</span>
-                  <span className="lp-pill all">Alleged</span>
-                  <span className="lp-pill hyp">Hypothesis</span>
-                  <span className="lp-pill q">Open question</span>
+            <h2>How it works</h2>
+            <div className="lp-steps">
+              <div>
+                <div className="lp-vis" aria-hidden="true">
+                  <div className="lp-disc" style={{ left: 14, top: 26 }}><div className="c">DR</div><div className="n">Dana Ruiz</div><div className="r">Councillor</div></div>
+                  <div className="lp-mc" style={{ left: 126, top: 22 }}><div className="t"><Cal />Council awards the contract</div><div className="s">14 Mar 2026 · 7–2 vote</div></div>
+                  <div className="lp-mc" style={{ left: 104, top: 98, width: 186 }}><div className="t"><Doc />Bid evaluation memo</div><div className="q">“Highest on readiness” p. 6</div></div>
                 </div>
+                <span className="lp-num" style={{ background: '#FDF1DC', color: '#9A5B07' }}>1</span>
+                <h3>Put down what you know</h3>
+                <p>Add people, organisations, events, claims and sources as cards. Paste or drop images straight onto the board.</p>
               </div>
-              <h3>A status on every claim</h3>
-              <p>Mark claims as verified, alleged, a hypothesis or an open question, then filter the board by status.</p>
+              <div>
+                <div className="lp-vis" aria-hidden="true">
+                  <svg width="100%" height="176" style={{ position: 'absolute', inset: 0 }}>
+                    <path d="M118 60 C180 60 164 124 220 124" fill="none" stroke="#A9A59B" strokeWidth="1.5" />
+                    <path d="M213 120 L221 124 L213 128" fill="none" stroke="#A9A59B" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <div className="lp-mc" style={{ left: 16, top: 34, width: 108 }}><div className="t">Interview</div><div className="s">Spoke 3 Mar</div></div>
+                  <div className="lp-mc" style={{ left: 210, top: 98, width: 120 }}><div className="t">Waiver signed</div><div className="s">9 Jan 2026</div></div>
+                  <span className="lp-el" style={{ left: 170, top: 92 }}>contradicts</span>
+                </div>
+                <span className="lp-num" style={{ background: '#DDF4F0', color: '#0E7A6D' }}>2</span>
+                <h3>Draw the lines</h3>
+                <p>Connect two cards and say how they relate: “funded by”, “contradicts”, “occurred before”.</p>
+              </div>
+              <div>
+                <div className="lp-vis" aria-hidden="true">
+                  <div className="lp-pills">
+                    <span className="lp-pill ver"><Check size={13} strokeWidth={2.4} />Verified</span>
+                    <span className="lp-pill all">Alleged</span>
+                    <span className="lp-pill hyp">Hypothesis</span>
+                    <span className="lp-pill q">Open question</span>
+                  </div>
+                </div>
+                <span className="lp-num" style={{ background: '#FCE4E0', color: '#B23A2B' }}>3</span>
+                <h3>Keep track of what’s proven</h3>
+                <p>Mark each claim as verified, alleged, a hypothesis or an open question, then filter the board by it.</p>
+              </div>
             </div>
-          </div>
-        </section>
-
-        <section className="lp-band">
-          <div className="lp-wrap lp-split">
-            <div>
-              <h2>Notes inside cards</h2>
-              <p>Any card can hold a full write-up. Type <kbd className="lp-kbd">/</kbd> for headings, lists, checklists and quotes. Notes are saved as Markdown.</p>
-            </div>
-            <img className="lp-shot-sm" src="/landing/note.webp" width={1921} height={1321} loading="lazy"
-              alt="The notes editor open on an interview card, with a title, summary, key facts and a checklist of open questions." />
           </div>
         </section>
 
         <section className="lp-band">
           <div className="lp-wrap">
-            <h2>Where your boards are stored</h2>
+            <h2>Where your boards live</h2>
+            <p className="lp-sub">Start in your browser and move later if you want to. You can export a board from one and import it into another.</p>
             <div className="lp-where">
-              <Where icon={<Monitor size={22} strokeWidth={1.75} />} name="This browser" what="Open the app and start. Boards stay on this device."
-                rows={[['Sign-in', 'None'], ['Storage', 'This device'], ['Share links', 'Sign in to share']]}
-                action={<Link href="/app">Open the app →</Link>} />
-              <Where icon={<Cloud size={22} strokeWidth={1.75} />} name="Your account" what="Private boards that follow you to every device."
-                rows={[['Sign-in', 'Google'], ['Storage', `${FREE_STORAGE} free · ${PRO_STORAGE} Pro`], ['Share links', 'Read-only']]}
-                action={<AccountAction />} />
-              <Where icon={<Server size={22} strokeWidth={1.75} />} name="Your server" what="The whole app on your own machine, under the MIT licence."
-                rows={[['Sign-in', 'Google, or none'], ['Storage', 'Your own disk'], ['Share links', 'Read-only']]}
-                action={<><pre className="lp-code">docker compose --profile app up -d</pre><a href={SELF_HOST} rel="noopener">Setup guide →</a></>} />
+              <div className="lp-wc"><BrowserArt /><div className="lp-wb"><h3>In your browser</h3><p>Open the app and start. Boards are saved on this computer, and nobody else can see them.</p><Link href="/app" className="btn pri sm">Open the app</Link></div></div>
+              <div className="lp-wc"><AccountArt /><div className="lp-wb"><h3>In your account</h3><p>Sign in with Google and your boards follow you to every device. {FREE_STORAGE} of storage is free.</p><AccountAction /></div></div>
+              <div className="lp-wc"><ServerArt /><div className="lp-wb"><h3>On your own server</h3><p>Run the whole app on your own machine with Docker. Your data never leaves it.</p><a href={SELF_HOST} className="btn sec sm" rel="noopener">Setup guide</a></div></div>
             </div>
           </div>
         </section>
 
-        <section className="lp-band" id="pricing">
+        <section className="lp-band tint" id="pricing">
           <div className="lp-wrap">
-            <div className="lp-pr-h"><h2>Pricing</h2><p>Every plan has every feature. You only pay for cloud storage.</p></div>
+            <h2>Free to use. Pay only for storage.</h2>
+            <p className="lp-sub">Every plan has every feature.</p>
             <div className="lp-plans">
               <Plan name="Free" forWho="In your browser, or signed in for sync across devices." price="$0" note="Free for good."
                 cta={<Link href="/app" className="btn sec">Open the app</Link>}
@@ -155,10 +162,22 @@ export default async function Landing() {
           </div>
         </section>
 
-        <section className="lp-band last">
-          <div className="lp-wrap">
+        <section className="lp-band">
+          <div className="lp-wrap lp-qa">
             <h2>Questions</h2>
-            <dl className="lp-faq">{faq.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+            <div className="lp-faq">
+              {QUESTIONS.map(([q, a], n) => (
+                <details key={q} open={n === 0}><summary>{q}<ChevronDown size={18} aria-hidden="true" /></summary><p>{a}</p></details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-final">
+          <div className="lp-wrap">
+            <h2>Try it on your own research</h2>
+            <p>Start with a blank board, or open an example and change it.</p>
+            <div className="lp-ctas"><Link href="/app" className="btn pri lg">Open the app</Link><a href="#examples" className="btn sec lg">Explore an example</a></div>
           </div>
         </section>
       </main>
@@ -174,7 +193,7 @@ export default async function Landing() {
               { '@type': 'Offer', name: 'Pro (yearly)', price: String(price.yearly), priceCurrency: 'USD' },
             ],
           },
-          { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+          { '@type': 'FAQPage', mainEntity: QUESTIONS.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
         ],
       }} />
     </div>
