@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { HeaderSignIn } from './site-auth';
+import { ThemeToggle } from './theme';
 import { FREE_STORAGE, LAUNCH_UNTIL, PLANS, PRO_STORAGE, SITE, fmtDate } from '@/lib/plans';
 
 // Shared pieces of the public site (server components, fully static).
@@ -13,6 +14,7 @@ export function SiteHeader() {
         <a href={SITE.github} rel="noopener">GitHub</a>
       </nav>
       <div className="site-h-r">
+        <ThemeToggle />
         <HeaderSignIn />
         <Link href="/app" className="btn pri sm">Open the app</Link>
       </div>

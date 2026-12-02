@@ -10,6 +10,7 @@ import { EXAMPLE_META, exampleMeta } from '@/lib/examples-meta';
 import { useData, type User } from '@/lib/use-data';
 import type { ProjectSummary } from '@/lib/preview';
 import { signInWithGoogle } from './actions';
+import { ThemeToggle } from './theme';
 import { NewProject, Onboarding, Palette, QuotaDialog } from './dialogs';
 import { blockIfFull, mb, refreshUsage, useQuota } from '@/lib/quota';
 import { Account, DeskSymbol, PlanBadge, Spinner, StorageBanner, Thumb } from './ui';
@@ -32,10 +33,10 @@ function useGreeting(name?: string) {
 
 // Small drawings for the "Start a board" tiles, one per template.
 const TPL_ART: Record<string, [string, React.ReactNode]> = {
-  blank: ['#F8F7F4', <svg key="b" width="64" height="44" viewBox="0 0 64 44" aria-hidden="true"><rect x="2" y="2" width="60" height="40" rx="8" fill="none" stroke="#C9C5BC" strokeWidth="1.5" strokeDasharray="4 4" /><path d="M32 15v14M25 22h14" stroke="#8C897F" strokeWidth="2" strokeLinecap="round" /></svg>],
-  investigation: ['#FDF6EA', <svg key="i" width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><g stroke="#E2B55C" strokeWidth="1.5"><path d="M60 35 L22 14M60 35 L22 56M60 35 L98 14M60 35 L98 56" /></g><rect x="44" y="26" width="32" height="18" rx="4" fill="#fff" stroke="#D9A24A" strokeWidth="1.5" /><g fill="#fff" stroke="#E3D3B4" strokeWidth="1.5"><rect x="6" y="6" width="28" height="15" rx="4" /><rect x="6" y="49" width="28" height="15" rx="4" /><rect x="86" y="6" width="28" height="15" rx="4" /><rect x="86" y="49" width="28" height="15" rx="4" /></g></svg>],
-  timeline: ['#EAF7F4', <svg key="t" width="130" height="40" viewBox="0 0 130 40" aria-hidden="true"><path d="M8 20h114" stroke="#8ED3C7" strokeWidth="1.5" /><g fill="#fff" stroke="#5CC0B1" strokeWidth="1.5"><rect x="4" y="10" width="28" height="20" rx="4" /><rect x="38" y="10" width="28" height="20" rx="4" /><rect x="72" y="10" width="28" height="20" rx="4" /><rect x="106" y="10" width="20" height="20" rx="4" /></g></svg>],
-  'claim-check': ['#FDEFEC', <svg key="c" width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><g stroke="#EDA196" strokeWidth="1.5"><path d="M60 26 L24 50M60 26 L60 50M60 26 L96 50" /></g><rect x="40" y="6" width="40" height="20" rx="4" fill="#fff" stroke="#E07A6C" strokeWidth="1.5" /><g fill="#fff" stroke="#F0C3BC" strokeWidth="1.5"><rect x="8" y="48" width="32" height="16" rx="4" /><rect x="44" y="48" width="32" height="16" rx="4" /><rect x="80" y="48" width="32" height="16" rx="4" /></g></svg>],
+  blank: ['var(--surface-2)', <svg key="b" width="64" height="44" viewBox="0 0 64 44" aria-hidden="true"><rect x="2" y="2" width="60" height="40" rx="8" fill="none" stroke="#C9C5BC" strokeWidth="1.5" strokeDasharray="4 4" /><path d="M32 15v14M25 22h14" stroke="#8C897F" strokeWidth="2" strokeLinecap="round" /></svg>],
+  investigation: ['var(--tint-amber)', <svg key="i" width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><g stroke="#E2B55C" strokeWidth="1.5"><path d="M60 35 L22 14M60 35 L22 56M60 35 L98 14M60 35 L98 56" /></g><rect x="44" y="26" width="32" height="18" rx="4" fill="#fff" stroke="#D9A24A" strokeWidth="1.5" /><g fill="#fff" stroke="#E3D3B4" strokeWidth="1.5"><rect x="6" y="6" width="28" height="15" rx="4" /><rect x="6" y="49" width="28" height="15" rx="4" /><rect x="86" y="6" width="28" height="15" rx="4" /><rect x="86" y="49" width="28" height="15" rx="4" /></g></svg>],
+  timeline: ['var(--tint-green)', <svg key="t" width="130" height="40" viewBox="0 0 130 40" aria-hidden="true"><path d="M8 20h114" stroke="#8ED3C7" strokeWidth="1.5" /><g fill="#fff" stroke="#5CC0B1" strokeWidth="1.5"><rect x="4" y="10" width="28" height="20" rx="4" /><rect x="38" y="10" width="28" height="20" rx="4" /><rect x="72" y="10" width="28" height="20" rx="4" /><rect x="106" y="10" width="20" height="20" rx="4" /></g></svg>],
+  'claim-check': ['var(--tint-red)', <svg key="c" width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><g stroke="#EDA196" strokeWidth="1.5"><path d="M60 26 L24 50M60 26 L60 50M60 26 L96 50" /></g><rect x="40" y="6" width="40" height="20" rx="4" fill="#fff" stroke="#E07A6C" strokeWidth="1.5" /><g fill="#fff" stroke="#F0C3BC" strokeWidth="1.5"><rect x="8" y="48" width="32" height="16" rx="4" /><rect x="44" y="48" width="32" height="16" rx="4" /><rect x="80" y="48" width="32" height="16" rx="4" /></g></svg>],
 };
 
 export function Home({ user }: { user: User }) {
@@ -118,6 +119,7 @@ export function Home({ user }: { user: User }) {
           </button>
           <div className="top-r">
             <button className="search-btn" onClick={() => setDialog('palette')}><Search size={16} />Search<kbd className="kbd">⌘K</kbd></button>
+            <ThemeToggle />
             {user && <PlanBadge />}
             {user && <Account user={user} onDesk={() => setDialog('desk')} />}
           </div>

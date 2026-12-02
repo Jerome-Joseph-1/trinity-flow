@@ -150,7 +150,7 @@ export function Board({ readOnly, query, filter, onOpen, onAddAt, onDropFiles, o
         onInit={(inst) => goToStart(inst, 0) || inst.fitView({ maxZoom: 1, padding: 0.15 })} minZoom={0.2} maxZoom={2}
         proOptions={{ hideAttribution: true }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={22} size={2.4} color="#C9C4B8" />
+        <Background variant={BackgroundVariant.Dots} gap={22} size={2.4} color="var(--dot)" />
         <Controls position="bottom-right" showInteractive={false} fitViewOptions={{ maxZoom: 1, padding: 0.15 }} />
       </ReactFlow>
     </div>

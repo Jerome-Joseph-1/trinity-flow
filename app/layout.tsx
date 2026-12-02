@@ -7,6 +7,7 @@ import 'yet-another-react-lightbox/styles.css';
 import 'yet-another-react-lightbox/plugins/captions.css';
 import './globals.css';
 import { SITE } from '@/lib/plans';
+import { THEME_SCRIPT } from './theme';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const serif = Source_Serif_4({ subsets: ['latin'], variable: '--font-serif' });
@@ -21,5 +22,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={`${inter.variable} ${serif.variable}`}><body><ViewTransition>{children}</ViewTransition><Analytics /></body></html>;
+  return <html lang="en" className={`${inter.variable} ${serif.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head><body><ViewTransition>{children}</ViewTransition><Analytics /></body></html>;
 }

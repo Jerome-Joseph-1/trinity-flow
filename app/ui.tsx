@@ -50,24 +50,33 @@ export function Account({ user, onDesk, compact }: { user: { name: string; image
   );
 }
 
-/** A miniature of the board from its stored preview: nodes as boxes/circles, edges as lines. */
+/** A miniature of the board from its stored preview: cards with their titles, colours and claim status, and the lines between them. */
 export function Thumb({ preview }: { preview: Preview | null }) {
   if (!preview?.n.length) return null;
-  const all = preview.n.map(([x, y, w, h, circle]) => ({ x, y, w, h, circle }));
+  const all = preview.n.map(([x, y, w, h, circle, title, color, status]) => ({ x, y, w, h, circle, title, color, status }));
   const minX = Math.min(...all.map((r) => r.x)), minY = Math.min(...all.map((r) => r.y));
   const w = Math.max(...all.map((r) => r.x + r.w)) - minX, h = Math.max(...all.map((r) => r.y + r.h)) - minY;
-  const pad = Math.max(w, h) * 0.08, sw = w / 260;
+  // Large boards show a readable window around their middle rather than the whole board at a tiny scale.
+  const vw = Math.min(w + 80, 820), vh = Math.min(h + 80, vw * 0.62);
+  const cx = all.reduce((t, r) => t + r.x + r.w / 2, 0) / all.length, cy = all.reduce((t, r) => t + r.y + r.h / 2, 0) / all.length;
+  const vx = Math.min(Math.max(cx - vw / 2, minX - 40), minX + w + 40 - vw), vy = Math.min(Math.max(cy - vh / 2, minY - 40), minY + h + 40 - vh);
+  const mid = (r: (typeof all)[number]) => [r.x + r.w / 2, r.y + r.h / 2];
   return (
-    <svg viewBox={`${minX - pad} ${minY - pad} ${w + pad * 2} ${h + pad * 2}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      {preview.e.map(([s, t], i) => all[s] && all[t] && (
-        <line key={i} x1={all[s].x + all[s].w / 2} y1={all[s].y + all[s].h / 2} x2={all[t].x + all[t].w / 2} y2={all[t].y + all[t].h / 2} stroke="#BDB9B0" strokeWidth={sw} />
-      ))}
+    <svg className="thumb" viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      {preview.e.map(([s, t], i) => {
+        const a = all[s], b = all[t];
+        if (!a || !b) return null;
+        const [x1, y1] = mid(a), [x2, y2] = mid(b);
+        return <path key={i} className="th-e" d={`M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`} />;
+      })}
       {all.map((r, i) => r.circle
-        ? <circle key={i} cx={r.x + 32} cy={r.y + 32} r={32} fill="#fff" stroke="#D9D5CC" strokeWidth={sw} />
-        : <g key={i}><rect x={r.x} y={r.y} width={r.w} height={r.h} rx={10} fill="#fff" stroke="#D9D5CC" strokeWidth={sw} />
-            {/* A title line and a shorter detail line, so each box reads as a card. */}
-            <rect x={r.x + 14} y={r.y + 16} width={r.w * 0.58} height={10} rx={5} fill="#D9D5CC" />
-            {r.h > 60 && <rect x={r.x + 14} y={r.y + 36} width={r.w * 0.36} height={8} rx={4} fill="#ECE9E3" />}</g>)}
+        ? <g key={i}><circle className={`th-c t-${r.color || 'none'}`} cx={r.x + 32} cy={r.y + 32} r={32} />
+            {r.title && <text className="th-i" x={r.x + 32} y={r.y + 38} textAnchor="middle">{r.title.split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase()}</text>}</g>
+        : <g key={i}><rect className={`th-c t-${r.color || 'none'}`} x={r.x} y={r.y} width={r.w} height={r.h} rx={10} />
+            {r.title
+              ? <text className="th-t" x={r.x + 14} y={r.y + 28}>{r.title}</text>
+              : <rect className="th-bar" x={r.x + 14} y={r.y + 16} width={r.w * 0.58} height={10} rx={5} />}
+            {r.status && <rect className={`th-s s-${r.status}`} x={r.x + 14} y={r.y + r.h - 30} width={74} height={16} rx={5} />}</g>)}
     </svg>
   );
 }

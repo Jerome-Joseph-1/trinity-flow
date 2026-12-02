@@ -1,4 +1,4 @@
-import { createStore, del, entries, get, set, setMany, values } from 'idb-keyval';
+import { createStore, del, entries, get, getMany, set, setMany, values } from 'idb-keyval';
 import imageCompression from 'browser-image-compression';
 import type { Desk, Project } from './types';
 import { summaryOf, type ProjectSummary } from './preview';
@@ -39,6 +39,14 @@ async function allSummaries() {
   if (!list.length) { // first run after this change: build them once from the stored projects
     const projects = (await entries<string, Project>()).filter(([k]) => String(k).startsWith('project:')).map(([, v]) => v);
     if (projects.length) { list = projects.map(summaryOf); await setMany(list.map((x) => [x.id, x]), summaries); }
+  }
+  // Summaries from before titled previews are rebuilt once from their projects.
+  const old = list.filter((x) => !x.preview?.v);
+  if (old.length) {
+    const fresh = (await getMany<Project | undefined>(old.map((x) => `project:${x.id}`))).filter((p): p is Project => !!p).map(summaryOf);
+    await setMany(fresh.map((x) => [x.id, x]), summaries);
+    const byId = new Map(fresh.map((x) => [x.id, x]));
+    list = list.map((x) => byId.get(x.id) ?? x);
   }
   return list;
 }

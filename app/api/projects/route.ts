@@ -16,15 +16,16 @@ export const GET = (req: Request) => withUser(async (user) => {
      ORDER BY p.updated_at DESC, p.id DESC LIMIT $5`,
     [user.id, examples, after?.[0] ?? null, after?.[1] ?? '', limit + 1]);
   const page = rows.slice(0, limit);
-  // Projects saved before previews existed get one now, once.
-  const missing = page.filter((r) => !r.preview);
+  // Projects whose preview is missing or from before v2 get a new one, once.
+  const missing = page.filter((r) => !r.preview?.v);
   if (missing.length) {
     const docs = (await (await db()).query('SELECT id, data FROM projects WHERE id = ANY($1) AND owner = $2', [missing.map((r) => r.id), user.id])).rows;
-    for (const d of docs) {
-      const preview = previewOf(d.data.nodes ?? [], d.data.edges ?? []);
-      await (await db()).query('UPDATE projects SET preview = $1 WHERE id = $2', [preview, d.id]);
-      missing.find((r) => r.id === d.id)!.preview = preview;
-    }
+    const fresh = docs.map((d) => ({ id: String(d.id), preview: previewOf(d.data.nodes ?? [], d.data.edges ?? []) }));
+    // One statement for the whole page instead of one per project.
+    await (await db()).query(
+      'UPDATE projects p SET preview = v.preview FROM jsonb_to_recordset($1::jsonb) AS v(id text, preview jsonb) WHERE p.id::text = v.id AND p.owner = $2',
+      [JSON.stringify(fresh), user.id]);
+    for (const f of fresh) missing.find((r) => String(r.id) === f.id)!.preview = f.preview;
   }
   const last = page.at(-1);
   const total = after ? undefined : Number((await (await db()).query('SELECT count(*) FROM projects WHERE owner = $1 AND example = $2', [user.id, examples])).rows[0].count);

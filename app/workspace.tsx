@@ -26,6 +26,7 @@ import { Gallery, Outline } from './views';
 import { NewProject, Onboarding, Palette, QuotaDialog, type PaletteItem } from './dialogs';
 import { Account, DeskSymbol, PlanBadge, Spinner, StorageBanner, Tip } from './ui';
 import { ShareButton } from './share';
+import { ThemeToggle } from './theme';
 
 type View = 'board' | 'outline' | 'images';
 const VIEWS = [['board', 'Board', LayoutDashboard], ['outline', 'Outline', List], ['images', 'Images', ImageIcon]] as const;
@@ -281,6 +282,7 @@ function App({ user, projectId, shared }: Props) {
               {project && <ShareButton project={project} signedIn={!!user} open={shareOpen} setOpen={setShareOpen}
                 onChange={(code) => { const p = { ...project, shared: code }; setOpened(p); upsert(p); }} />}
             </>}
+            <ThemeToggle />
             {user && !readOnly && <PlanBadge />}
             <span className="vsep" />
             <Account user={user} onDesk={() => setDialog('desk')} />
