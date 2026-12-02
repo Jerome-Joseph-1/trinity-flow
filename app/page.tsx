@@ -54,7 +54,7 @@ export default async function Landing() {
       <SiteHeader />
       <main>
         <section className="lp-wrap lp-hero">
-          <h1>See how your research fits together</h1>
+          <h1>Put your research on one board</h1>
           <p className="lp-lead">A free, open-source board for independent research. Lay out the people, events, claims and sources you’ve gathered, connect them, and see what’s confirmed and what still needs checking.</p>
           <div className="lp-ctas">
             <Link href="/app" className="btn pri lg">Open the app</Link>
