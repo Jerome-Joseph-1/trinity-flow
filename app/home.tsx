@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DropdownMenu, Tooltip } from 'radix-ui';
@@ -20,7 +20,6 @@ const ago = (t?: number) => {
   return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 };
 
-const noop = () => () => {};
 
 // Small drawings for the "Start a board" tiles, one per template.
 const TPL_ART: Record<string, [string, React.ReactNode]> = {
@@ -39,16 +38,22 @@ export function Home({ user }: { user: User }) {
   useHotkeys('n', () => setDialog('new'));
 
   useEffect(() => { if (user) void refreshUsage(); }, [user]);
-  const opening = useSyncExternalStore(noop, () => new URLSearchParams(window.location.search).has('example'), () => false);
 
   // /app?example=harbor (from the landing page) opens that example once the examples are loaded.
+  // If this desk no longer has it (it was deleted), a fresh copy is made. Anything else falls back to this page,
+  // so the "Opening example" screen can never hang.
+  const [opening, setOpening] = useState<string | null>(null);
+  useEffect(() => { setOpening(new URLSearchParams(window.location.search).get('example')); }, []);
   useEffect(() => {
-    if (!examples) return;
-    const slug = new URLSearchParams(window.location.search).get('example');
-    const name = EXAMPLE_META.find((e) => e.slug === slug)?.name;
-    const p = name && examples.find((x) => x.name === name);
-    if (p) router.replace(`/app/p/${p.id}`);
-  }, [examples, router]);
+    if (!opening || (!examples && !error)) return;
+    const name = EXAMPLE_META.find((e) => e.slug === opening)?.name;
+    const found = name && examples?.find((x) => x.name === name);
+    const giveUp = () => { setOpening(null); router.replace('/app'); };
+    if (found) { router.replace(`/app/p/${found.id}`); return; }
+    if (!name || error) { giveUp(); return; }
+    const copy = makeProject(name, name, true);
+    repo.save(copy).then(() => router.replace(`/app/p/${copy.id}`)).catch(giveUp);
+  }, [opening, examples, error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function create(template: string, name: string) {
     if (user && blockIfFull()) return;
@@ -71,15 +76,16 @@ export function Home({ user }: { user: User }) {
   }
 
   const mine = projects ?? [];
-  const exampleCard = (p: ProjectSummary) => {
-    const m = exampleMeta(p.name);
-    if (!m) return card(p);
-    return (
-      <Link key={p.id} href={`/app/p/${p.id}`} className="pcard ex">
-        <span className="pthumb"><img src={`/landing/ex-${m.slug}.webp`} alt="" loading="lazy" /><span className="chip ptag ex-tag"><i style={{ background: m.dot }} />{m.tag}</span></span>
-        <span className="pbody"><span className="pname ell">{p.name}</span><span className="pdesc">{m.text}</span></span>
-      </Link>
-    );
+  // Every example is always offered. One this desk no longer has (it was deleted) gets a fresh copy when opened.
+  const exampleCard = (m: (typeof EXAMPLE_META)[number]) => {
+    const p = examples?.find((x) => x.name === m.name);
+    const inner = <>
+      <span className="pthumb"><img src={`/landing/ex-${m.slug}.webp`} alt="" loading="lazy" /><span className="chip ptag ex-tag"><i style={{ background: m.dot }} />{m.tag}</span></span>
+      <span className="pbody"><span className="pname ell">{m.name}</span><span className="pdesc">{m.text}</span></span>
+    </>;
+    return p
+      ? <Link key={m.slug} href={`/app/p/${p.id}`} className="pcard ex">{inner}</Link>
+      : <button key={m.slug} className="pcard ex" onClick={() => setOpening(m.slug)}>{inner}</button>;
   };
   const card = (p: ProjectSummary) => (
     <div key={p.id} className={`pcard${busy === p.id ? ' busy' : ''}`} aria-busy={busy === p.id}>
@@ -97,7 +103,7 @@ export function Home({ user }: { user: User }) {
     </div>
   );
 
-  if (opening && !error) return <div className="page"><div className="loading-board" role="status"><Spinner size={22} />Opening example…</div></div>;
+  if (opening) return <div className="page"><div className="loading-board" role="status"><Spinner size={22} />Opening example…</div></div>;
 
   return (
     <Tooltip.Provider delayDuration={300}>
@@ -133,7 +139,8 @@ export function Home({ user }: { user: User }) {
                 {mine.length ? <div className="pgrid">{mine.map(card)}</div> : <p className="muted">No projects yet. Pick a starting point above.</p>}
                 {next && <button className="btn sec load-more" onClick={loadMore} disabled={loadingMore} aria-busy={loadingMore}>{loadingMore && <Spinner />}Load more</button>}
               </section>
-              {!!examples?.length && <section aria-labelledby="ex-h" id="examples"><h2 className="sec-t" id="ex-h">Examples</h2><div className="pgrid">{examples.map(exampleCard)}</div></section>}
+              <section aria-labelledby="ex-h" id="examples"><h2 className="sec-t" id="ex-h">Examples</h2>
+                <div className="pgrid">{EXAMPLE_META.map(exampleCard)}{examples?.filter((x) => !exampleMeta(x.name)).map(card)}</div></section>
             </>
           )}
         </main>

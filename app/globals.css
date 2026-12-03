@@ -788,7 +788,7 @@ label.btn.disabled{opacity:.6;pointer-events:none}
 .side-b{margin-top:auto;display:flex;flex-direction:column;gap:8px}
 .side-store{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .side-store p{margin:0;font-size:13px;line-height:1.5;color:var(--text-2)}
-.side-store .storage{padding:0}
+.side-store .storage{padding:0;min-width:0}
 .me{display:flex;align-items:center;gap:10px;padding:4px 2px}
 .me-t{flex:1;min-width:0;font-size:13.5px}
 .shell .home-in{width:min(1180px,calc(100% - 80px));margin:36px auto 72px;gap:32px}
@@ -833,3 +833,5 @@ label.btn.disabled{opacity:.6;pointer-events:none}
   .bh-mid button{font-size:0;gap:0;padding:0 9px}
   .bh .bc-t{max-width:34vw}
 }
+
+button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
