@@ -835,3 +835,10 @@ label.btn.disabled{opacity:.6;pointer-events:none}
 }
 
 button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
+
+/* Below 1200px the view switch stops floating in the centre and sits after the title, so a long project name never runs under it. */
+@media (max-width:1200px) and (min-width:701px){
+  .bh-mid{position:static;transform:none;flex:none}
+  .bh .bc{flex:1 1 auto;min-width:0}
+  .bh .bc-t{max-width:none;flex:1 1 0;min-width:60px}
+}

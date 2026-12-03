@@ -74,7 +74,7 @@ function Row({ icon: Icon, label, children }: { icon: React.ComponentType<{ size
   return <div className="prow"><span className="k"><Icon size={16} />{label}</span><div className="v">{children}</div></div>;
 }
 
-export function Inspector({ readOnly, onClose, onFocus }: { readOnly?: boolean; onClose: () => void; onFocus: (id: string) => void }) {
+export function Inspector({ readOnly, onClose, onFocus, onDeleted }: { readOnly?: boolean; onClose: () => void; onFocus: (id: string) => void; onDeleted?: () => void }) {
   const { nodes, edges, updateNode, updateEdge, styleEdge, swapEdge, onEdgesChange, onNodesChange } = useBoard();
   const node = nodes.find((n) => n.selected);
   const edge = !node ? edges.find((e) => e.selected) : undefined;
@@ -85,7 +85,7 @@ export function Inspector({ readOnly, onClose, onFocus }: { readOnly?: boolean; 
   if (edge) return (
     <aside className="inspector" aria-label="Connection">
       <div className="insp-h"><span className="kind-btn static">Connection</span><span className="grow" />
-        {!readOnly && <Tip label="Delete  ⌫"><button className="ib" onClick={() => onEdgesChange([{ type: 'remove', id: edge.id }])} aria-label="Delete connection"><Trash2 size={16} /></button></Tip>}{close}</div>
+        {!readOnly && <Tip label="Delete  ⌫"><button className="ib" onClick={() => { onEdgesChange([{ type: 'remove', id: edge.id }]); onDeleted?.(); }} aria-label="Delete connection"><Trash2 size={16} /></button></Tip>}{close}</div>
       <fieldset className="insp-b" disabled={readOnly}>
         <div className="crow static ends"><span className="ell">{title(edge.source)}</span><ArrowRight size={16} /><span className="ell">{title(edge.target)}</span>
           {!readOnly && <Tip label="Swap direction"><button className="ib sm" onClick={() => swapEdge(edge.id)} aria-label="Swap direction"><ArrowLeftRight size={16} /></button></Tip>}</div>
@@ -145,7 +145,7 @@ export function Inspector({ readOnly, onClose, onFocus }: { readOnly?: boolean; 
         </DropdownMenu.Root>
         <span className="grow" />
         {!readOnly && <Tip label={d.start ? 'Start card (board opens here)' : 'Set as start card'}><button className={`ib${d.start ? ' eye on' : ''}`} aria-pressed={!!d.start} aria-label="Start here" onClick={() => useBoard.getState().setStart(d.start ? null : n.id)}><Flag size={16} /></button></Tip>}
-        {!readOnly && <Tip label="Delete  ⌫"><button className="ib" onClick={() => onNodesChange([{ type: 'remove', id: n.id }])} aria-label="Delete card"><Trash2 size={16} /></button></Tip>}
+        {!readOnly && <Tip label="Delete  ⌫"><button className="ib" onClick={() => { onNodesChange([{ type: 'remove', id: n.id }]); onDeleted?.(); }} aria-label="Delete card"><Trash2 size={16} /></button></Tip>}
         {close}
       </div>
 

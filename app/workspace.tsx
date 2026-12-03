@@ -355,7 +355,7 @@ function App({ user, projectId, shared }: Props) {
               </div>
             )}
 
-            {inspector && view === 'board' && <Inspector readOnly={readOnly} onClose={() => setInspector(false)} onFocus={focusCard} />}
+            {inspector && view === 'board' && <Inspector readOnly={readOnly} onClose={() => setInspector(false)} onFocus={focusCard} onDeleted={() => { setInspector(false); notify('Deleted 1 item', { undo: true }); }} />}
             {project && !nodes.length && !readOnly && (
               <div className="pane welcome">
                 <h2>Start your board</h2>
