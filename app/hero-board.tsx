@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { Building2, Calendar, Check, FileText, Flag, Image as ImageIcon, MapPin, MessageSquareText, Newspaper } from 'lucide-react';
+import { Building2, Calendar, Check, FileText, Flag, Hand, Image as ImageIcon, MapPin, MessageSquareText, MousePointer2, Newspaper, StickyNote, User } from 'lucide-react';
 
 // The landing page's picture of a board, drawn in HTML so it stays sharp and shows every kind of card,
 // shape, status and line. It is laid out at a fixed 1160×640 and scaled to fit its column.
@@ -68,7 +68,7 @@ export function HeroBoard() {
           <span className="hb-mark"><Newspaper size={14} /></span>
           <span className="hb-crumb">Ortega Desk <i>/</i> <b>Harbor dredging contract</b></span>
           <span className="hb-seg"><span className="on">Board</span><span>Outline</span><span>Images</span></span>
-          <span className="hb-r"><span className="hb-saved">Saved</span><span className="hb-share">Share</span><span className="hb-av">MO</span></span>
+          <span className="hb-r"><span className="hb-saved"><i />Saved</span><span className="hb-share">Share</span><span className="hb-av">MO</span></span>
         </div>
         <div className="hb-canvas">
           <svg className="hb-edges" width={W} height={H - 52} viewBox={`0 0 ${W} ${H - 52}`}>
@@ -100,7 +100,10 @@ export function HeroBoard() {
           <Card x={920} y={40} w={210} icon={<FileText size={i} />} title="Bid evaluation memo"><div className="hb-q">“Highest on readiness, not on price.” p. 6</div></Card>
           <div className="hb-card hb-photo" style={at(920, 398, 210)}><div className="hb-img"><Harbor /></div><div className="hb-h"><ImageIcon size={i} /><b>pier7-barge.jpg</b></div></div>
 
-          <div className="hb-zoom"><span>−</span><b>100%</b><span>+</span></div>
+          <div className="hb-dock">
+            <span className="on"><MousePointer2 size={17} /></span><span><Hand size={17} /></span><i />
+            {[StickyNote, User, Building2, Calendar, MessageSquareText, FileText, ImageIcon].map((I, n) => <span key={n}><I size={17} /></span>)}
+          </div>
         </div>
       </div>
     </div>

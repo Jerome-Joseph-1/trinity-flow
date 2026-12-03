@@ -1,14 +1,15 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { Tooltip } from 'radix-ui';
-import { ChevronLeft, Download, Trash2, Upload } from 'lucide-react';
+import { Download, Trash2, Upload } from 'lucide-react';
 import { exportProjects, importFile } from '@/lib/export';
 import { mb, refreshUsage, useQuota } from '@/lib/quota';
 import { useData, type User } from '@/lib/use-data';
 import { PLANS } from '@/lib/plans';
 import { signOutUser } from './actions';
-import { DeskSymbol, PlanBadge, Spinner, StorageBanner, StorageBar } from './ui';
+import { Spinner, StorageBanner, StorageBar } from './ui';
+import { Sidebar } from './sidebar';
+import { ThemeChoice } from './theme';
 
 type Img = { key: string; size: number; created_at: string; projects: string[]; src: string };
 type StorageInfo = { projects: { id: string; name: string; size: number }[]; images: Img[]; next: string | null };
@@ -63,15 +64,18 @@ export function Settings({ user }: { user: User }) {
 
   return (
     <Tooltip.Provider delayDuration={300}>
-      <div className="page">
+      <div className="shell">
+        <Sidebar user={user} desk={desk} recent={projects} active="settings" />
+        <div className="shell-main">
         {user && <StorageBanner />}
-        <header className="top2">
-          <Link href="/app" className="home-btn"><ChevronLeft size={16} className="back" />{desk && <><DeskSymbol desk={desk} size={24} />{desk.name}</>}</Link>
-          <div className="top-r">{user && <PlanBadge />}</div>
-        </header>
         <main className="home-in settings">
           <h1 className="set-h1">Settings</h1>
           {message && <div className={`banner ${message.error ? 'error' : ''}`} role="status">{message.text}</div>}
+
+          <section className="set-sec" id="appearance">
+            <h2>Appearance</h2>
+            <div className="set-row"><span>Theme</span><ThemeChoice /></div>
+          </section>
 
           {user && !(quota.unlimited && !quota.billing) && (
             <section className="set-sec" id="plan">
@@ -172,6 +176,7 @@ export function Settings({ user }: { user: User }) {
             </section>
           )}
         </main>
+        </div>
       </div>
     </Tooltip.Provider>
   );

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ReactFlowProvider, useReactFlow, type XYPosition } from '@xyflow/react';
+import { ReactFlowProvider, useReactFlow, useViewport, type XYPosition } from '@xyflow/react';
 import { DropdownMenu, Tooltip } from 'radix-ui';
 import { useHotkeys } from 'react-hotkeys-hook';
 import Lightbox from 'yet-another-react-lightbox';
@@ -10,7 +10,7 @@ import Zoom from 'yet-another-react-lightbox/plugins/zoom';
 import Captions from 'yet-another-react-lightbox/plugins/captions';
 import isEqual from 'fast-deep-equal';
 import {
-  ChevronDown, ChevronLeft, Copy, Eye, Flag, Image as ImageIcon, LayoutDashboard, List, ListFilter, Plus, Redo2, Search, Undo2, X,
+  ChevronLeft, Copy, Eye, Flag, Hand, Image as ImageIcon, Keyboard, LayoutDashboard, List, ListFilter, Maximize, Minus, MousePointer2, Plus, Redo2, Search, Undo2, Upload, X,
 } from 'lucide-react';
 import { goToStart, snapshot, useBoard } from '@/lib/store';
 import { makeProject } from '@/lib/templates';
@@ -29,6 +29,21 @@ import { ShareButton } from './share';
 import { ThemeToggle } from './theme';
 
 type View = 'board' | 'outline' | 'images';
+// The toolbar's card types and their one-letter shortcuts.
+const DOCK: [Kind, string][] = [['note', 'N'], ['person', 'P'], ['org', 'O'], ['place', 'L'], ['event', 'E'], ['claim', 'C'], ['source', 'S'], ['document', 'D']];
+
+function ZoomPane({ fit }: { fit: () => void }) {
+  const rf = useReactFlow();
+  const { zoom } = useViewport();
+  return (
+    <div className="fl pane zoom" role="group" aria-label="Zoom">
+      <Tip label="Zoom out  ⌘−"><button className="ib sm" onClick={() => rf.zoomOut({ duration: 200 })} aria-label="Zoom out"><Minus size={16} /></button></Tip>
+      <Tip label="Zoom to 100%  ⇧0"><button className="zv" onClick={() => rf.zoomTo(1, { duration: 200 })}>{Math.round(zoom * 100)}%</button></Tip>
+      <Tip label="Zoom in  ⌘+"><button className="ib sm" onClick={() => rf.zoomIn({ duration: 200 })} aria-label="Zoom in"><Plus size={16} /></button></Tip>
+      <Tip label="Fit board  ⇧1"><button className="ib sm" onClick={fit} aria-label="Fit board"><Maximize size={15} /></button></Tip>
+    </div>
+  );
+}
 const VIEWS = [['board', 'Board', LayoutDashboard], ['outline', 'Outline', List], ['images', 'Images', ImageIcon]] as const;
 
 type Shared = { code: string; project: Project };
@@ -46,6 +61,7 @@ function App({ user, projectId, shared }: Props) {
   const projects = [...(mine ?? []), ...(examples ?? [])];
   const [current, setCurrent] = useState<string | null>(null);
   const [view, setView] = useState<View>('board');
+  const [tool, setTool] = useState<'select' | 'pan'>('select');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>(NO_FILTER);
   const [inspector, setInspector] = useState(false);
@@ -213,6 +229,16 @@ function App({ user, projectId, shared }: Props) {
   useHotkeys('mod+k', () => setDialog('palette'), { ...hk, enableOnFormTags: true });
   useHotkeys('mod+f', () => { setView('board'); searchRef.current?.focus(); }, hk);
   useHotkeys('n', () => addCard('note'), hk);
+  useHotkeys('p', () => addCard('person'), hk);
+  useHotkeys('o', () => addCard('org'), hk);
+  useHotkeys('l', () => addCard('place'), hk);
+  useHotkeys('e', () => addCard('event'), hk);
+  useHotkeys('c', () => addCard('claim'), hk);
+  useHotkeys('s', () => addCard('source'), hk);
+  useHotkeys('d', () => addCard('document'), hk);
+  useHotkeys('i', () => fileRef.current?.click(), hk);
+  useHotkeys('v', () => setTool('select'));
+  useHotkeys('h', () => setTool('pan'));
   useHotkeys('mod+z', () => !readOnly && undo(), hk);
   useHotkeys('mod+shift+z, mod+y', () => !readOnly && redo(), hk);
   useHotkeys('mod+a', () => useBoard.getState().select(useBoard.getState().nodes.map((n) => n.id)), hk);
@@ -258,11 +284,16 @@ function App({ user, projectId, shared }: Props) {
     ...projects.filter((p) => p.id !== current).map((p) => ({ id: `p-${p.id}`, group: 'Projects', label: p.name, run: () => router.push(`/app/p/${p.id}`) })),
   ];
 
+  const saveLabel = saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Not saved' : 'Saved';
   return (
     <div className="app">
       <main className="main">
+        {readOnly && (
+          <div className="viewonly" role="status"><Eye size={18} /><span><b>View only.</b> Make a copy to change it.</span>
+            {!user && <Link href="/app" className="btn sec sm push">Open the app</Link>}</div>
+        )}
         {user && !readOnly && <StorageBanner />}
-        <header className="top2">
+        <header className="top2 bh">
           <Tip label="All projects"><Link href="/app" className="ib back-btn" aria-label="All projects"><ChevronLeft size={18} /></Link></Tip>
           <nav className="bc" aria-label="Breadcrumb">
             {desk && <Link href="/app" className="bc-desk"><DeskSymbol desk={desk} size={26} /><span className="ell">{desk.name}</span></Link>}
@@ -272,66 +303,73 @@ function App({ user, projectId, shared }: Props) {
               onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
               onBlur={() => project && save({ ...project, ...snapshot() })} />}
           </nav>
-          {readOnly && <span className="local-pill"><Eye size={14} />View only</span>}
+          <div className="seg bh-mid" role="tablist" aria-label="View">
+            {VIEWS.map(([id, label, Icon]) => <button key={id} role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}><Icon size={16} />{label}</button>)}
+          </div>
           <div className="top-r">
-            <button className="search-btn" onClick={() => setDialog('palette')}><Search size={16} />Search<kbd className="kbd">⌘K</kbd></button>
             {readOnly ? <button className="btn pri sm" onClick={makeCopy} disabled={copying} aria-busy={copying}>{copying ? <Spinner /> : <Copy size={16} />}Make a copy</button> : <>
-              {user && <span className={`save-state ${saveState}`} role="status">{saveState === 'saving' ? <><Spinner size={12} />Saving…</> : saveState === 'error' ? 'Not saved' : 'Saved'}</span>}
-              <Tip label="Undo  ⌘Z"><button className="ib" onClick={() => undo()} aria-label="Undo"><Undo2 size={16} /></button></Tip>
-              <Tip label="Redo  ⇧⌘Z"><button className="ib" onClick={() => redo()} aria-label="Redo"><Redo2 size={16} /></button></Tip>
+              {user && <span className={`save-state ${saveState}`} role="status">{saveState === 'saving' ? <Spinner size={12} /> : <i className="dot-s" />}{saveLabel}</span>}
+              <Tip label="Undo  ⌘Z"><button className="ib" onClick={() => undo()} aria-label="Undo"><Undo2 size={17} /></button></Tip>
+              <Tip label="Redo  ⇧⌘Z"><button className="ib" onClick={() => redo()} aria-label="Redo"><Redo2 size={17} /></button></Tip>
               {project && <ShareButton project={project} signedIn={!!user} open={shareOpen} setOpen={setShareOpen}
                 onChange={(code) => { const p = { ...project, shared: code }; setOpened(p); upsert(p); }} />}
             </>}
             <ThemeToggle />
             {user && !readOnly && <PlanBadge />}
-            <span className="vsep" />
-            <Account user={user} onDesk={() => setDialog('desk')} />
+            <Account user={user} onDesk={() => setDialog('desk')} compact />
           </div>
         </header>
-        <div className="viewbar">
-          <div className="seg" role="tablist" aria-label="View">
-            {VIEWS.map(([id, label, Icon]) => <button key={id} role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}><Icon size={16} />{label}</button>)}
-          </div>
-          <div className="vb-r">
-            <label className={`field search${query ? ' focus' : ''}`}>
-              <Search size={16} /><input ref={searchRef} value={query} onChange={(e) => { setQuery(e.target.value); setView('board'); }} placeholder="Search board" aria-label="Search this board" />
-              {query ? <button className="ib xs" onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button> : <kbd className="kbd">⌘F</kbd>}
-            </label>
-            {hasStart && <Tip label="Go to start  Home"><button className="btn start-btn" onClick={toStart}><Flag size={16} />Go to start</button></Tip>}
-            <FilterMenu filter={filter} setFilter={(f) => { setFilter(f); setView('board'); }} query={query}>
-              <button className={`btn${filterCount(filter) ? ' on' : ''}`} title="Filter by type, tag or status">
-                <ListFilter size={16} />Filter{filterCount(filter) > 0 && <span className="fcount">{filterCount(filter)}</span>}</button>
-            </FilterMenu>
-            {!readOnly && <span className="vsep" />}
-            {!readOnly && <div className="split">
-              <Tip label="New note  N"><button className="btn pri sm" onClick={() => addCard('note')}><Plus size={16} />New card</button></Tip>
-              <DropdownMenu.Root>
-                <DropdownMenu.Trigger asChild><button className="btn pri sm" aria-label="Choose card type"><ChevronDown size={14} /></button></DropdownMenu.Trigger>
-                <DropdownMenu.Portal><DropdownMenu.Content className="menu" align="end">
-                  {(Object.keys(KINDS) as Kind[]).map((k) => {
-                    const Icon = KINDS[k].icon;
-                    return <DropdownMenu.Item key={k} className="mi" onSelect={() => (k === 'image' ? fileRef.current?.click() : addCard(k))}><Icon size={16} />{KINDS[k].label}{k === 'note' && <span className="end">N</span>}{k === 'image' && <span className="end">⌘U</span>}</DropdownMenu.Item>;
-                  })}
-                </DropdownMenu.Content></DropdownMenu.Portal>
-              </DropdownMenu.Root>
-            </div>}
-          </div>
-        </div>
 
         <section className="content" ref={boardRef}>
           {!current && <div className="loading-board" role="status"><Spinner size={22} />Opening board…</div>}
           <div className="layer" style={{ visibility: view === 'board' ? 'visible' : 'hidden' }}>
             <BoardMenu readOnly={readOnly} onOpen={() => setInspector(true)} onAdd={(k, p) => addCard(k, p)} onUpload={() => fileRef.current?.click()} onDuplicate={duplicate}>
-            <Board key={current} readOnly={readOnly} query={query} filter={filter} onOpen={() => setInspector(true)} onAddAt={(p) => addCard('note', p)} onDropFiles={addImages}
+            <Board key={current} readOnly={readOnly} query={query} filter={filter} tool={tool} onOpen={() => setInspector(true)} onAddAt={(p) => addCard('note', p)} onDropFiles={addImages}
               onDelete={(n) => n > 0 && notify(`Deleted ${n} item${n > 1 ? 's' : ''}`, { undo: true })} />
             </BoardMenu>
+
+            <div className="fl pane find">
+              <label className={`field search${query ? ' focus' : ''}`}>
+                <Search size={16} /><input ref={searchRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search board" aria-label="Search this board" />
+                {query ? <button className="ib xs" onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button> : <kbd className="kbd">⌘F</kbd>}
+              </label>
+              <FilterMenu filter={filter} setFilter={setFilter} query={query}>
+                <button className={`btn sm${filterCount(filter) ? ' on' : ''}`} title="Filter by type, tag or status"><ListFilter size={15} />Filter{filterCount(filter) > 0 && <span className="fcount">{filterCount(filter)}</span>}</button>
+              </FilterMenu>
+            </div>
+            {hasStart && !inspector && <div className="fl tr"><Tip label="Go to start  Home"><button className="btn sec" onClick={toStart}><Flag size={15} />Go to start</button></Tip></div>}
+            <ZoomPane fit={fit} />
+            <div className="fl br"><Tip label="Keyboard shortcuts  ⌘K"><button className="ib pane" onClick={() => setDialog('palette')} aria-label="Shortcuts and commands"><Keyboard size={18} /></button></Tip></div>
+
+            {!readOnly && (
+              <div className="fl pane dock" role="toolbar" aria-label="Add to the board">
+                <Tip label="Select  V"><button className={`ib${tool === 'select' ? ' on' : ''}`} aria-pressed={tool === 'select'} onClick={() => setTool('select')} aria-label="Select"><MousePointer2 size={19} /><span className="k">V</span></button></Tip>
+                <Tip label="Pan  H"><button className={`ib${tool === 'pan' ? ' on' : ''}`} aria-pressed={tool === 'pan'} onClick={() => setTool('pan')} aria-label="Pan"><Hand size={19} /><span className="k">H</span></button></Tip>
+                <span className="sep" />
+                {DOCK.map(([k, key]) => {
+                  const Icon = KINDS[k].icon;
+                  return <Tip key={k} label={`New ${KINDS[k].label.toLowerCase()}  ${key}`}><button className="ib" onClick={() => addCard(k)} aria-label={`New ${KINDS[k].label.toLowerCase()}`}><Icon size={19} /><span className="k">{key}</span></button></Tip>;
+                })}
+                <span className="sep" />
+                <Tip label="Upload images  I"><button className="ib" onClick={() => fileRef.current?.click()} aria-label="Upload images"><Upload size={19} /><span className="k">I</span></button></Tip>
+              </div>
+            )}
+
             {inspector && view === 'board' && <Inspector readOnly={readOnly} onClose={() => setInspector(false)} onFocus={focusCard} />}
-            {project && !nodes.length && (
-              <div className="empty-board menu">
-                <button className="mi" onClick={() => addCard('note')}><Plus size={16} />Add a card<span className="end"><kbd className="kbd">N</kbd></span></button>
-                <button className="mi" onClick={() => fileRef.current?.click()}><ImageIcon size={16} />Upload or paste images<span className="end"><kbd className="kbd">⌘V</kbd></span></button>
-                <div className="m-sep" />
-                <Link className="mi" href="/app"><LayoutDashboard size={16} />Browse the example projects</Link>
+            {project && !nodes.length && !readOnly && (
+              <div className="pane welcome">
+                <h2>Start your board</h2>
+                <p>Put down what you know, connect it, and mark what’s proven. You can change everything later.</p>
+                <ol className="wsteps">
+                  <li><span className="n n1">1</span><span><b>Add a card</b><span>A person, event, claim or source</span></span><kbd className="kbd">N</kbd></li>
+                  <li><span className="n n2">2</span><span><b>Drag from one card to another</b><span>Then name the connection</span></span></li>
+                  <li><span className="n n3">3</span><span><b>Mark each claim</b><span>Verified, alleged, hypothesis or open</span></span></li>
+                </ol>
+                <div className="wa">
+                  <button className="btn pri" onClick={() => addCard('note')}><Plus size={16} />Add a card</button>
+                  <button className="btn sec" onClick={() => fileRef.current?.click()}><ImageIcon size={16} />Upload images</button>
+                  <Link className="btn" href="/app">Open an example</Link>
+                </div>
               </div>
             )}
           </div>

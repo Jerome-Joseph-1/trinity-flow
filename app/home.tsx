@@ -4,16 +4,15 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DropdownMenu, Tooltip } from 'radix-ui';
 import { useHotkeys } from 'react-hotkeys-hook';
-import { ChevronDown, Globe, HardDrive, MoreHorizontal, Plus, Search, Trash2 } from 'lucide-react';
+import { Globe, MoreHorizontal, Plus, Trash2 } from 'lucide-react';
 import { makeProject, TEMPLATES } from '@/lib/templates';
 import { EXAMPLE_META, exampleMeta } from '@/lib/examples-meta';
 import { useData, type User } from '@/lib/use-data';
 import type { ProjectSummary } from '@/lib/preview';
-import { signInWithGoogle } from './actions';
-import { ThemeToggle } from './theme';
+import { Sidebar } from './sidebar';
 import { NewProject, Onboarding, Palette, QuotaDialog } from './dialogs';
-import { blockIfFull, mb, refreshUsage, useQuota } from '@/lib/quota';
-import { Account, DeskSymbol, PlanBadge, Spinner, StorageBanner, Thumb } from './ui';
+import { blockIfFull, refreshUsage } from '@/lib/quota';
+import { PlanBadge, Spinner, StorageBanner, Thumb } from './ui';
 
 const ago = (t?: number) => {
   if (!t) return '';
@@ -21,15 +20,7 @@ const ago = (t?: number) => {
   return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 };
 
-// The greeting depends on the visitor's clock, so it's worked out in the browser only.
 const noop = () => () => {};
-function useGreeting(name?: string) {
-  return useSyncExternalStore(noop, () => {
-    const h = new Date().getHours();
-    const part = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-    return name ? `${part}, ${name}` : part;
-  }, () => '');
-}
 
 // Small drawings for the "Start a board" tiles, one per template.
 const TPL_ART: Record<string, [string, React.ReactNode]> = {
@@ -48,7 +39,6 @@ export function Home({ user }: { user: User }) {
   useHotkeys('n', () => setDialog('new'));
 
   useEffect(() => { if (user) void refreshUsage(); }, [user]);
-  const greeting = useGreeting(user?.local ? undefined : user?.name.split(' ')[0]);
   const opening = useSyncExternalStore(noop, () => new URLSearchParams(window.location.search).has('example'), () => false);
 
   // /app?example=harbor (from the landing page) opens that example once the examples are loaded.
@@ -111,27 +101,16 @@ export function Home({ user }: { user: User }) {
 
   return (
     <Tooltip.Provider delayDuration={300}>
-      <div className="page">
+      <div className="shell">
+        <Sidebar user={user} desk={desk} recent={projects} active="projects" onDesk={() => setDialog('desk')} onSearch={() => setDialog('palette')} />
+        <div className="shell-main">
         {user && <StorageBanner />}
-        <header className="top2">
-          <button className="desk-btn" onClick={() => setDialog('desk')} aria-label={desk ? `Desk: ${desk.name}. Change name or symbol` : 'Desk'}>
-            {desk && <><DeskSymbol desk={desk} size={26} /><span className="ell">{desk.name}</span><ChevronDown size={14} className="chev" /></>}
-          </button>
-          <div className="top-r">
-            <button className="search-btn" onClick={() => setDialog('palette')}><Search size={16} />Search<kbd className="kbd">⌘K</kbd></button>
-            <ThemeToggle />
-            {user && <PlanBadge />}
-            {user && <Account user={user} onDesk={() => setDialog('desk')} />}
-          </div>
-        </header>
         <main className="home-in">
           <div className="hello">
-            <div>
-              <h1>{greeting || '\u00a0'}</h1>
-              {!user && <p className="where"><HardDrive size={16} />Saved in this browser.
-                <form action={signInWithGoogle}><button type="submit" className="link-btn">Sign in</button></form> to keep your boards on every device.</p>}
-            </div>
-            <button className="btn pri lg" onClick={() => setDialog('new')}><Plus size={16} />New project</button>
+            <h1>Projects</h1>
+            <span className="push" />
+            {user && <PlanBadge />}
+            <button className="btn pri lg" onClick={() => setDialog('new')}><Plus size={16} />New project<kbd className="kbd on-pri">N</kbd></button>
           </div>
           {error && <div className="banner error">Couldn’t load projects: {error}</div>}
 
@@ -150,14 +129,15 @@ export function Home({ user }: { user: User }) {
           {!projects && !error && <div className="pgrid" aria-busy="true" aria-label="Loading projects">{[0, 1, 2, 3].map((i) => <div key={i} className="pcard skel"><span className="pthumb" /><span className="pbody"><span className="sk sk-t" /><span className="sk sk-m" /></span></div>)}</div>}
           {projects && (
             <>
-              <section aria-labelledby="mine-h"><h2 className="sec-t" id="mine-h">Your projects <span>{total || ''}</span></h2>
+              <section aria-labelledby="mine-h"><h2 className="sec-t" id="mine-h">Recent <span>{total || ''}</span></h2>
                 {mine.length ? <div className="pgrid">{mine.map(card)}</div> : <p className="muted">No projects yet. Pick a starting point above.</p>}
                 {next && <button className="btn sec load-more" onClick={loadMore} disabled={loadingMore} aria-busy={loadingMore}>{loadingMore && <Spinner />}Load more</button>}
               </section>
-              {!!examples?.length && <section aria-labelledby="ex-h"><h2 className="sec-t" id="ex-h">Examples to explore</h2><div className="pgrid">{examples.map(exampleCard)}</div></section>}
+              {!!examples?.length && <section aria-labelledby="ex-h" id="examples"><h2 className="sec-t" id="ex-h">Examples</h2><div className="pgrid">{examples.map(exampleCard)}</div></section>}
             </>
           )}
         </main>
+        </div>
         {(desk === null || dialog === 'desk') && (
           <Onboarding open initial={desk ?? { name: user ? `${user.name.split(' ')[0]}’s desk` : '', symbol: '' }} signedIn={!!user} editOnly={dialog === 'desk'}
             onDone={async (d) => { setDialog(null); await saveDesk(d); }} />

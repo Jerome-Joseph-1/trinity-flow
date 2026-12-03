@@ -1,7 +1,7 @@
 'use client';
 import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import {
-  Background, BackgroundVariant, ConnectionMode, Controls, Handle, MarkerType, NodeResizer, Position, ReactFlow,
+  Background, BackgroundVariant, ConnectionMode, Handle, MiniMap, MarkerType, NodeResizer, Position, ReactFlow,
   useReactFlow, type Edge, type NodeProps, type XYPosition,
 } from '@xyflow/react';
 import { AlertTriangle, Check, CircleCheck, CircleHelp, Flag, Lightbulb, Link2 } from 'lucide-react';
@@ -103,8 +103,8 @@ const edgeLook = (e: Edge) => {
   };
 };
 
-export function Board({ readOnly, query, filter, onOpen, onAddAt, onDropFiles, onDelete }: {
-  readOnly?: boolean; query: string; filter: Filter;
+export function Board({ readOnly, query, filter, tool = 'select', onOpen, onAddAt, onDropFiles, onDelete }: {
+  readOnly?: boolean; query: string; filter: Filter; tool?: 'select' | 'pan';
   onOpen: () => void;
   onAddAt: (p: XYPosition) => void;
   onDropFiles: (files: File[], p: XYPosition) => void;
@@ -120,7 +120,7 @@ export function Board({ readOnly, query, filter, onOpen, onAddAt, onDropFiles, o
   const shownEdges = edges.map((e) => ({ ...edgeDefaults, ...e, ...edgeLook(e), className: dimmed.has(e.source) || dimmed.has(e.target) ? (filter.hide ? 'dim gone' : 'dim') : '' }));
 
   return (
-    <div className="board" onDoubleClick={(e) => !readOnly && (e.target as Element).classList.contains('react-flow__pane') && onAddAt(rf.screenToFlowPosition({ x: e.clientX, y: e.clientY }))}
+    <div className={`board${tool === 'pan' ? ' pan' : ''}`} onDoubleClick={(e) => !readOnly && (e.target as Element).classList.contains('react-flow__pane') && onAddAt(rf.screenToFlowPosition({ x: e.clientX, y: e.clientY }))}
       onDragOver={(e) => e.preventDefault()} onDrop={(e) => {
       const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/'));
       if (!files.length || readOnly) return;
@@ -143,7 +143,7 @@ export function Board({ readOnly, query, filter, onOpen, onAddAt, onDropFiles, o
         onNodeClick={onOpen} onEdgeClick={onOpen} onNodeDoubleClick={onOpen} onEdgeDoubleClick={onOpen}
         // A real hand moves the pointer a pixel or two while clicking; still count that as a click, not a drag.
         nodeClickDistance={4} nodeDragThreshold={4} paneClickDistance={4}
-        zoomOnDoubleClick={false} panOnScroll selectionOnDrag panOnDrag={[1]}
+        zoomOnDoubleClick={false} panOnScroll selectionOnDrag={tool === 'select'} panOnDrag={tool === 'pan' ? true : [1]}
         onDelete={({ nodes: n, edges: e }) => onDelete(n.length + e.length)}
         deleteKeyCode={readOnly ? null : ['Backspace', 'Delete']}
         nodesDraggable={!readOnly} nodesConnectable={!readOnly} multiSelectionKeyCode="Shift"
@@ -151,7 +151,7 @@ export function Board({ readOnly, query, filter, onOpen, onAddAt, onDropFiles, o
         proOptions={{ hideAttribution: true }}
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={2.4} color="var(--dot)" />
-        <Controls position="bottom-right" showInteractive={false} fitViewOptions={{ maxZoom: 1, padding: 0.15 }} />
+        <MiniMap className="minimap" position="bottom-right" pannable zoomable ariaLabel="Board overview" nodeBorderRadius={4} nodeStrokeWidth={0} />
       </ReactFlow>
     </div>
   );

@@ -7,6 +7,7 @@ import { JsonLd, SiteFooter, SiteHeader } from './site';
 import { AccountAction } from './site-auth';
 import { EXAMPLE_META as EXAMPLES } from '@/lib/examples-meta';
 import { HeroBoard } from './hero-board';
+import { Features } from './landing-features';
 import { AccountArt, BrowserArt, ServerArt } from './landing-art';
 import './landing.css';
 
@@ -55,20 +56,29 @@ export default async function Landing() {
       <main>
         <section className="lp-wrap lp-hero">
           <h1>Put your research on one board</h1>
-          <p className="lp-lead">A free, open-source board for independent research. Lay out the people, events, claims and sources you’ve gathered, connect them, and see what’s confirmed and what still needs checking.</p>
+          <p className="lp-lead">Askedin Flow is a free, open-source board for independent researchers. Add the people, events, claims and sources you’ve found as cards, connect them, and mark what’s been verified.</p>
           <div className="lp-ctas">
             <Link href="/app" className="btn pri lg">Open the app</Link>
-            <a href="#examples" className="btn sec lg">Explore an example</a>
+            <a href="#examples" className="btn sec lg">See an example</a>
           </div>
-          <p className="lp-reassure">It runs in your browser, and you don’t need an account to start.</p>
+          <ul className="lp-facts"><li><Check size={16} strokeWidth={2.4} />No account needed</li><li><Check size={16} strokeWidth={2.4} />Free and open source</li><li><Check size={16} strokeWidth={2.4} />Runs on your own server too</li></ul>
         </section>
 
         <div className="lp-stage"><div className="lp-wrap wide"><HeroBoard /></div></div>
 
-        <section className="lp-band" id="examples">
+
+        <section className="lp-band">
           <div className="lp-wrap">
-            <h2>See it on a real story</h2>
-            <p className="lp-sub">Open any of them in the app and change whatever you like.</p>
+            <h2>Everything you’ve found, in one place</h2>
+            <p className="lp-sub">Notes, tabs and spreadsheets hide how facts relate. A board shows it.</p>
+            <Features />
+          </div>
+        </section>
+
+        <section className="lp-band tint" id="examples">
+          <div className="lp-wrap">
+            <h2>Start from a real story</h2>
+            <p className="lp-sub">Each example opens in the app. Change anything; it’s your copy.</p>
             <div className="lp-ex-grid">
               {EXAMPLES.map((e) => (
                 <Link key={e.slug} className="lp-ex" href={`/app?example=${e.slug}`}>
@@ -85,55 +95,11 @@ export default async function Landing() {
           </div>
         </section>
 
-        <section className="lp-band tint">
-          <div className="lp-wrap">
-            <h2>How it works</h2>
-            <div className="lp-steps">
-              <div>
-                <div className="lp-vis" aria-hidden="true">
-                  <div className="lp-disc" style={{ left: 14, top: 26 }}><div className="c">DR</div><div className="n">Dana Ruiz</div><div className="r">Councillor</div></div>
-                  <div className="lp-mc" style={{ left: 126, top: 22 }}><div className="t"><Cal />Council awards the contract</div><div className="s">14 Mar 2026 · 7–2 vote</div></div>
-                  <div className="lp-mc" style={{ left: 104, top: 98, width: 186 }}><div className="t"><Doc />Bid evaluation memo</div><div className="q">“Highest on readiness” p. 6</div></div>
-                </div>
-                <span className="lp-num" style={{ background: '#FDF1DC', color: '#9A5B07' }}>1</span>
-                <h3>Put down what you know</h3>
-                <p>Add people, organisations, events, claims and sources as cards. Paste or drop images straight onto the board.</p>
-              </div>
-              <div>
-                <div className="lp-vis" aria-hidden="true">
-                  <svg width="100%" height="176" style={{ position: 'absolute', inset: 0 }}>
-                    <path d="M118 60 C180 60 164 124 220 124" fill="none" stroke="#A9A59B" strokeWidth="1.5" />
-                    <path d="M213 120 L221 124 L213 128" fill="none" stroke="#A9A59B" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  <div className="lp-mc" style={{ left: 16, top: 34, width: 108 }}><div className="t">Interview</div><div className="s">Spoke 3 Mar</div></div>
-                  <div className="lp-mc" style={{ left: 210, top: 98, width: 120 }}><div className="t">Waiver signed</div><div className="s">9 Jan 2026</div></div>
-                  <span className="lp-el" style={{ left: 170, top: 92 }}>contradicts</span>
-                </div>
-                <span className="lp-num" style={{ background: '#DDF4F0', color: '#0E7A6D' }}>2</span>
-                <h3>Draw the lines</h3>
-                <p>Connect two cards and say how they relate: “funded by”, “contradicts”, “occurred before”.</p>
-              </div>
-              <div>
-                <div className="lp-vis" aria-hidden="true">
-                  <div className="lp-pills">
-                    <span className="lp-pill ver"><Check size={13} strokeWidth={2.4} />Verified</span>
-                    <span className="lp-pill all">Alleged</span>
-                    <span className="lp-pill hyp">Hypothesis</span>
-                    <span className="lp-pill q">Open question</span>
-                  </div>
-                </div>
-                <span className="lp-num" style={{ background: '#FCE4E0', color: '#B23A2B' }}>3</span>
-                <h3>Keep track of what’s proven</h3>
-                <p>Mark each claim as verified, alleged, a hypothesis or an open question, then filter the board by it.</p>
-              </div>
-            </div>
-          </div>
-        </section>
 
         <section className="lp-band">
           <div className="lp-wrap">
-            <h2>Where your boards live</h2>
-            <p className="lp-sub">Start in your browser and move later if you want to. You can export a board from one and import it into another.</p>
+            <h2>Your boards stay yours</h2>
+            <p className="lp-sub">Choose where they live. Export a board from one place and import it into another whenever you like.</p>
             <div className="lp-where">
               <div className="lp-wc"><BrowserArt /><div className="lp-wb"><h3>In your browser</h3><p>Open the app and start. Boards are saved on this computer, and nobody else can see them.</p><Link href="/app" className="btn pri sm">Open the app</Link></div></div>
               <div className="lp-wc"><AccountArt /><div className="lp-wb"><h3>In your account</h3><p>Sign in with Google and your boards follow you to every device. {FREE_STORAGE} of storage is free.</p><AccountAction /></div></div>
@@ -177,7 +143,7 @@ export default async function Landing() {
           <div className="lp-wrap">
             <h2>Try it on your own research</h2>
             <p>Start with a blank board, or open an example and change it.</p>
-            <div className="lp-ctas"><Link href="/app" className="btn pri lg">Open the app</Link><a href="#examples" className="btn sec lg">Explore an example</a></div>
+            <div className="lp-ctas"><Link href="/app" className="btn pri lg">Open the app</Link><a href="#examples" className="btn sec lg">See an example</a></div>
           </div>
         </section>
       </main>

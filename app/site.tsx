@@ -25,11 +25,11 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="site-f">
-      <span>© {new Date().getFullYear()} Askedin Flow</span>
-      <nav aria-label="Legal">
-        <Link href="/pricing">Pricing</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link>
-        <Link href="/refund-policy">Cancellation and refunds</Link><a href={SITE.github} rel="noopener">Source code</a><a href={`mailto:${SITE.email}`}>Contact</a>
-      </nav>
+      <div className="site-f-b"><Link href="/" className="brand"><img src="/icon.svg" alt="" width={24} height={24} />Askedin Flow</Link>
+        <p>An open-source research board for independent researchers. MIT licensed.</p><p>© {new Date().getFullYear()} Askedin Flow</p></div>
+      <nav aria-label="Product"><h2>Product</h2><Link href="/#examples">Examples</Link><Link href="/pricing">Pricing</Link><a href={`${SITE.github}#self-hosting-with-docker`} rel="noopener">Self-hosting</a></nav>
+      <nav aria-label="Open source"><h2>Open source</h2><a href={SITE.github} rel="noopener">Source code</a><a href={`${SITE.github}/issues`} rel="noopener">Report an issue</a></nav>
+      <nav aria-label="Legal"><h2>Company</h2><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/refund-policy">Cancellation and refunds</Link><a href={`mailto:${SITE.email}`}>Contact</a></nav>
     </footer>
   );
 }

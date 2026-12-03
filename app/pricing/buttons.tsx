@@ -4,10 +4,10 @@ import { signInForCheckout } from '../actions';
 import { Spinner, SubmitButton } from '../ui';
 
 /** Checkout is a navigation; show a spinner while the checkout page loads. */
-export function PlanButton({ plan, label, available }: { plan: 'monthly' | 'yearly'; label: string; available: boolean }) {
+export function PlanButton({ plan, label, available, secondary }: { plan: 'monthly' | 'yearly'; label: string; available: boolean; secondary?: boolean }) {
   const [busy, setBusy] = useState(false);
   if (!available) return <span className="btn pri soon" aria-disabled="true">Coming soon</span>;
-  return <a className="btn pri" href={`/api/billing/checkout?plan=${plan}`} aria-busy={busy} onClick={() => setBusy(true)}>{busy && <Spinner />}{label}</a>;
+  return <a className={`btn ${secondary ? 'sec' : 'pri'}`} href={`/api/billing/checkout?plan=${plan}`} aria-busy={busy} onClick={() => setBusy(true)}>{busy && <Spinner />}{label}</a>;
 }
 
 /** Shown when the checkout route sent someone back because they need to sign in, or billing isn't set up yet. */
