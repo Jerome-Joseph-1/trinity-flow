@@ -69,7 +69,7 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
       {sides.filter(([id]) => id !== 'b').map(([id, pos]) => <Handle key={id} id={id} type="source" position={pos} />)}
       {data.start && <span className="start-tag"><Flag size={12} />Start here</span>}
       <div className={`disc tint-${data.color ?? 'none'}`}>{initials(data.title) || <Icon size={20} />}</div>
-      <div className="node-c-label"><div className="nm"><span>{data.title}</span></div>{data.summary && <div className="sub"><span>{data.summary}</span></div>}
+      <div className="node-c-label"><div className={`nm${data.title ? "" : " untitled"}`}><span>{data.title || "Untitled"}</span></div>{data.summary && <div className="sub"><span>{data.summary}</span></div>}
         <Handle id="b" type="source" position={Position.Bottom} /></div>
     </div>
   );

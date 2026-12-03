@@ -842,3 +842,5 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
   .bh .bc{flex:1 1 auto;min-width:0}
   .bh .bc-t{max-width:none;flex:1 1 0;min-width:60px}
 }
+
+.node-c-label .nm.untitled{color:var(--text-3);font-weight:500}
