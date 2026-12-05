@@ -57,7 +57,7 @@ const specs: Spec[] = [
       note('Details', 'Thibeaux-Brignolle: a depressed skull fracture, 3 × 7 cm. Zolotaryov: ribs 2–6 broken on the right, which killed him. Dubinina: broken ribs. Most of the nine died of hypothermia.', false)] }],
   ['radiation', 2650, 0, { kind: 'claim', status: 'verified', color: 'green', title: 'Radioactivity on some of the clothing', tags: ['evidence'],
     sections: [link('https://www.history.com/news/dyatlov-pass-incident-soviet-hiker-death-mystery', 'History.com')] }],
-  ['thorium', 2650, 280, { kind: 'claim', status: 'hypothesis', color: 'purple', title: 'It came from thorium in lantern mantles', tags: ['explanations'],
+  ['thorium', 3020, 0, { kind: 'claim', status: 'hypothesis', color: 'purple', title: 'It came from thorium in lantern mantles', tags: ['explanations'],
     sections: [note('Or', 'Krivonischenko had worked at a nuclear plant, and his clothes may have carried it from there.')] }],
 
   // ── Where they were found ──────────────────────────────────────────────────────────────
@@ -68,11 +68,11 @@ const specs: Spec[] = [
   ['dyatlov', 1460, 370, victim('Igor Dyatlov')],
   ['kolmogorova', 1610, 370, victim('Zinaida Kolmogorova')],
   ['slobodin', 1760, 370, victim('Rustem Slobodin')],
-  ['ravine', 2160, 290, { kind: 'place', shape: 'pill', title: 'In a ravine', summary: 'Some wore clothes cut from the others', tags: ['places'] }],
-  ['dubinina', 2150, 370, victim('Lyudmila Dubinina')],
-  ['zolotaryov', 2300, 370, victim('Semyon Zolotaryov')],
-  ['thibeaux', 2150, 500, victim('Nicolai Thibeaux-Brignolle')],
-  ['kolevatov', 2300, 500, victim('Alexander Kolevatov')],
+  ['ravine', 2330, 290, { kind: 'place', shape: 'pill', title: 'In a ravine', summary: 'Some wore clothes cut from the others', tags: ['places'] }],
+  ['dubinina', 2120, 370, victim('Lyudmila Dubinina')],
+  ['zolotaryov', 2270, 370, victim('Semyon Zolotaryov')],
+  ['thibeaux', 2420, 370, victim('Nicolai Thibeaux-Brignolle')],
+  ['kolevatov', 2570, 370, victim('Alexander Kolevatov')],
 
   // ── The central question and the explanations ──────────────────────────────────────────
   ['why', 450, 320, { kind: 'claim', status: 'question', color: 'red', title: 'What made nine experienced hikers leave a warm tent at −25 °C?', tags: ['explanations'],
@@ -146,9 +146,11 @@ const edges: Edge[] = [
   edge('camp', 'tentmap', '', plain, ['t', 'b']),
   // The night and the search
   edge('trek', 'camp', ''), edge('camp', 'flee', 'that night'), edge('flee', 'found1', ''), edge('found1', 'tentphoto', '', plain, ['t', 'b']),
-  edge('found1', 'found2', ''), edge('found2', 'injuries', ''), edge('injuries', 'radiation', ''), edge('radiation', 'thorium', 'explained by?', undefined, down),
+  edge('found1', 'found2', ''), edge('found2', 'injuries', ''), edge('injuries', 'radiation', ''), edge('radiation', 'thorium', 'explained by?'),
   // Where they were found
   edge('found1', 'cedar', '', plain, down), edge('found1', 'slopeplace', '', plain, down), edge('found2', 'ravine', '', plain, down),
+  ...([['cedar', ['doroshenko', 'krivonischenko']], ['slopeplace', ['dyatlov', 'kolmogorova', 'slobodin']], ['ravine', ['dubinina', 'zolotaryov', 'thibeaux', 'kolevatov']]] as const)
+    .flatMap(([place, people]) => people.map((person) => edge(place, person, '', plain, down))),
   // The central question
   edge('flee', 'why', 'raises', undefined, ['b', 'r']),
   edge('why', 'mansi', 'ruled out', ruledOut, down), edge('why', 'infrasound', '', { color: 'purple' }, down),
