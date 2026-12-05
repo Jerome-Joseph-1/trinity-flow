@@ -1,6 +1,6 @@
-import { Building2, Calendar, Check, FileText, MapPin, MessageSquareText, Search, Plus, User } from 'lucide-react';
+import { Building2, Calendar, Check, FileText, Image as ImageIcon, Images, Map as MapIcon, MapPin, MessageSquareText, Search, Plus, User } from 'lucide-react';
 
-// The four feature rows on the landing page. Each picture is plain HTML, so it stays sharp and follows dark mode.
+// The feature rows on the landing page. Each picture is plain HTML, so it stays sharp and follows dark mode.
 
 const Card = ({ icon, title, sub, tint }: { icon: React.ReactNode; title: string; sub?: string; tint?: string }) => (
   <div className={`lf-card${tint ? ` ${tint}` : ''}`}><div className="t">{icon}<b>{title}</b></div>{sub && <div className="s">{sub}</div>}</div>
@@ -54,7 +54,21 @@ export function Features() {
         </div>
       </Row>
 
-      <Row flip title="Find anything in a keystroke"
+      <Row flip title="Photos and places that tell the story"
+        text="Give a person their photo and frame it to fit any shape: drag to move it, zoom in on a face. Keep several pictures on one card and choose which one shows, or keep them out of the way until someone opens it. Places can carry a map link that opens in one click."
+        ticks={['Crop, pan and zoom a picture to fit circles, squares and cards', 'Pin a Google Maps link to any place']}>
+        <div className="lf-media">
+          <div className="lf-person"><span className="d"><img src="/examples/dyatlov/igor-dyatlov.jpg" alt="" /></span><b>Igor Dyatlov</b><span>Group leader, 23</span></div>
+          <div className="lf-photo"><div className="p"><img src="/examples/dyatlov/tent.jpg" alt="" /><span className="n"><Images size={12} />3</span></div><div className="t"><ImageIcon size={15} /><b>The tent as searchers found it</b></div></div>
+          <div className="lf-places">
+            <span className="lf-pill"><MapPin size={15} />Kholat Syakhl<span className="m"><MapIcon size={13} /></span></span>
+            <span className="lf-pill"><MapPin size={15} />Otorten<span className="m"><MapIcon size={13} /></span></span>
+          </div>
+          <p className="lf-credit">Photo of Igor Dyatlov: Petr Bartolomey, 1958, CC BY-SA 2.0</p>
+        </div>
+      </Row>
+
+      <Row title="Find anything in a keystroke"
         text="Press ⌘K to jump to any card, board or action. Every card type has a one-letter shortcut, shown right where you need it.">
         <div className="lf-pal">
           <div className="lf-pin"><Search size={18} />northpier<kbd className="kbd">esc</kbd></div>

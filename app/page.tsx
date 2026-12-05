@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Check, ChevronDown } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown } from 'lucide-react';
 import { billingEnabled, currentPrices } from '@/lib/billing';
 import { FREE_STORAGE, LAUNCH_UNTIL, PLANS, PRO_STORAGE, SITE, fmtDate } from '@/lib/plans';
 import { JsonLd, SiteFooter, SiteHeader } from './site';
@@ -59,13 +59,30 @@ export default async function Landing() {
           <p className="lp-lead">Askedin Flow is a free, open-source board for independent researchers. Add the people, events, claims and sources you’ve found as cards, connect them, and mark what’s been verified.</p>
           <div className="lp-ctas">
             <Link href="/app" className="btn pri lg">Open the app</Link>
-            <a href="#examples" className="btn sec lg">See an example</a>
+            <a href="#featured" className="btn sec lg">See an example</a>
           </div>
           <ul className="lp-facts"><li><Check size={16} strokeWidth={2.4} />No account needed</li><li><Check size={16} strokeWidth={2.4} />Free and open source</li><li><Check size={16} strokeWidth={2.4} />Runs on your own server too</li></ul>
         </section>
 
         <div className="lp-stage"><div className="lp-wrap wide"><HeroBoard /></div></div>
 
+
+        <section className="lp-band lp-feat-band" id="featured">
+          <div className="lp-wrap">
+            <span className="lp-tag" style={{ '--ink': '#5B3BB8' } as React.CSSProperties}><i style={{ background: '#7652D6' }} />Featured example</span>
+            <h2>Dyatlov Pass, 1959, on one board</h2>
+            <p className="lp-sub">Nine hikers left a warm tent at −25 °C and never came back. Here is the case file, every theory with the evidence for and against it, and what’s verified versus guessed.</p>
+            <Link href="/app?example=dyatlov" className="lp-feat">
+              <img src="/landing/dyatlov-board.webp" width={2000} height={1107} alt="The Dyatlov Pass board: the route, the tent photo, the timeline of that night and where each of the nine was found" />
+              <span className="btn pri lp-feat-go">Open this board<ArrowRight size={16} /></span>
+            </Link>
+            <ul className="lp-feat-pts">
+              <li><b>Timeline</b>From the trek setting out to the last four found in May</li>
+              <li><b>Theories</b>Avalanche, infrasound, weapons test, each marked hypothesis or ruled out</li>
+              <li><b>Sources</b>The 2021 study, the 2020 inquiry and pages from the case file</li>
+            </ul>
+          </div>
+        </section>
 
         <section className="lp-band">
           <div className="lp-wrap">
