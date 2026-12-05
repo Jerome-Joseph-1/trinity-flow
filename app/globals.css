@@ -160,12 +160,9 @@ svg{flex:none}
 .react-flow__node:hover .card{border-color:var(--hover-line);box-shadow:var(--sh-2)}
 .react-flow__node.selected .card{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--sh-2)}
 .react-flow__node.match .card,.react-flow__node.match .disc,.react-flow__node.match .node-p{border-color:#C9B26A;box-shadow:0 0 0 1px #E3D08F}
-.card-h{display:flex;gap:8px;align-items:flex-start;min-width:0}
-.card-h svg{margin-top:2px;color:var(--text-3)}
 .card-t{flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .card-s{font-size:13px;line-height:18px;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card-q{font-family:var(--serif);font-size:13px;line-height:18px;color:var(--text-2);padding-left:8px;border-left:2px solid var(--line-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card-f{display:flex;align-items:center;gap:4px}
 .card-img{margin:-11px -12px 2px;height:120px;background:var(--surface-3);border-bottom:1.5px solid var(--line);flex:none}
 .card-img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .tint-blue{background:var(--tint-blue);border-color:var(--tint-blue-line)}
@@ -927,12 +924,14 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
 .addmenu .mi .end{padding-left:16px}
 /* The card on the board: an icon tile, no forced empty space */
 .card{min-height:0;border-radius:12px;padding:12px 14px;box-shadow:var(--sh-2);gap:6px}
-.card-h{gap:10px;align-items:flex-start}
-.card-ico{width:26px;height:26px;border-radius:8px;background:var(--surface-3);display:grid;place-items:center;flex:none;color:var(--text-2);margin-top:-2px}
+.card-ico{width:20px;height:20px;border-radius:6px;background:var(--surface-3);display:grid;place-items:center;flex:none;color:var(--text-2)}
+.card-top{display:flex;align-items:center;gap:6px;min-width:0;min-height:20px}
+.card-when,.card-kind{font-size:12px;line-height:16px;font-weight:500;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.card-kind{color:var(--text-4)}
 .card-ico svg{margin:0!important;color:inherit!important}
 .tint-blue .card-ico{background:#E2EAFB;color:#1F44AB}.tint-green .card-ico{background:#DDEFE3;color:var(--ok)}.tint-amber .card-ico{background:#F7E7C3;color:var(--warn)}.tint-red .card-ico{background:#F6DDD8;color:var(--danger)}.tint-purple .card-ico{background:#E6DFF8;color:var(--hyp)}
 :root[data-theme=dark] .card-ico{background:var(--surface-3);color:var(--text-2)}
-.card-t{line-height:20px;padding-top:1px}
+.card-t{line-height:20px;-webkit-line-clamp:3}
 .card-img{margin:-12px -14px 4px;border-radius:10.5px 10.5px 0 0;overflow:hidden}
 
 /* Links on cards: a real, easy-to-hit link that opens in a new tab */

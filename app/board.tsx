@@ -132,12 +132,15 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
         ? <div className="card-img"><img src={data.src} alt={data.summary || data.title} loading="lazy" draggable={false} style={frameStyle(data.frame)} />
             {count > 1 && <span className="card-img-n" title={`${count} pictures`}><Images size={12} />{count}</span>}</div>
         : <div className="card-img empty"><ImagePlus size={20} />Add an image</div>)}
-      <div className="card-h"><span className="card-ico"><Icon size={15} /></span><div className="card-t">{data.title || 'Untitled'}</div></div>
-      {(data.date || data.published) && <div className="card-m">{fmtDate(data.date || data.published)}</div>}
+      {/* Top line: the kind of card, then what matters most about it: its status and its date. Everything below shares one left edge. */}
+      <div className="card-top"><span className="card-ico"><Icon size={13} /></span>
+        {data.status && <StatusBadge status={data.status} />}
+        {(data.date || data.published) ? <span className="card-when">{fmtDate(data.date || data.published)}</span>
+          : !data.status && <span className="card-kind">{KINDS[data.kind].label}</span>}</div>
+      <div className="card-t">{data.title || 'Untitled'}</div>
       {data.hideImage && count > 0 && <div className="card-pics"><Images size={13} />{count === 1 ? '1 picture' : `${count} pictures`}</div>}
       {(data.location?.trim() || mapUrl(data.map)) && <div className="card-locs"><LocationChip d={data} compact /></div>}
-      {data.status ? <div className="card-f"><StatusBadge status={data.status} /></div>
-        : data.excerpt ? <div className="card-q" ref={fitRef}>“{data.excerpt}”{data.reference && ` ${data.reference}`}</div>
+      {data.excerpt ? <div className="card-q" ref={fitRef}>“{data.excerpt}”{data.reference && ` ${data.reference}`}</div>
         : data.summary && data.kind !== 'image' ? <div className="card-s" ref={fitRef}>{data.summary}</div> : null}
       {data.sections?.filter((x) => x.pinned).sort((a, b) => (data.order?.indexOf(`s:${a.id}`) ?? 0) - (data.order?.indexOf(`s:${b.id}`) ?? 0)).slice(0, MAX_PINNED).map((x) => <Pinned key={x.id} s={x} />)}
     </div>
