@@ -93,7 +93,9 @@ async function migrate(pool: Pool) {
 }
 
 export async function db() {
-  g.pool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: Number(process.env.DATABASE_POOL_MAX || 5) });
+  // pg already treats prefer/require/verify-ca as verify-full; saying so explicitly keeps that strict check and silences its warning.
+  const url = process.env.DATABASE_URL?.replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/, '$1verify-full');
+  g.pool ??= new Pool({ connectionString: url, max: Number(process.env.DATABASE_POOL_MAX || 5) });
   // A failed start (database briefly unreachable) is retried on the next request instead of sticking.
   g.ready ??= migrate(g.pool).catch((e) => { g.ready = undefined; throw e; });
   await g.ready;
