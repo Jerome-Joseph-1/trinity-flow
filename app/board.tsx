@@ -118,7 +118,7 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
       {data.status ? <div className="card-f"><StatusBadge status={data.status} /></div>
         : data.excerpt ? <div className="card-q" ref={fitRef}>“{data.excerpt}”{data.reference && ` ${data.reference}`}</div>
         : data.summary && data.kind !== 'image' ? <div className="card-s" ref={fitRef}>{data.summary}</div> : null}
-      {data.sections?.filter((x) => x.pinned).slice(0, MAX_PINNED).map((x) => <Pinned key={x.id} s={x} />)}
+      {data.sections?.filter((x) => x.pinned).sort((a, b) => (data.order?.indexOf(`s:${a.id}`) ?? 0) - (data.order?.indexOf(`s:${b.id}`) ?? 0)).slice(0, MAX_PINNED).map((x) => <Pinned key={x.id} s={x} />)}
     </div>
   );
 });

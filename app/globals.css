@@ -922,3 +922,12 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
 
 /* Page changes fade in quickly instead of cutting (a plain CSS fade; no experimental APIs). */
 body>div:first-of-type{animation:fade-in .18s ease}
+
+/* Reordering sections */
+.sects{display:flex;flex-direction:column}
+.grip{display:grid;place-items:center;width:22px;height:28px;margin-left:-6px;border-radius:6px;color:var(--text-4);cursor:grab;flex:none}
+.grip:hover{background:var(--hover);color:var(--text-2)}
+.grip:active{cursor:grabbing}
+.sect.dragging{opacity:.45}
+.sect{transition:box-shadow .15s ease,opacity .15s ease}
+.sect:has(.grip:hover){box-shadow:0 0 0 1.5px var(--line-2)}

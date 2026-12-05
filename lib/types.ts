@@ -66,6 +66,7 @@ export type CardData = {
   tags?: string[];
   status?: Status;
   shape?: Shape;
+  order?: string[]; // section order in the panel: 'f:status', 'f:date', 'f:image', 'f:source' and 's:<section id>'
   color?: keyof typeof COLORS;
   date?: string;
   src?: string; // image

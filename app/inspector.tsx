@@ -3,7 +3,7 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { DropdownMenu } from 'radix-ui';
 import {
-  AlignLeft, ArrowLeft, ArrowLeftRight, ArrowRight, Calendar, ChevronDown, Eye, EyeOff, Flag, Minimize2, Globe, Link2, Maximize2, MoreHorizontal, Plus, Tag, Trash2, User, X,
+  AlignLeft, ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, GripVertical, Calendar, ChevronDown, Eye, EyeOff, Flag, Minimize2, Globe, Link2, Maximize2, MoreHorizontal, Plus, Tag, Trash2, User, X,
 } from 'lucide-react';
 import { useBoard } from '@/lib/store';
 import {
@@ -77,6 +77,7 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage }
   uploadImage: (id: string, file: File, onProgress: (fraction: number) => void) => Promise<void>;
 }) {
   const { nodes, edges, updateNode, updateEdge, styleEdge, swapEdge, onEdgesChange, onNodesChange } = useBoard();
+  const [dragKey, setDragKey] = useState<string | null>(null); // the section being dragged in the card panel
   const node = nodes.find((n) => n.selected);
   const edge = !node ? edges.find((e) => e.selected) : undefined;
   if (!node && !edge) return null;
@@ -131,6 +132,7 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage }
   const n = node!;
   const d = n.data;
   const update = (patch: Partial<CardData>) => updateNode(n.id, patch);
+  const ord = sectionOrder(d, update, dragKey, setDragKey, readOnly);
   const KindIcon = KINDS[d.kind].icon;
   return (
     <aside className="inspector" aria-label="Card details">
@@ -188,14 +190,14 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage }
           </Row>
         </div>
 
-        <div className="sec2">
-          <div className="sec2-h">Sections</div>
+        <div className="sec2 sects">
+          <div className="sec2-h" style={{ order: -2 }}>Sections</div>
           {(Object.keys(FIELD_SECTIONS) as FieldSection[]).filter((k) => hasField(d, k)).map((k) => {
             const f = FIELD_SECTIONS[k];
             return (
-              <div key={k} className="sect">
-                <div className="sect-h"><f.icon size={16} /><span className="sect-t">{f.label}</span>
-                  {!readOnly && <Tip label={`Remove ${f.label.toLowerCase()}`}><button className="ib sm push" aria-label={`Remove ${f.label.toLowerCase()}`} onClick={() => update(clearField(k))}><X size={15} /></button></Tip>}</div>
+              <div key={k} className={`sect${ord.dragging === `f:${k}` ? ' dragging' : ''}`} {...ord.props(`f:${k}`)}>
+                <div className="sect-h">{!readOnly && <Grip k={`f:${k}`} ord={ord} label={f.label} />}<f.icon size={16} /><span className="sect-t">{f.label}</span>
+                  {!readOnly && <MoveMenu k={`f:${k}`} ord={ord} remove={() => update(clearField(k))} removeLabel={`Remove ${f.label.toLowerCase()}`} />}</div>
                 <div className="sect-b">
                   {k === 'status' && (
                     <div className="seg4" role="radiogroup" aria-label="Claim status">
@@ -218,7 +220,7 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage }
               </div>
             );
           })}
-          <Sections sections={d.sections ?? []} onChange={(sections) => update({ sections })} cardTitle={d.title} readOnly={readOnly}
+          <Sections sections={d.sections ?? []} onChange={(sections) => update({ sections })} cardTitle={d.title} readOnly={readOnly} ord={ord}
             extra={(Object.keys(FIELD_SECTIONS) as FieldSection[]).filter((k) => !hasField(d, k)).map((k) => ({ key: k, label: FIELD_SECTIONS[k].label, hint: FIELD_SECTIONS[k].hint, icon: FIELD_SECTIONS[k].icon, add: () => update(FIELD_SECTIONS[k].init) }))} />
         </div>
 
@@ -266,19 +268,69 @@ function Tags({ tags, onChange }: { tags: string[]; onChange: (t: string[]) => v
   );
 }
 
+/**
+ * Section order for one card: built-in sections ('f:status'…) and the card's own sections ('s:<id>') in one list.
+ * Each section gets a CSS order, so reordering never re-mounts editors. Drag the handle, or use Move up / Move down.
+ */
+type Order = ReturnType<typeof sectionOrder>;
+function sectionOrder(d: CardData, update: (p: Partial<CardData>) => void, dragging: string | null, setDragging: (k: string | null) => void, readOnly?: boolean) {
+  const keys = [...(Object.keys(FIELD_SECTIONS) as FieldSection[]).filter((k) => hasField(d, k)).map((k) => `f:${k}`), ...(d.sections ?? []).map((x) => `s:${x.id}`)];
+  const saved = (d.order ?? []).filter((k) => keys.includes(k));
+  const list = [...saved, ...keys.filter((k) => !saved.includes(k))];
+  const put = (k: string, to: number) => { const next = list.filter((x) => x !== k); next.splice(Math.max(0, Math.min(to, next.length)), 0, k); update({ order: next }); };
+  return {
+    dragging,
+    first: (k: string) => list.indexOf(k) === 0,
+    last: (k: string) => list.indexOf(k) === list.length - 1,
+    move: (k: string, delta: number) => put(k, list.indexOf(k) + delta),
+    props: (k: string) => ({
+      style: { order: list.indexOf(k) },
+      onDragOver: (e: React.DragEvent) => { if (dragging && dragging !== k) e.preventDefault(); },
+      onDrop: (e: React.DragEvent) => { e.preventDefault(); if (dragging && dragging !== k) put(dragging, list.indexOf(k)); setDragging(null); },
+    }),
+    start: (k: string) => !readOnly && setDragging(k),
+    end: () => setDragging(null),
+  };
+}
+
+function Grip({ k, ord, label }: { k: string; ord: Order; label: string }) {
+  return (
+    <Tip label="Drag to reorder">
+      <span className="grip" draggable role="button" tabIndex={-1} aria-label={`Reorder ${label}`}
+        onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', k); const box = (e.currentTarget as HTMLElement).closest('.sect'); if (box) e.dataTransfer.setDragImage(box, 20, 20); ord.start(k); }}
+        onDragEnd={ord.end}><GripVertical size={15} /></span>
+    </Tip>
+  );
+}
+
+/** Move up, Move down and Remove for a built-in section. */
+function MoveMenu({ k, ord, remove, removeLabel }: { k: string; ord: Order; remove: () => void; removeLabel: string }) {
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild><button className="ib sm push" aria-label="Section options"><MoreHorizontal size={15} /></button></DropdownMenu.Trigger>
+      <DropdownMenu.Portal><DropdownMenu.Content className="menu" align="end">
+        <DropdownMenu.Item className="mi" disabled={ord.first(k)} onSelect={() => ord.move(k, -1)}><ArrowUp size={16} />Move up</DropdownMenu.Item>
+        <DropdownMenu.Item className="mi" disabled={ord.last(k)} onSelect={() => ord.move(k, 1)}><ArrowDown size={16} />Move down</DropdownMenu.Item>
+        <DropdownMenu.Separator className="m-sep" />
+        <DropdownMenu.Item className="mi danger" onSelect={remove}><Trash2 size={16} />{removeLabel}</DropdownMenu.Item>
+      </DropdownMenu.Content></DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}
+
 type Extra = { key: string; label: string; hint: string; icon: React.ComponentType<{ size?: number }>; add: () => void };
-function Sections({ sections, onChange, cardTitle, readOnly, extra }: { sections: Section[]; onChange: (s: Section[]) => void; cardTitle: string; readOnly?: boolean; extra: Extra[] }) {
+function Sections({ sections, onChange, cardTitle, readOnly, extra, ord }: { sections: Section[]; onChange: (s: Section[]) => void; cardTitle: string; readOnly?: boolean; extra: Extra[]; ord: Order }) {
   const pinned = sections.filter((s) => s.pinned).length;
   const set = (id: string, patch: Partial<Section>) => onChange(sections.map((s) => (s.id === id ? { ...s, ...patch } : s)));
   return (
     <>
-      {sections.length > 0 && <div className="sec2-sub muted">{pinned} of {MAX_PINNED} shown on the card</div>}
+      {sections.length > 0 && <div className="sec2-sub muted" style={{ order: -1 }}>{pinned} of {MAX_PINNED} shown on the card</div>}
       {sections.map((s) => {
         const Icon = SECTION_TYPES[s.type].icon;
         const canPin = s.pinned || pinned < MAX_PINNED;
         return (
-          <div key={s.id} className="sect">
-            <div className="sect-h"><Icon size={16} />
+          <div key={s.id} className={`sect${ord.dragging === `s:${s.id}` ? ' dragging' : ''}`} {...ord.props(`s:${s.id}`)}>
+            <div className="sect-h">{!readOnly && <Grip k={`s:${s.id}`} ord={ord} label={s.title} />}<Icon size={16} />
               <input className="bare sect-t" value={s.title} onChange={(e) => set(s.id, { title: e.target.value })} aria-label="Section name" />
               <Tip label={s.pinned ? 'Shown on card' : canPin ? 'Show on card' : `Up to ${MAX_PINNED} sections can show on a card`}>
                 <button className={`ib sm eye${s.pinned ? ' on' : ''}`} aria-pressed={!!s.pinned} aria-label="Show on card" disabled={!canPin} onClick={() => set(s.id, { pinned: !s.pinned })}>{s.pinned ? <Eye size={15} /> : <EyeOff size={15} />}</button>
@@ -286,6 +338,9 @@ function Sections({ sections, onChange, cardTitle, readOnly, extra }: { sections
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild><button className="ib sm" aria-label="Section options"><MoreHorizontal size={15} /></button></DropdownMenu.Trigger>
                 <DropdownMenu.Portal><DropdownMenu.Content className="menu" align="end">
+                  <DropdownMenu.Item className="mi" disabled={ord.first(`s:${s.id}`)} onSelect={() => ord.move(`s:${s.id}`, -1)}><ArrowUp size={16} />Move up</DropdownMenu.Item>
+                  <DropdownMenu.Item className="mi" disabled={ord.last(`s:${s.id}`)} onSelect={() => ord.move(`s:${s.id}`, 1)}><ArrowDown size={16} />Move down</DropdownMenu.Item>
+                  <DropdownMenu.Separator className="m-sep" />
                   <DropdownMenu.Item className="mi danger" onSelect={() => onChange(sections.filter((x) => x.id !== s.id))}><Trash2 size={16} />Delete section</DropdownMenu.Item>
                 </DropdownMenu.Content></DropdownMenu.Portal>
               </DropdownMenu.Root>
@@ -295,7 +350,7 @@ function Sections({ sections, onChange, cardTitle, readOnly, extra }: { sections
         );
       })}
       <DropdownMenu.Root>
-        <DropdownMenu.Trigger asChild><button className="btn addsec"><Plus size={14} />Add section</button></DropdownMenu.Trigger>
+        <DropdownMenu.Trigger asChild><button className="btn addsec" style={{ order: 9999 }}><Plus size={14} />Add section</button></DropdownMenu.Trigger>
         <DropdownMenu.Portal><DropdownMenu.Content className="menu addmenu" align="center" sideOffset={4}>
           {extra.map((x) => <DropdownMenu.Item key={x.key} className="mi" onSelect={x.add}><x.icon size={16} />{x.label}{x.hint && <span className="end">{x.hint}</span>}</DropdownMenu.Item>)}
           {extra.length > 0 && <DropdownMenu.Separator className="m-sep" />}
