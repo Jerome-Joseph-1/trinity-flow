@@ -251,3 +251,20 @@
 .lf-pill .m{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);border:1.5px solid var(--accent-line);color:var(--accent-p)}
 .lf-pill .m svg{color:inherit}
 .lf-credit{grid-column:1/-1;margin:2px 0 0;text-align:center;font-size:11.5px;color:var(--text-4)}
+/* Hero board: the Dyatlov example, with cards in the board's layout (icon and status on top, title full width) */
+.hb-card{gap:6px}
+.hb-card.green{background:var(--tint-green);border-color:var(--tint-green-line)}.hb-card.purple{background:var(--tint-purple);border-color:var(--tint-purple-line)}
+.hb-tl{display:flex;align-items:center;gap:6px;min-height:20px}
+.hb-ico{width:20px;height:20px;border-radius:6px;background:var(--surface-3);display:grid;place-items:center;color:var(--text-2);flex:none}
+.hb-card.green .hb-ico{background:#DDEFE3;color:#2F8A55}.hb-card.red .hb-ico{background:#F6DDD8;color:#CC4436}.hb-card.purple .hb-ico{background:#E6DFF8;color:#7652D6}
+:root[data-theme=dark] .hb-card .hb-ico{background:var(--surface-3);color:var(--text-2)}
+.hb-when{font-size:12px;font-weight:500;color:var(--text-3)}
+.hb-t{font-weight:600;font-size:13.5px;line-height:19px}
+.hb-st{height:20px;padding:0 6px 0 5px;border-radius:4px}
+.hb-st.q{box-shadow:inset 0 0 0 1px var(--line-3);background:var(--chip)}
+.hb-card.red{background:var(--tint-red);border-color:var(--tint-red-line)}
+.hb-photo .hb-img{height:112px}.hb-photo .hb-img img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1)}
+.hb-photo .hb-body{padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.hb-disc .c.photo{width:64px;height:64px;overflow:hidden;padding:0}.hb-disc .c.photo img{width:100%;height:100%;object-fit:cover;object-position:52% 30%;transform:scale(1.35);transform-origin:52% 30%}
+.hb-map{width:22px;height:22px;border-radius:6px;background:var(--surface);border:1px solid var(--tint-green-line);display:grid;place-items:center;margin-left:4px;margin-right:-6px}.hb-map svg{color:var(--text-2)!important}
+.hb-credit{position:absolute;right:16px;bottom:14px;font-size:10.5px;color:var(--text-4)}
