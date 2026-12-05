@@ -39,7 +39,7 @@ export function Home({ user }: { user: User }) {
 
   useEffect(() => { if (user) void refreshUsage(); }, [user]);
 
-  // /app?example=harbor (from the landing page) opens that example once the examples are loaded.
+  // /app?example=dyatlov (from the landing page) opens that example once the examples are loaded.
   // If this desk no longer has it (it was deleted), a fresh copy is made. Anything else falls back to this page,
   // so the "Opening example" screen can never hang.
   const [opening, setOpening] = useState<string | null>(null);
