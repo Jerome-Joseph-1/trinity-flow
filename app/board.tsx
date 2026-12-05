@@ -4,7 +4,7 @@ import {
   Background, BackgroundVariant, ConnectionMode, Handle, MiniMap, MarkerType, NodeResizer, Position, ReactFlow,
   useReactFlow, type Edge, type NodeProps, type XYPosition,
 } from '@xyflow/react';
-import { AlertTriangle, Check, CircleCheck, CircleHelp, Flag, Lightbulb, Link2 } from 'lucide-react';
+import { AlertTriangle, Check, ImagePlus, CircleCheck, CircleHelp, Flag, Lightbulb, Link2 } from 'lucide-react';
 import { goToStart, useBoard } from '@/lib/store';
 import { notePlain } from '@/lib/note-text';
 import { MarkerGlyph } from './marker';
@@ -79,7 +79,9 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
     <div className={`card tint-${data.color ?? 'none'}${sized ? ' sized' : ''}`}>
       <NodeResizer isVisible={selected} minWidth={160} minHeight={72} lineClassName="rs-line" handleClassName="rs-handle" />
       {handles}
-      {data.kind === 'image' && data.src && <div className="card-img"><img src={data.src} alt={data.summary || data.title} loading="lazy" draggable={false} /></div>}
+      {data.kind === 'image' && (data.src
+        ? <div className="card-img"><img src={data.src} alt={data.summary || data.title} loading="lazy" draggable={false} /></div>
+        : <div className="card-img empty"><ImagePlus size={20} />Add an image</div>)}
       <div className="card-h"><Icon size={16} /><div className="card-t">{data.title || 'Untitled'}</div></div>
       {(data.date || data.published) && <div className="card-m">{fmtDate(data.date || data.published)}</div>}
       {data.status ? <div className="card-f"><StatusBadge status={data.status} /></div>

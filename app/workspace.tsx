@@ -355,7 +355,13 @@ function App({ user, projectId, shared }: Props) {
               </div>
             )}
 
-            {inspector && view === 'board' && <Inspector readOnly={readOnly} onClose={() => setInspector(false)} onFocus={focusCard} onDeleted={() => { setInspector(false); notify('Deleted 1 item', { undo: true }); }} />}
+            {inspector && view === 'board' && <Inspector readOnly={readOnly} onClose={() => setInspector(false)} onFocus={focusCard} onDeleted={() => { setInspector(false); notify('Deleted 1 item', { undo: true }); }}
+              uploadImage={async (id, file, onProgress) => {
+                if (full()) throw new Error('Your storage is full.');
+                const src = await repo.upload(file, onProgress);
+                const n = useBoard.getState().nodes.find((x) => x.id === id);
+                useBoard.getState().updateNode(id, { src, ...(!n?.data.title && { title: file.name }) });
+              }} />}
             {project && !nodes.length && !readOnly && (
               <div className="pane welcome">
                 <h2>Start your board</h2>

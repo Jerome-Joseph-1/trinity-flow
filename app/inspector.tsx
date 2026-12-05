@@ -14,6 +14,7 @@ EDGE_COLORS, ARROWS, LINES, type EdgeColor, type EdgeData, type Arrows, type Lin
 import { STATUS_ICON } from './board';
 import { Tip } from './ui';
 import { MarkerGlyph } from './marker';
+import { ImageDrop } from './image-drop';
 import { notePlain, wordCount } from '@/lib/note-text';
 
 // The editor is loaded only when a card with a note is open.
@@ -74,7 +75,10 @@ function Row({ icon: Icon, label, children }: { icon: React.ComponentType<{ size
   return <div className="prow"><span className="k"><Icon size={16} />{label}</span><div className="v">{children}</div></div>;
 }
 
-export function Inspector({ readOnly, onClose, onFocus, onDeleted }: { readOnly?: boolean; onClose: () => void; onFocus: (id: string) => void; onDeleted?: () => void }) {
+export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage }: {
+  readOnly?: boolean; onClose: () => void; onFocus: (id: string) => void; onDeleted?: () => void;
+  uploadImage: (id: string, file: File, onProgress: (fraction: number) => void) => Promise<void>;
+}) {
   const { nodes, edges, updateNode, updateEdge, styleEdge, swapEdge, onEdgesChange, onNodesChange } = useBoard();
   const node = nodes.find((n) => n.selected);
   const edge = !node ? edges.find((e) => e.selected) : undefined;
@@ -151,7 +155,7 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted }: { readOnly?
 
       <fieldset className="insp-b" disabled={readOnly}>
         <textarea key={n.id} className="insp-t" rows={Math.max(1, Math.ceil((d.title.length + 1) / 30))} value={d.title} placeholder="Untitled" ref={readOnly ? undefined : focusOnce(freshTitles, n.id)} onChange={(e) => update({ title: e.target.value })} aria-label="Title" />
-        {d.kind === 'image' && d.src && <img className="insp-img" src={d.src} alt={d.summary || d.title} />}
+        {d.kind === 'image' && <ImageDrop src={d.src} alt={d.summary || d.title} readOnly={readOnly} upload={(f, p) => uploadImage(n.id, f, p)} />}
         {d.kind === 'claim' && (
           <div className="seg4" role="radiogroup" aria-label="Claim status">
             {(Object.keys(STATUSES) as Status[]).map((s) => {
