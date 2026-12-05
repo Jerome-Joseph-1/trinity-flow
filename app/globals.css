@@ -925,7 +925,7 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
 .c-st{display:flex;justify-content:center;margin-top:4px}
 .p-st{width:9px;height:9px;border-radius:50%;flex:none}
 .lnk-chip.icon{width:26px;min-height:26px;padding:0;justify-content:center;border-radius:13px}
-.node-p{padding-right:6px}
+.node-p{padding:0 13px 0 12px}.node-p:has(.lnk-chip){padding-right:4px}
 .pin.pin-link{align-items:flex-start}
 
 /* Page changes fade in quickly instead of cutting (a plain CSS fade; no experimental APIs). */
