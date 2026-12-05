@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { browserRepo, cloudRepo } from './repo';
-import { EXAMPLES, makeProject } from './templates';
+import { EXAMPLES, makeProject, seededKeys, staleExamples } from './templates';
 import { summaryOf, type ProjectSummary } from './preview';
 import type { Desk, Project } from './types';
 
@@ -37,9 +37,21 @@ export function useData(user: User) {
           await Promise.all(made.map((p) => repo.save(p)));
           exampleList = [...exampleList, ...made.map(summaryOf)];
         }
-        if (d && (missing.length || !Array.isArray(d.seeded))) { d = { ...d, seeded: EXAMPLES.map(([n]) => n) }; await repo.saveDesk(d); }
+        // A newer version of an example this desk already has: add it, and keep the old copy under another name.
+        const stale = d && Array.isArray(d.seeded) ? staleExamples(d.seeded) : [];
+        for (const name of stale) try {
+          for (const old of exampleList.filter((p) => p.name === name)) {
+            const full = await repo.get(old.id);
+            if (full) { const renamed = { ...full, name: `${name} (your earlier copy)` }; await repo.save(renamed); exampleList = exampleList.map((p) => (p.id === old.id ? summaryOf(renamed) : p)); }
+          }
+          const made = makeProject(name, name, true);
+          await repo.save(made);
+          exampleList = [...exampleList, summaryOf(made)];
+        } catch { /* e.g. storage is full: the desk keeps its copy and tries again next time */ }
+        if (d && (missing.length || stale.length || !Array.isArray(d.seeded))) { d = { ...d, seeded: seededKeys() }; await repo.saveDesk(d); }
         const order = EXAMPLES.map(([n]) => n as string);
-        setExamples(exampleList.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)));
+        const rank = (n: string) => { const i = order.indexOf(n); return i < 0 ? order.length : i; }; // renamed earlier copies go last
+        setExamples(exampleList.sort((a, b) => rank(a.name) - rank(b.name)));
         setProjects(mine.items); setNext(mine.next); setTotal(mine.total ?? mine.items.length);
         setDesk(d);
       } catch (e) { setError((e as Error).message); }
@@ -68,6 +80,6 @@ export function useData(user: User) {
     setExamples((ps) => ps?.filter((x) => x.id !== id) ?? null);
   };
 
-  const saveDesk = async (d: Desk) => { const nd = { ...d, seeded: EXAMPLES.map(([n]) => n) }; setDesk(nd); await repo.saveDesk(nd); };
+  const saveDesk = async (d: Desk) => { const nd = { ...d, seeded: seededKeys() }; setDesk(nd); await repo.saveDesk(nd); };
   return { repo, desk, saveDesk, projects, examples, total, next, loadMore, loadingMore, upsert, drop, error };
 }

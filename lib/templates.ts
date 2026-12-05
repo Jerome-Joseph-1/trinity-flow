@@ -103,6 +103,17 @@ const buses = (): Omit<Project, 'id' | 'name'> => ({
 
 export const EXAMPLES = [['Dyatlov Pass, 1959: what we know and what we don’t', dyatlov], ['Stuxnet: the worm that sabotaged Natanz', stuxnet], ['Harbor dredging contract', harbor], ['Hospital billing audit', hospital], ['School bus inspections', buses]] as const;
 
+/**
+ * Raise an example's version when its content changes enough that desks which already have it should get the new one.
+ * Their old copy is kept, renamed, because people may have changed it.
+ */
+const EXAMPLE_VERSIONS: Record<string, number> = { 'Dyatlov Pass, 1959: what we know and what we don’t': 2 };
+const exampleKey = (name: string) => ((EXAMPLE_VERSIONS[name] ?? 1) > 1 ? `${name}@${EXAMPLE_VERSIONS[name]}` : name);
+/** What a desk records once it has received the current examples: each name, plus its version when above 1. */
+export const seededKeys = () => [...new Set(EXAMPLES.flatMap(([n]) => [n as string, exampleKey(n)]))];
+/** Examples this desk received an older version of. */
+export const staleExamples = (seeded: string[]) => EXAMPLES.filter(([n]) => seeded.includes(n) && !seeded.includes(exampleKey(n))).map(([n]) => n as string);
+
 export const makeProject = (template: string, name: string, example = false): Project => {
   const built = EXAMPLES.find(([n]) => n === template)?.[1]() ?? TEMPLATES.find((t) => t.id === template)!.build();
   // Templates and examples are written in the old card format; they start in the current one.
