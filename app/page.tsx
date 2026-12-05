@@ -80,7 +80,7 @@ export default async function Landing() {
             <h2>Start from a real story</h2>
             <p className="lp-sub">Each example opens in the app. Change anything; it’s your copy.</p>
             <div className="lp-ex-grid">
-              {EXAMPLES.map((e) => (
+              {EXAMPLES.filter((e) => e.landing).map((e) => (
                 <Link key={e.slug} className="lp-ex" href={`/app?example=${e.slug}`}>
                   <img src={`/landing/ex-${e.slug}.webp`} width={1200} height={e.h} loading="lazy" alt={`${e.name} board`} />
                   <div className="lp-ex-b">

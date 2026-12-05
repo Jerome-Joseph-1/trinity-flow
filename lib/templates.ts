@@ -1,6 +1,7 @@
 import type { Edge } from '@xyflow/react';
 import type { CardData, CardNode, Project } from './types';
 import { stuxnet } from './example-stuxnet';
+import { dyatlov } from './example-dyatlov';
 import { migrateNodes } from './card-templates';
 
 const n = (id: string, x: number, y: number, data: CardData): CardNode => ({ id, type: 'card', position: { x, y }, data });
@@ -100,7 +101,7 @@ const buses = (): Omit<Project, 'id' | 'name'> => ({
     e('log', 'claim', 'supports'), e('source', 'claim', 'reported by', 'l', 'r'), e('claim', 'ev2', 'about', 't', 'b')],
 });
 
-export const EXAMPLES = [['Stuxnet: the worm that sabotaged Natanz', stuxnet], ['Harbor dredging contract', harbor], ['Hospital billing audit', hospital], ['School bus inspections', buses]] as const;
+export const EXAMPLES = [['Dyatlov Pass, 1959: what we know and what we don’t', dyatlov], ['Stuxnet: the worm that sabotaged Natanz', stuxnet], ['Harbor dredging contract', harbor], ['Hospital billing audit', hospital], ['School bus inspections', buses]] as const;
 
 export const makeProject = (template: string, name: string, example = false): Project => {
   const built = EXAMPLES.find(([n]) => n === template)?.[1]() ?? TEMPLATES.find((t) => t.id === template)!.build();
