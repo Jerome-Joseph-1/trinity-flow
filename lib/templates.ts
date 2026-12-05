@@ -1,6 +1,7 @@
 import type { Edge } from '@xyflow/react';
 import type { CardData, CardNode, Project } from './types';
 import { stuxnet } from './example-stuxnet';
+import { migrateNodes } from './card-templates';
 
 const n = (id: string, x: number, y: number, data: CardData): CardNode => ({ id, type: 'card', position: { x, y }, data });
 const e = (source: string, target: string, label: string, sourceHandle = 'r', targetHandle = 'l'): Edge =>
@@ -101,7 +102,8 @@ const buses = (): Omit<Project, 'id' | 'name'> => ({
 
 export const EXAMPLES = [['Stuxnet: the worm that sabotaged Natanz', stuxnet], ['Harbor dredging contract', harbor], ['Hospital billing audit', hospital], ['School bus inspections', buses]] as const;
 
-export const makeProject = (template: string, name: string, example = false): Project => ({
-  id: crypto.randomUUID(), name, updatedAt: Date.now(), ...(example && { example: true }),
-  ...(EXAMPLES.find(([n]) => n === template)?.[1]() ?? TEMPLATES.find((t) => t.id === template)!.build()),
-});
+export const makeProject = (template: string, name: string, example = false): Project => {
+  const built = EXAMPLES.find(([n]) => n === template)?.[1]() ?? TEMPLATES.find((t) => t.id === template)!.build();
+  // Templates and examples are written in the old card format; they start in the current one.
+  return { id: crypto.randomUUID(), name, updatedAt: Date.now(), ...(example && { example: true }), ...built, nodes: migrateNodes(built.nodes).nodes };
+};

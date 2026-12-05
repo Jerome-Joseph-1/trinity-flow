@@ -23,7 +23,7 @@ export const PUT = (req: Request, { params }: Ctx) => withUser(async (user) => {
   const { shared: _, ...data } = JSON.parse(body); // share state lives in its own table
   if (data?.id !== id || !Array.isArray(data.nodes) || !Array.isArray(data.edges)) return NextResponse.json({ error: 'Invalid project' }, { status: 400 });
   const mine = `/api/images/${ownerPrefix(user)}/`;
-  const badSrc = (src: unknown) => src != null && (typeof src !== 'string' || !SAFE_SRC.test(src) || src.includes('..') || (src.startsWith('/api/images/') && !src.startsWith(mine)));
+  const badSrc = (src: unknown) => src != null && src !== '' && (typeof src !== 'string' || !SAFE_SRC.test(src) || src.includes('..') || (src.startsWith('/api/images/') && !src.startsWith(mine)));
   if (data.nodes.some((n: CardNode) => badSrc(n?.data?.src)))
     return NextResponse.json({ error: 'A card has an image from an address that isn’t allowed.' }, { status: 400 });
   if (data.nodes.some((n: unknown) => JSON.stringify(n).length > CARD_TEXT_CAP)) return NextResponse.json({ error: 'A card can hold up to 100 KB of text. Split it into more cards.' }, { status: 413 });

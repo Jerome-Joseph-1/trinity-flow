@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { goToStart, snapshot, useBoard } from '@/lib/store';
 import { makeProject } from '@/lib/templates';
+import { migrateNodes } from '@/lib/card-templates';
 import { useData, type User } from '@/lib/use-data';
 import { blockIfFull, isSafeImage, refreshUsage, SAFE_IMAGE_TYPES } from '@/lib/quota';
 import { KINDS, STATUSES, type CardData, type CardNode, type Kind, type Project } from '@/lib/types';
@@ -90,15 +91,18 @@ function App({ user, projectId, shared }: Props) {
 
   // Open the project from the URL once projects have loaded; unknown ids go back to the projects page.
   useEffect(() => {
-    if (shared) { if (current !== shared.project.id) { useBoard.getState().load(shared.project.nodes, shared.project.edges); setCurrent(shared.project.id); } return; }
+    if (shared) { if (current !== shared.project.id) { useBoard.getState().load(migrateNodes(shared.project.nodes).nodes, shared.project.edges); setCurrent(shared.project.id); } return; }
     if (!projectId || current === projectId) return;
     let live = true;
     repo.get(projectId).then((p) => {
       if (!live) return;
       if (!p) { router.replace('/app'); return; }
-      useBoard.getState().load(p.nodes, p.edges);
+      // Boards saved in the old card format are converted on open and saved back once.
+      const { nodes: migrated, changed } = migrateNodes(p.nodes);
+      useBoard.getState().load(migrated, p.edges);
       setOpened(p);
       setCurrent(p.id);
+      if (changed) save({ ...p, nodes: migrated });
     }).catch((e) => live && notify(`Couldn’t open the project: ${(e as Error).message}`, { error: true }));
     return () => { live = false; };
   }, [projectId]); // eslint-disable-line react-hooks/exhaustive-deps

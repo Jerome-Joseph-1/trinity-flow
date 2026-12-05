@@ -1,5 +1,5 @@
 import { Calendar, CircleCheck, FileText, Image } from 'lucide-react';
-import type { CardData, Kind } from './types';
+import { MAX_PINNED, type CardData, type CardNode, type Kind } from './types';
 
 /**
  * Every card is a note. A template only picks its icon and adds the sections that kind of note usually needs;
@@ -32,3 +32,38 @@ export const hasField = (d: CardData, s: FieldSection) => FIELD_SECTIONS[s].keys
 export const clearField = (s: FieldSection): Partial<CardData> => Object.fromEntries(FIELD_SECTIONS[s].keys.map((k) => [k, undefined]));
 /** A note that hasn't been filled in yet shows the template picker. */
 export const isBlank = (d: CardData) => d.kind === 'note' && !d.title && !d.summary && !d.sections?.length && !(Object.keys(FIELD_SECTIONS) as FieldSection[]).some((s) => hasField(d, s));
+
+/**
+ * Brings a card made before notes and templates into the current shape, so old and new cards behave the same:
+ * - the old "Source" type becomes the Source icon; its details stay as the Source details section
+ * - a profile or website link on a person, organisation or place becomes a Link section shown on the card
+ * - image, event and claim cards get their Image, Date and Status sections, so the panel offers them
+ * It never deletes content and running it twice changes nothing.
+ */
+export function migrateCard(d: CardData): CardData {
+  const out: CardData = { ...d };
+  if (out.kind === 'source') out.kind = 'document';
+  const sourceKeys = ['author', 'publisher', 'published', 'accessed', 'reference', 'excerpt'] as const;
+  if (out.url && ['person', 'org', 'place'].includes(out.kind) && !sourceKeys.some((k) => out[k])) {
+    const sections = out.sections ?? [];
+    const pinned = sections.filter((x) => x.pinned).length;
+    out.sections = [...sections, { id: `link-${Math.random().toString(36).slice(2, 8)}`, type: 'link', title: 'Link', url: out.url, ...(pinned < MAX_PINNED && { pinned: true }) }];
+    delete out.url;
+  }
+  if (out.kind === 'image' && out.src === undefined) out.src = '';
+  if (out.kind === 'event' && out.date === undefined) out.date = '';
+  if (out.kind === 'claim' && out.status === undefined) out.status = 'question';
+  return out;
+}
+
+/** Migrates every card on a board. `changed` tells the caller to save the board back. */
+export function migrateNodes(nodes: CardNode[]) {
+  let changed = false;
+  const next = nodes.map((n) => {
+    const data = migrateCard(n.data);
+    if (JSON.stringify(data) === JSON.stringify(n.data)) return n;
+    changed = true;
+    return { ...n, data };
+  });
+  return { nodes: next, changed };
+}
