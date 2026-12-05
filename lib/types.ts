@@ -66,10 +66,11 @@ export type CardData = {
   tags?: string[];
   status?: Status;
   shape?: Shape;
-  order?: string[]; // section order in the panel: 'f:status', 'f:date', 'f:image', 'f:source' and 's:<section id>'
+  order?: string[]; // section order in the panel: 'f:status', 'f:date', 'f:location', 'f:image', 'f:source' and 's:<section id>'
   color?: keyof typeof COLORS;
   date?: string;
   src?: string; // image
+  location?: string; map?: string; // where it is: a place name and a map link (Google Maps or any https link)
   author?: string; publisher?: string; url?: string; published?: string; accessed?: string; reference?: string; excerpt?: string; // source/document
 };
 export type CardNode = Node<CardData, 'card'>;

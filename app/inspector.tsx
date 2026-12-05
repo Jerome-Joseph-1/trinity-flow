@@ -3,7 +3,7 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { DropdownMenu } from 'radix-ui';
 import {
-  AlignLeft, ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, GripVertical, Calendar, ChevronDown, Eye, EyeOff, Flag, Minimize2, Globe, Link2, Maximize2, MoreHorizontal, Plus, Tag, Trash2, User, X,
+  AlignLeft, ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, GripVertical, Calendar, ChevronDown, Eye, EyeOff, ExternalLink, Flag, Minimize2, Globe, Link2, MapPin, Maximize2, MoreHorizontal, Plus, Search, Tag, Trash2, User, X,
 } from 'lucide-react';
 import { useBoard } from '@/lib/store';
 import {
@@ -15,7 +15,7 @@ import { STATUS_ICON } from './board';
 import { Tip } from './ui';
 import { MarkerGlyph } from './marker';
 import { ImageDrop } from './image-drop';
-import { clearField, FIELD_SECTIONS, hasField, isBlank, NOTE_ICONS, NOTE_TEMPLATES, type FieldSection } from '@/lib/card-templates';
+import { clearField, FIELD_SECTIONS, hasField, isBlank, mapUrl, NOTE_ICONS, NOTE_TEMPLATES, type FieldSection } from '@/lib/card-templates';
 import { notePlain, wordCount } from '@/lib/note-text';
 
 // The editor is loaded only when a card with a note is open.
@@ -37,6 +37,21 @@ function Note({ s, set, cardTitle, readOnly }: { s: Section; set: (p: Partial<Se
       </div>
       {open && <NoteDialog text={text} readOnly={readOnly} cardTitle={cardTitle} sectionTitle={s.title} onChange={(t) => set({ text: t })} onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+/** A place name, and a map link so readers can open it. With no link yet, a search for the name helps find one. */
+function LocationFields({ d, readOnly, update }: { d: CardData; readOnly?: boolean; update: (p: Partial<CardData>) => void }) {
+  const link = mapUrl(d.map);
+  const query = (d.location || d.title || '').trim();
+  return (
+    <div className="fields">
+      <label><span>Name</span><input className="input" value={d.location ?? ''} placeholder="e.g. Kholat Syakhl, northern Urals" readOnly={readOnly} onChange={(e) => update({ location: e.target.value })} /></label>
+      <label><span>Map link</span><input className="input" type="url" value={d.map ?? ''} placeholder="Paste a Google Maps link" readOnly={readOnly} onChange={(e) => update({ map: e.target.value })} /></label>
+      {link ? <a className="loc-act" href={link} target="_blank" rel="noopener noreferrer"><MapPin size={14} />Open in maps<ExternalLink size={12} /></a>
+        : query && !readOnly && <a className="loc-act" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`} target="_blank" rel="noopener noreferrer"><Search size={14} />Find “{query}” on Google Maps<ExternalLink size={12} /></a>}
+      {d.map && !link && <span className="loc-err">Use a link that starts with https://</span>}
+    </div>
   );
 }
 
@@ -208,6 +223,7 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage, 
                     </div>
                   )}
                   {k === 'date' && <input className="input" type="date" value={d.date ?? ''} aria-label="Date" onChange={(e) => update({ date: e.target.value })} />}
+                  {k === 'location' && <LocationFields d={d} readOnly={readOnly} update={update} />}
                   {k === 'image' && <ImageDrop src={d.src || undefined} alt={d.summary || d.title} readOnly={readOnly} onView={onViewImage && (() => onViewImage(n.id))} upload={(file, pr) => uploadImage(n.id, file, pr)} />}
                   {k === 'source' && (
                     <div className="fields">

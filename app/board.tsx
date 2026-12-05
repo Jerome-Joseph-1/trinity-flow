@@ -4,12 +4,13 @@ import {
   Background, BackgroundVariant, ConnectionMode, Handle, MiniMap, MarkerType, NodeResizer, Position, ReactFlow,
   useReactFlow, type Edge, type NodeProps, type XYPosition,
 } from '@xyflow/react';
-import { AlertTriangle, Check, ExternalLink, ImagePlus, CircleCheck, CircleHelp, Flag, Lightbulb, Link2 } from 'lucide-react';
+import { AlertTriangle, Check, ExternalLink, ImagePlus, CircleCheck, CircleHelp, Flag, Lightbulb, Link2, Map as MapIcon, MapPin } from 'lucide-react';
 import { goToStart, useBoard } from '@/lib/store';
 import { notePlain } from '@/lib/note-text';
 import { MarkerGlyph } from './marker';
 import { filterCount, matches, type Filter } from '@/lib/filter';
-import { KINDS, MAX_PINNED, STATUSES, type CardNode, type Section, type Status, EDGE_COLORS, type EdgeData } from '@/lib/types';
+import { mapUrl } from '@/lib/card-templates';
+import { KINDS, MAX_PINNED, STATUSES, type CardData, type CardNode, type Section, type Status, EDGE_COLORS, type EdgeData } from '@/lib/types';
 
 export const STATUS_ICON = { verified: CircleCheck, alleged: AlertTriangle, hypothesis: Lightbulb, question: CircleHelp };
 export function StatusBadge({ status }: { status: Status }) {
@@ -35,6 +36,20 @@ export function LinkChip({ s, compact, iconOnly }: { s: Section; compact?: boole
     </a>
   );
 }
+/** Where a card is: the place name, opening the map link when there is one. */
+function LocationChip({ d, compact, iconOnly }: { d: CardData; compact?: boolean; iconOnly?: boolean }) {
+  const url = mapUrl(d.map);
+  const name = d.location?.trim();
+  if (!url) return name && !iconOnly ? <div className="card-loc"><MapPin size={13} /><span>{name}</span></div> : null;
+  const label = name || 'Open map';
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
+  return (
+    <a className={`lnk-chip loc nodrag nopan${compact ? ' compact' : ''}${iconOnly ? ' icon' : ''}`} href={url} target="_blank" rel="noopener noreferrer" title={`${label} · open in maps`} aria-label={iconOnly ? `Open ${d.title || label} in maps` : undefined}
+      onClick={stop} onMouseDown={stop} onPointerDown={stop} onDoubleClick={stop}>
+      <MapIcon size={13} />{!iconOnly && <><span>{label}</span><ExternalLink size={12} className="ext" /></>}
+    </a>
+  );
+}
 const pinnedLinks = (d: { sections?: Section[] }) => (d.sections ?? []).filter((x) => x.pinned && x.type === 'link' && safeUrl(x.url)).slice(0, MAX_PINNED);
 
 function Pinned({ s }: { s: Section }) {
@@ -56,6 +71,11 @@ function Pinned({ s }: { s: Section }) {
 
 const fmtDate = (d?: string) => d && new Date(`${d}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
+/** Day, short month and year of a full date, for the date column on a card. */
+const dateParts = (d?: string) => {
+  const t = d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T00:00`) : undefined;
+  return t && !isNaN(+t) ? { day: t.getDate(), month: t.toLocaleDateString(undefined, { month: 'short' }), year: t.getFullYear() } : undefined;
+};
 const initials = (t: string) => t.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const sides = [['t', Position.Top], ['r', Position.Right], ['b', Position.Bottom], ['l', Position.Left]] as const;
 
@@ -95,7 +115,7 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
       <div className="node-c-label"><div className={`nm${data.title ? "" : " untitled"}`}><span>{data.title || "Untitled"}</span></div>
         {(data.summary || data.date) && <div className="sub"><span>{data.summary || fmtDate(data.date)}</span></div>}
         {data.status && <div className="c-st"><StatusBadge status={data.status} /></div>}
-        {pinnedLinks(data).length > 0 && <div className="c-links">{pinnedLinks(data).map((x) => <LinkChip key={x.id} s={x} compact />)}</div>}
+        {(mapUrl(data.map) || pinnedLinks(data).length > 0) && <div className="c-links"><LocationChip d={data} compact iconOnly={pinnedLinks(data).length > 0} />{pinnedLinks(data).map((x) => <LinkChip key={x.id} s={x} compact />)}</div>}
         <Handle id="b" type="source" position={Position.Bottom} /></div>
     </div>
   );
@@ -103,22 +123,28 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
   if (shape === 'pill') return (
     <div className={`node-p tint-${data.color ?? 'none'}`} title={data.summary || undefined}>{handles}<Icon size={16} />{data.title || 'Untitled'}
       {data.status && <span className={`p-st s-${data.status}`} role="img" aria-label={STATUSES[data.status]} />}
-      {pinnedLinks(data).slice(0, 1).map((x) => <LinkChip key={x.id} s={x} iconOnly />)}</div>
+      <LocationChip d={data} iconOnly />{pinnedLinks(data).slice(0, mapUrl(data.map) ? 0 : 1).map((x) => <LinkChip key={x.id} s={x} iconOnly />)}</div>
   );
 
+  // Photos keep the small date line: a tall column beside a picture reads as a frame, not a date.
+  const when = data.kind === 'image' ? undefined : dateParts(data.date);
   return (
-    <div className={`card tint-${data.color ?? 'none'}${sized ? ' sized' : ''}`}>
+    <div className={`card tint-${data.color ?? 'none'}${sized ? ' sized' : ''}${when ? ' dated' : ''}`}>
       <NodeResizer isVisible={selected} minWidth={160} minHeight={72} lineClassName="rs-line" handleClassName="rs-handle" />
       {handles}
-      {(data.kind === 'image' || data.src !== undefined) && (data.src
-        ? <div className="card-img"><img src={data.src} alt={data.summary || data.title} loading="lazy" draggable={false} /></div>
-        : <div className="card-img empty"><ImagePlus size={20} />Add an image</div>)}
-      <div className="card-h"><span className="card-ico"><Icon size={15} /></span><div className="card-t">{data.title || 'Untitled'}</div></div>
-      {(data.date || data.published) && <div className="card-m">{fmtDate(data.date || data.published)}</div>}
-      {data.status ? <div className="card-f"><StatusBadge status={data.status} /></div>
-        : data.excerpt ? <div className="card-q" ref={fitRef}>“{data.excerpt}”{data.reference && ` ${data.reference}`}</div>
-        : data.summary && data.kind !== 'image' ? <div className="card-s" ref={fitRef}>{data.summary}</div> : null}
-      {data.sections?.filter((x) => x.pinned).sort((a, b) => (data.order?.indexOf(`s:${a.id}`) ?? 0) - (data.order?.indexOf(`s:${b.id}`) ?? 0)).slice(0, MAX_PINNED).map((x) => <Pinned key={x.id} s={x} />)}
+      {when && <div className="card-date" aria-label={fmtDate(data.date)}><b>{when.day}</b><span className="mo">{when.month}</span><span className="yr">{when.year}</span></div>}
+      <div className="card-body">
+        {(data.kind === 'image' || data.src !== undefined) && (data.src
+          ? <div className="card-img"><img src={data.src} alt={data.summary || data.title} loading="lazy" draggable={false} /></div>
+          : <div className="card-img empty"><ImagePlus size={20} />Add an image</div>)}
+        <div className="card-h">{!(when && data.kind === 'event') && <span className="card-ico"><Icon size={15} /></span>}<div className="card-t">{data.title || 'Untitled'}</div></div>
+        {!when && (data.date || data.published) && <div className="card-m">{fmtDate(data.date || data.published)}</div>}
+        {(data.location?.trim() || mapUrl(data.map)) && <div className="card-locs"><LocationChip d={data} compact /></div>}
+        {data.status ? <div className="card-f"><StatusBadge status={data.status} /></div>
+          : data.excerpt ? <div className="card-q" ref={fitRef}>“{data.excerpt}”{data.reference && ` ${data.reference}`}</div>
+          : data.summary && data.kind !== 'image' ? <div className="card-s" ref={fitRef}>{data.summary}</div> : null}
+        {data.sections?.filter((x) => x.pinned).sort((a, b) => (data.order?.indexOf(`s:${a.id}`) ?? 0) - (data.order?.indexOf(`s:${b.id}`) ?? 0)).slice(0, MAX_PINNED).map((x) => <Pinned key={x.id} s={x} />)}
+      </div>
     </div>
   );
 });

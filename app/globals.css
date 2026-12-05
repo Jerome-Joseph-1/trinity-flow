@@ -260,6 +260,10 @@ svg{flex:none}
 
 /* ---------- card face: date + pinned sections ---------- */
 .card-m{font-size:12px;line-height:16px;font-weight:500;color:var(--text-3)}
+.card-locs{display:flex;min-width:0}
+.card-loc{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;line-height:16px;font-weight:500;color:var(--text-3)}
+.card-loc svg{flex:none;color:var(--text-4)}
+.card-loc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pin{border-top:1.5px solid var(--line);margin:2px -12px 0;padding:7px 12px 0;display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:17px;color:var(--text-2)}
 .pin-t{font-weight:600;color:var(--text-3)}
 .pin-i{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -886,6 +890,10 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
 .sect-b .fields{display:flex;flex-direction:column;gap:8px}
 .sect-b .fields label{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;font-size:13px;color:var(--text-3)}
 .sect-b .fields .input{height:34px;font-size:13.5px}
+.loc-act{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-left:104px;font-size:13px;font-weight:500;color:var(--accent);text-decoration:none}
+.loc-act:hover{text-decoration:underline}
+.loc-act svg:last-child{opacity:.6}
+.loc-err{margin-left:104px;font-size:12px;color:var(--text-3)}
 .sec2-sub{font-size:12.5px;margin:-4px 0 0}
 .addmenu .mi .end{padding-left:16px}
 /* The card on the board: an icon tile, no forced empty space */
@@ -943,6 +951,14 @@ body>div:first-of-type{animation:fade-in .18s ease}
 /* Connection points and resize corners sit half outside a shape, so nothing may clip them or draw over them. */
 .card{overflow:visible}
 .card.sized{overflow:clip;overflow-clip-margin:8px}
+.card-body{display:contents}
+/* A dated card: a quiet column on the left reads day, month and year, like a diary page. */
+.card.dated{flex-direction:row;padding:0;gap:0}
+.card.dated .card-body{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;padding:12px 14px}
+.card-date{flex:none;width:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:10px 0;background:var(--paper-2);border-right:1px solid var(--line);border-radius:10.5px 0 0 10.5px;text-align:center;font-variant-numeric:tabular-nums}
+.card-date b{font-size:20px;line-height:24px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.card-date .mo{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.card-date .yr{font-size:11px;line-height:14px;font-weight:500;color:var(--text-4)}
 .react-flow__handle{z-index:3}
 .node-c-label .lnk-chip span{background:none;padding:0}
 

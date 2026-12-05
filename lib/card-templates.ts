@@ -1,4 +1,4 @@
-import { Calendar, CircleCheck, FileText, Image } from 'lucide-react';
+import { Calendar, CircleCheck, FileText, Image, MapPin } from 'lucide-react';
 import { MAX_PINNED, type CardData, type CardNode, type Kind } from './types';
 
 /**
@@ -9,7 +9,7 @@ export const NOTE_TEMPLATES: { id: string; label: string; kind: Kind; preset: Pa
   { id: 'blank', label: 'Blank', kind: 'note', preset: {} },
   { id: 'person', label: 'Person', kind: 'person', preset: { shape: 'circle' } },
   { id: 'org', label: 'Organization', kind: 'org', preset: { shape: 'square' } },
-  { id: 'place', label: 'Place', kind: 'place', preset: { shape: 'pill' } },
+  { id: 'place', label: 'Place', kind: 'place', preset: { shape: 'pill', location: '', map: '' } },
   { id: 'event', label: 'Event', kind: 'event', preset: { date: '' } },
   { id: 'claim', label: 'Claim', kind: 'claim', preset: { status: 'question' } },
   { id: 'source', label: 'Source', kind: 'document', preset: { author: '', publisher: '', url: '', published: '', reference: '' } },
@@ -24,10 +24,13 @@ type FieldKey = keyof CardData;
 export const FIELD_SECTIONS = {
   status: { label: 'Status', hint: 'Verified, alleged…', icon: CircleCheck, keys: ['status'] as FieldKey[], init: { status: 'question' } as Partial<CardData> },
   date: { label: 'Date', hint: '', icon: Calendar, keys: ['date'] as FieldKey[], init: { date: '' } as Partial<CardData> },
+  location: { label: 'Location', hint: 'Place name and map link', icon: MapPin, keys: ['location', 'map'] as FieldKey[], init: { location: '', map: '' } as Partial<CardData> },
   image: { label: 'Image', hint: 'Upload or paste', icon: Image, keys: ['src'] as FieldKey[], init: { src: '' } as Partial<CardData> },
   source: { label: 'Source details', hint: 'Author, publisher, page', icon: FileText, keys: ['author', 'publisher', 'url', 'published', 'accessed', 'reference', 'excerpt'] as FieldKey[], init: { author: '', publisher: '', url: '', published: '', reference: '' } as Partial<CardData> },
 };
 export type FieldSection = keyof typeof FIELD_SECTIONS;
+/** A card's map link, only when it is a web link that can be opened safely. */
+export const mapUrl = (u?: string) => (u && /^https:\/\/\S+$/i.test(u.trim()) ? u.trim() : undefined);
 export const hasField = (d: CardData, s: FieldSection) => FIELD_SECTIONS[s].keys.some((k) => d[k] !== undefined);
 export const clearField = (s: FieldSection): Partial<CardData> => Object.fromEntries(FIELD_SECTIONS[s].keys.map((k) => [k, undefined]));
 /** A note that hasn't been filled in yet shows the template picker. */
