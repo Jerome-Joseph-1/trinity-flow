@@ -889,8 +889,6 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
 :root[data-theme=dark] .card-ico{background:var(--surface-3);color:var(--text-2)}
 .card-t{line-height:20px;padding-top:1px}
 .card-img{margin:-12px -14px 4px;border-radius:0}
-.card-m,.card-s,.card-q,.card-f,.card .pin{margin-left:36px}
-.card .pin{margin-right:-14px;padding-right:14px}
 
 /* Links on cards: a real, easy-to-hit link that opens in a new tab */
 .lnk-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:28px;padding:0 10px;border-radius:8px;border:1.5px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-p);font-size:12.5px;font-weight:500;text-decoration:none;cursor:pointer;pointer-events:all}
