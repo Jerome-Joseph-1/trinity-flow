@@ -55,6 +55,13 @@ function LocationFields({ d, readOnly, update }: { d: CardData; readOnly?: boole
   );
 }
 
+/** The width-to-height ratio of a card's picture as the board shows it, so the frame preview matches. */
+const imageAspect = (id: string) => {
+  if (typeof document === 'undefined') return undefined;
+  const r = document.querySelector(`.react-flow__node[data-id="${CSS.escape(id)}"] .card-img`)?.getBoundingClientRect();
+  return r && r.height ? r.width / r.height : undefined;
+};
+
 const LABELS = ['supports', 'contradicts', 'employed by', 'appears in', 'occurred before', 'reported by', 'owns', 'about'];
 // Source details: who published it, where, and which page or minute.
 const SOURCE_FIELDS: [keyof CardData, string, string?][] = [
@@ -224,7 +231,8 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage, 
                   )}
                   {k === 'date' && <input className="input" type="date" value={d.date ?? ''} aria-label="Date" onChange={(e) => update({ date: e.target.value })} />}
                   {k === 'location' && <LocationFields d={d} readOnly={readOnly} update={update} />}
-                  {k === 'image' && <ImageDrop src={d.src || undefined} alt={d.summary || d.title} readOnly={readOnly} onView={onViewImage && (() => onViewImage(n.id))} upload={(file, pr) => uploadImage(n.id, file, pr)} />}
+                  {k === 'image' && <ImageDrop src={d.src || undefined} alt={d.summary || d.title} readOnly={readOnly} onView={onViewImage && (() => onViewImage(n.id))} upload={(file, pr) => uploadImage(n.id, file, pr)}
+                    frame={d.frame} onFrame={readOnly ? undefined : (frame) => update({ frame })} shape={d.shape} aspect={imageAspect(n.id)} />}
                   {k === 'source' && (
                     <div className="fields">
                       {SOURCE_FIELDS.map(([key, label, type]) => (

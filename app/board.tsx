@@ -10,7 +10,7 @@ import { notePlain } from '@/lib/note-text';
 import { MarkerGlyph } from './marker';
 import { filterCount, matches, type Filter } from '@/lib/filter';
 import { mapUrl } from '@/lib/card-templates';
-import { KINDS, MAX_PINNED, STATUSES, type CardData, type CardNode, type Section, type Status, EDGE_COLORS, type EdgeData } from '@/lib/types';
+import { KINDS, MAX_PINNED, STATUSES, frameStyle, type CardData, type CardNode, type Section, type Status, EDGE_COLORS, type EdgeData } from '@/lib/types';
 
 export const STATUS_ICON = { verified: CircleCheck, alleged: AlertTriangle, hypothesis: Lightbulb, question: CircleHelp };
 export function StatusBadge({ status }: { status: Status }) {
@@ -71,11 +71,6 @@ function Pinned({ s }: { s: Section }) {
 
 const fmtDate = (d?: string) => d && new Date(`${d}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** Day, short month and year of a full date, for the date column on a card. */
-const dateParts = (d?: string) => {
-  const t = d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T00:00`) : undefined;
-  return t && !isNaN(+t) ? { day: t.getDate(), month: t.toLocaleDateString(undefined, { month: 'short' }), year: t.getFullYear() } : undefined;
-};
 const initials = (t: string) => t.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const sides = [['t', Position.Top], ['r', Position.Right], ['b', Position.Bottom], ['l', Position.Left]] as const;
 
@@ -109,7 +104,7 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
       {data.start && <span className="start-tag"><Flag size={12} />Start here</span>}
       {/* People and organisations: the photo or logo if there is one, otherwise initials. */}
       <div className={`disc tint-${data.color ?? 'none'}${data.src ? ' photo' : ''}`}>
-        {data.src ? <img src={data.src} alt="" loading="lazy" draggable={false} /> : initials(data.title) || <Icon size={20} />}
+        {data.src ? <span className="disc-clip"><img src={data.src} alt="" loading="lazy" draggable={false} style={frameStyle(data.frame)} /></span> : initials(data.title) || <Icon size={20} />}
         {data.status && <span className={`disc-st s-${data.status}`} aria-hidden="true" />}
       </div>
       <div className="node-c-label"><div className={`nm${data.title ? "" : " untitled"}`}><span>{data.title || "Untitled"}</span></div>
@@ -126,25 +121,20 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
       <LocationChip d={data} iconOnly />{pinnedLinks(data).slice(0, mapUrl(data.map) ? 0 : 1).map((x) => <LinkChip key={x.id} s={x} iconOnly />)}</div>
   );
 
-  // Photos keep the small date line: a tall column beside a picture reads as a frame, not a date.
-  const when = data.kind === 'image' ? undefined : dateParts(data.date);
   return (
-    <div className={`card tint-${data.color ?? 'none'}${sized ? ' sized' : ''}${when ? ' dated' : ''}`}>
+    <div className={`card tint-${data.color ?? 'none'}${sized ? ' sized' : ''}`}>
       <NodeResizer isVisible={selected} minWidth={160} minHeight={72} lineClassName="rs-line" handleClassName="rs-handle" />
       {handles}
-      {when && <div className="card-date" aria-label={fmtDate(data.date)}><b>{when.day}</b><span className="mo">{when.month}</span><span className="yr">{when.year}</span></div>}
-      <div className="card-body">
-        {(data.kind === 'image' || data.src !== undefined) && (data.src
-          ? <div className="card-img"><img src={data.src} alt={data.summary || data.title} loading="lazy" draggable={false} /></div>
-          : <div className="card-img empty"><ImagePlus size={20} />Add an image</div>)}
-        <div className="card-h">{!(when && data.kind === 'event') && <span className="card-ico"><Icon size={15} /></span>}<div className="card-t">{data.title || 'Untitled'}</div></div>
-        {!when && (data.date || data.published) && <div className="card-m">{fmtDate(data.date || data.published)}</div>}
-        {(data.location?.trim() || mapUrl(data.map)) && <div className="card-locs"><LocationChip d={data} compact /></div>}
-        {data.status ? <div className="card-f"><StatusBadge status={data.status} /></div>
-          : data.excerpt ? <div className="card-q" ref={fitRef}>“{data.excerpt}”{data.reference && ` ${data.reference}`}</div>
-          : data.summary && data.kind !== 'image' ? <div className="card-s" ref={fitRef}>{data.summary}</div> : null}
-        {data.sections?.filter((x) => x.pinned).sort((a, b) => (data.order?.indexOf(`s:${a.id}`) ?? 0) - (data.order?.indexOf(`s:${b.id}`) ?? 0)).slice(0, MAX_PINNED).map((x) => <Pinned key={x.id} s={x} />)}
-      </div>
+      {(data.kind === 'image' || data.src !== undefined) && (data.src
+        ? <div className="card-img"><img src={data.src} alt={data.summary || data.title} loading="lazy" draggable={false} style={frameStyle(data.frame)} /></div>
+        : <div className="card-img empty"><ImagePlus size={20} />Add an image</div>)}
+      <div className="card-h"><span className="card-ico"><Icon size={15} /></span><div className="card-t">{data.title || 'Untitled'}</div></div>
+      {(data.date || data.published) && <div className="card-m">{fmtDate(data.date || data.published)}</div>}
+      {(data.location?.trim() || mapUrl(data.map)) && <div className="card-locs"><LocationChip d={data} compact /></div>}
+      {data.status ? <div className="card-f"><StatusBadge status={data.status} /></div>
+        : data.excerpt ? <div className="card-q" ref={fitRef}>“{data.excerpt}”{data.reference && ` ${data.reference}`}</div>
+        : data.summary && data.kind !== 'image' ? <div className="card-s" ref={fitRef}>{data.summary}</div> : null}
+      {data.sections?.filter((x) => x.pinned).sort((a, b) => (data.order?.indexOf(`s:${a.id}`) ?? 0) - (data.order?.indexOf(`s:${b.id}`) ?? 0)).slice(0, MAX_PINNED).map((x) => <Pinned key={x.id} s={x} />)}
     </div>
   );
 });

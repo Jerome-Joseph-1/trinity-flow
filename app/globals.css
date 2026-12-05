@@ -869,6 +869,17 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
 .imgdrop-view{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .imgdrop-busy{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-size:13px;color:var(--text-2)}
 .imgdrop.has .imgdrop-busy{position:absolute;inset:auto 10px 10px auto;background:var(--surface);border:1.5px solid var(--line-2);border-radius:9px;padding:6px 10px}
+.imgdrop-adj{padding:4px 0 2px;display:flex;flex-direction:column;gap:10px}
+.frame-box{position:relative;align-self:center;overflow:hidden;background:var(--surface-3);border:1.5px solid var(--line-card);cursor:grab;touch-action:none;user-select:none}
+.frame-box.dragging{cursor:grabbing}
+.imgdrop .frame-box img{width:100%;height:100%;max-height:none;object-fit:cover;display:block;pointer-events:none;border-radius:0;background:none}
+.frame-box.fb-circle{border-radius:50%}
+.frame-box.fb-square{border-radius:25%}
+.frame-box.fb-card{border-radius:10px}
+.frame-hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:3px 8px;border-radius:999px;background:rgba(28,27,25,.62);color:#fff;font-size:11.5px;font-weight:500;white-space:nowrap;pointer-events:none}
+.frame-zoom{display:flex;align-items:center;gap:10px;color:var(--text-3)}
+.frame-zoom input{flex:1;accent-color:var(--accent)}
+.frame-acts{display:flex;justify-content:flex-end;gap:6px}
 .imgdrop-err{margin:8px 0 0;font-size:13px;color:var(--danger)}
 .card-img.empty{height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text-3);font-size:12.5px;background:var(--surface-2);border-bottom:1.5px dashed var(--line-2)}
 
@@ -926,7 +937,9 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
 /* What each shape shows: see "What each shape shows" on the design canvas */
 .disc{position:relative;overflow:visible}
 .disc.photo{padding:0;overflow:visible}
+.disc-clip{display:block;width:100%;height:100%;border-radius:inherit;overflow:hidden}
 .disc.photo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.disc.photo .disc-clip img{border-radius:0}
 .node-c.square .disc img{border-radius:14px}
 .disc-st{position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--surface)}
 .s-verified{background:#2F8A55}.s-alleged{background:#B7791F}.s-hypothesis{background:#7652D6}.s-question{background:#8F8B82}
@@ -951,14 +964,6 @@ body>div:first-of-type{animation:fade-in .18s ease}
 /* Connection points and resize corners sit half outside a shape, so nothing may clip them or draw over them. */
 .card{overflow:visible}
 .card.sized{overflow:clip;overflow-clip-margin:8px}
-.card-body{display:contents}
-/* A dated card: a quiet column on the left reads day, month and year, like a diary page. */
-.card.dated{flex-direction:row;padding:0;gap:0}
-.card.dated .card-body{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;padding:12px 14px}
-.card-date{flex:none;width:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:10px 0;background:var(--paper-2);border-right:1px solid var(--line);border-radius:10.5px 0 0 10.5px;text-align:center;font-variant-numeric:tabular-nums}
-.card-date b{font-size:20px;line-height:24px;font-weight:600;color:var(--text);letter-spacing:-.01em}
-.card-date .mo{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
-.card-date .yr{font-size:11px;line-height:14px;font-weight:500;color:var(--text-4)}
 .react-flow__handle{z-index:3}
 .node-c-label .lnk-chip span{background:none;padding:0}
 

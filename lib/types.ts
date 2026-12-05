@@ -57,6 +57,14 @@ export const MARKERS = { dot: 'Dots', number: 'Numbers', tick: 'Ticks', cross: '
 export type Marker = keyof typeof MARKERS;
 export type Section = { id: string; type: keyof typeof SECTION_TYPES; title: string; text?: string; url?: string; items?: ChecklistItem[]; marker?: Marker; pinned?: boolean };
 
+/** x and y are the point of the image kept in view, in % from its left and top; zoom is 1 (fill the shape) or more. */
+export type ImageFrame = { x: number; y: number; zoom: number };
+/** Styles that place an image in its box by its frame. It works for any box shape: the box only needs to clip. */
+export const frameStyle = (f?: ImageFrame) => f && {
+  objectPosition: `${f.x}% ${f.y}%`,
+  ...(f.zoom > 1 && { transform: `scale(${f.zoom})`, transformOrigin: `${f.x}% ${f.y}%` }),
+};
+
 export type CardData = {
   kind: Kind;
   title: string;
@@ -70,6 +78,7 @@ export type CardData = {
   color?: keyof typeof COLORS;
   date?: string;
   src?: string; // image
+  frame?: ImageFrame; // how the image sits in the card or disc: which point to keep in view, and how far to zoom
   location?: string; map?: string; // where it is: a place name and a map link (Google Maps or any https link)
   author?: string; publisher?: string; url?: string; published?: string; accessed?: string; reference?: string; excerpt?: string; // source/document
 };
