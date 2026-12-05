@@ -246,6 +246,8 @@ function App({ user, projectId, shared }: Props) {
   useHotkeys('shift+2', () => selected.length && rf.fitView({ nodes: selected.map((n) => ({ id: n.id })), maxZoom: 1.2, duration: 300 }));
   useHotkeys('enter', () => selected.length === 1 && setInspector(true));
   useHotkeys('escape', () => {
+    // Escape closes the innermost thing first: an open menu, popover or dialog closes itself and nothing else.
+    if (document.querySelector('[data-radix-popper-content-wrapper], [role=dialog][data-state=open], .note-dlg')) return;
     (document.activeElement as HTMLElement | null)?.blur();
     if (inspector) setInspector(false); else if (query) setQuery(''); else useBoard.getState().select([]);
   }, { enableOnFormTags: true });
