@@ -4,7 +4,7 @@ import {
   Background, BackgroundVariant, ConnectionMode, Handle, MiniMap, MarkerType, NodeResizer, Position, ReactFlow,
   useReactFlow, type Edge, type NodeProps, type XYPosition,
 } from '@xyflow/react';
-import { AlertTriangle, Check, ImagePlus, CircleCheck, CircleHelp, Flag, Lightbulb, Link2 } from 'lucide-react';
+import { AlertTriangle, Check, ExternalLink, ImagePlus, CircleCheck, CircleHelp, Flag, Lightbulb, Link2 } from 'lucide-react';
 import { goToStart, useBoard } from '@/lib/store';
 import { notePlain } from '@/lib/note-text';
 import { MarkerGlyph } from './marker';
@@ -18,6 +18,25 @@ export function StatusBadge({ status }: { status: Status }) {
 }
 
 // Up to MAX_PINNED sections the user chose to show on the card face.
+/** Only web links open; anything else (javascript:, data:) is shown as text. */
+const safeUrl = (u?: string) => (u && /^https?:\/\//i.test(u.trim()) ? u.trim() : undefined);
+const hostOf = (u: string) => u.replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0];
+
+/** A link on a card. It opens in a new tab and never selects, drags or pans the board. */
+export function LinkChip({ s, compact }: { s: Section; compact?: boolean }) {
+  const url = safeUrl(s.url);
+  if (!url) return null;
+  const label = s.text?.trim() || hostOf(url);
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
+  return (
+    <a className={`lnk-chip nodrag nopan${compact ? ' compact' : ''}`} href={url} target="_blank" rel="noopener noreferrer" title={url}
+      onClick={stop} onMouseDown={stop} onPointerDown={stop} onDoubleClick={stop}>
+      <Link2 size={13} /><span>{label}</span><ExternalLink size={12} className="ext" />
+    </a>
+  );
+}
+const pinnedLinks = (d: { sections?: Section[] }) => (d.sections ?? []).filter((x) => x.pinned && x.type === 'link' && safeUrl(x.url)).slice(0, MAX_PINNED);
+
 function Pinned({ s }: { s: Section }) {
   if (s.type === 'checklist') {
     const items = s.items ?? [];
@@ -30,7 +49,7 @@ function Pinned({ s }: { s: Section }) {
       {items.slice(0, 5).map((i, n) => <span key={i.id} className="pin-i"><MarkerGlyph marker={s.marker} i={n} size={11} />{i.text}</span>)}
       {items.length > 5 && <span className="pin-more">+{items.length - 5} more</span>}</div> : null;
   }
-  if (s.type === 'link') return s.url ? <div className="pin"><span className="pin-i"><Link2 size={12} />{s.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]}</span></div> : null;
+  if (s.type === 'link') return safeUrl(s.url) ? <div className="pin pin-link"><LinkChip s={s} /></div> : null;
   const text = s.type === 'quote' ? s.text : notePlain(s.text);
   return text ? <div className="pin"><span className="pin-t">{s.title}</span><span className={s.type === 'quote' ? 'pin-q' : 'pin-x'}>{text}</span></div> : null;
 }
@@ -70,19 +89,20 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
       {data.start && <span className="start-tag"><Flag size={12} />Start here</span>}
       <div className={`disc tint-${data.color ?? 'none'}`}>{initials(data.title) || <Icon size={20} />}</div>
       <div className="node-c-label"><div className={`nm${data.title ? "" : " untitled"}`}><span>{data.title || "Untitled"}</span></div>{data.summary && <div className="sub"><span>{data.summary}</span></div>}
+        {pinnedLinks(data).length > 0 && <div className="c-links">{pinnedLinks(data).map((x) => <LinkChip key={x.id} s={x} compact />)}</div>}
         <Handle id="b" type="source" position={Position.Bottom} /></div>
     </div>
   );
-  if (shape === 'pill') return <div className={`node-p tint-${data.color ?? 'none'}`}>{handles}<Icon size={16} />{data.title}</div>;
+  if (shape === 'pill') return <div className={`node-p tint-${data.color ?? 'none'}`}>{handles}<Icon size={16} />{data.title || 'Untitled'}{pinnedLinks(data).slice(0, 1).map((x) => <LinkChip key={x.id} s={x} compact />)}</div>;
 
   return (
     <div className={`card tint-${data.color ?? 'none'}${sized ? ' sized' : ''}`}>
       <NodeResizer isVisible={selected} minWidth={160} minHeight={72} lineClassName="rs-line" handleClassName="rs-handle" />
       {handles}
-      {data.kind === 'image' && (data.src
+      {(data.kind === 'image' || data.src !== undefined) && (data.src
         ? <div className="card-img"><img src={data.src} alt={data.summary || data.title} loading="lazy" draggable={false} /></div>
         : <div className="card-img empty"><ImagePlus size={20} />Add an image</div>)}
-      <div className="card-h"><Icon size={16} /><div className="card-t">{data.title || 'Untitled'}</div></div>
+      <div className="card-h"><span className="card-ico"><Icon size={15} /></span><div className="card-t">{data.title || 'Untitled'}</div></div>
       {(data.date || data.published) && <div className="card-m">{fmtDate(data.date || data.published)}</div>}
       {data.status ? <div className="card-f"><StatusBadge status={data.status} /></div>
         : data.excerpt ? <div className="card-q" ref={fitRef}>“{data.excerpt}”{data.reference && ` ${data.reference}`}</div>

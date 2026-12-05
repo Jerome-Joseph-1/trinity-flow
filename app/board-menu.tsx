@@ -97,7 +97,7 @@ export function BoardMenu({ readOnly, children, onOpen, onAdd, onUpload, onDupli
 
           {t.type === 'pane' && <>
             {item(Plus, 'New note here', () => onAdd('note', t.at), 'N')}
-            {sub('New card here', Object.entries(KINDS).filter(([k]) => k !== 'image').map(([k, v]) => [k, v.label]), (k) => onAdd(k as Kind, t.at))}
+            {item(Plus, 'New note here', () => onAdd('note', t.at), 'N')}
             {item(ImageIcon, 'Upload images…', onUpload, '⌘U')}
             <ContextMenu.Separator className="m-sep" />
             {item(SquareDashedMousePointer, 'Select all', () => board.select(board.nodes.map((n) => n.id)), '⌘A')}

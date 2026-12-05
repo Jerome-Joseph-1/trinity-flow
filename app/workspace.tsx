@@ -30,9 +30,9 @@ import { ThemeToggle } from './theme';
 
 type View = 'board' | 'outline' | 'images';
 // The toolbar's card types and their one-letter shortcuts.
-const DOCK: [Kind, string][] = [['note', 'N'], ['person', 'P'], ['org', 'O'], ['place', 'L'], ['event', 'E'], ['claim', 'C'], ['source', 'S'], ['document', 'D']];
+const DOCK: [Kind, string][] = [['note', 'N']];
 
-function ZoomPane({ fit }: { fit: () => void }) {
+function ZoomPane({ fit, toStart }: { fit: () => void; toStart: () => void }) {
   const rf = useReactFlow();
   const { zoom } = useViewport();
   return (
@@ -41,6 +41,8 @@ function ZoomPane({ fit }: { fit: () => void }) {
       <Tip label="Zoom to 100%  ⇧0"><button className="zv" onClick={() => rf.zoomTo(1, { duration: 200 })}>{Math.round(zoom * 100)}%</button></Tip>
       <Tip label="Zoom in  ⌘+"><button className="ib sm" onClick={() => rf.zoomIn({ duration: 200 })} aria-label="Zoom in"><Plus size={16} /></button></Tip>
       <Tip label="Fit board  ⇧1"><button className="ib sm" onClick={fit} aria-label="Fit board"><Maximize size={15} /></button></Tip>
+      <span className="zsep" />
+      <Tip label="Go to start  Home"><button className="btn sm zstart" onClick={toStart}><Flag size={14} />Start</button></Tip>
     </div>
   );
 }
@@ -229,13 +231,6 @@ function App({ user, projectId, shared }: Props) {
   useHotkeys('mod+k', () => setDialog('palette'), { ...hk, enableOnFormTags: true });
   useHotkeys('mod+f', () => { setView('board'); searchRef.current?.focus(); }, hk);
   useHotkeys('n', () => addCard('note'), hk);
-  useHotkeys('p', () => addCard('person'), hk);
-  useHotkeys('o', () => addCard('org'), hk);
-  useHotkeys('l', () => addCard('place'), hk);
-  useHotkeys('e', () => addCard('event'), hk);
-  useHotkeys('c', () => addCard('claim'), hk);
-  useHotkeys('s', () => addCard('source'), hk);
-  useHotkeys('d', () => addCard('document'), hk);
   useHotkeys('i', () => fileRef.current?.click(), hk);
   useHotkeys('v', () => setTool('select'));
   useHotkeys('h', () => setTool('pan'));
@@ -255,7 +250,7 @@ function App({ user, projectId, shared }: Props) {
     if (inspector) setInspector(false); else if (query) setQuery(''); else useBoard.getState().select([]);
   }, { enableOnFormTags: true });
   useHotkeys('shift+1', fit);
-  const toStart = () => { setView('board'); requestAnimationFrame(() => goToStart(rf)); };
+  const toStart = () => { setView('board'); requestAnimationFrame(() => { if (!goToStart(rf)) { fit(); notify('No start card yet. Open a card and press the flag to make it the start.'); } }); };
   useHotkeys('home', toStart);
   useHotkeys('shift+0', () => rf.zoomTo(1, { duration: 200 }));
   useHotkeys('mod+equal', () => rf.zoomIn({ duration: 200 }), hk);
@@ -266,7 +261,7 @@ function App({ user, projectId, shared }: Props) {
   useHotkeys('mod+3', () => setView('images'), hk);
 
   const paletteItems: PaletteItem[] = [
-    ...(Object.keys(KINDS) as Kind[]).filter((k) => k !== 'image').map((k) => ({ id: `new-${k}`, group: 'Create', label: `New ${KINDS[k].label.toLowerCase()} card`, hint: k === 'note' ? 'N' : undefined, run: () => addCard(k) })),
+    { id: 'new-note', group: 'Create', label: 'New note', hint: 'N', run: () => addCard('note') },
     { id: 'upload', group: 'Create', label: 'Upload images', hint: '⌘U', run: () => fileRef.current?.click() },
     { id: 'new-project', group: 'Create', label: 'New project', run: () => setDialog('new') },
     { id: 'board', group: 'View', label: 'Board', hint: '⌘1', run: () => setView('board') },
@@ -337,8 +332,7 @@ function App({ user, projectId, shared }: Props) {
                 <button className={`btn sm${filterCount(filter) ? ' on' : ''}`} title="Filter by type, tag or status"><ListFilter size={15} />Filter{filterCount(filter) > 0 && <span className="fcount">{filterCount(filter)}</span>}</button>
               </FilterMenu>
             </div>
-            {hasStart && !inspector && <div className="fl tr"><Tip label="Go to start  Home"><button className="btn sec" onClick={toStart}><Flag size={15} />Go to start</button></Tip></div>}
-            <ZoomPane fit={fit} />
+            <ZoomPane fit={fit} toStart={toStart} />
             <div className="fl br"><Tip label="Keyboard shortcuts  ⌘K"><button className="ib pane" onClick={() => setDialog('palette')} aria-label="Shortcuts and commands"><Keyboard size={18} /></button></Tip></div>
 
             {!readOnly && (
@@ -348,7 +342,7 @@ function App({ user, projectId, shared }: Props) {
                 <span className="sep" />
                 {DOCK.map(([k, key]) => {
                   const Icon = KINDS[k].icon;
-                  return <Tip key={k} label={`New ${KINDS[k].label.toLowerCase()}  ${key}`}><button className="ib" onClick={() => addCard(k)} aria-label={`New ${KINDS[k].label.toLowerCase()}`}><Icon size={19} /><span className="k">{key}</span></button></Tip>;
+                  return <Tip key={k} label={`New note  ${key}`}><button className="ib" onClick={() => addCard(k)} aria-label="New note"><Icon size={19} /><span className="k">{key}</span></button></Tip>;
                 })}
                 <span className="sep" />
                 <Tip label="Upload images  I"><button className="ib" onClick={() => fileRef.current?.click()} aria-label="Upload images"><Upload size={19} /><span className="k">I</span></button></Tip>

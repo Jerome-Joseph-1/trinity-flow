@@ -8,8 +8,8 @@ export const KINDS = {
   place: { label: 'Place', icon: MapPin },
   event: { label: 'Event', icon: Calendar },
   claim: { label: 'Claim', icon: MessageSquareText },
-  source: { label: 'Source', icon: Link2 },
-  document: { label: 'Document', icon: FileText },
+  source: { label: 'Link', icon: Link2 },
+  document: { label: 'Source', icon: FileText },
   image: { label: 'Image', icon: Image },
 } as const;
 export type Kind = keyof typeof KINDS;
@@ -22,7 +22,14 @@ export const STATUSES = {
 } as const;
 export type Status = keyof typeof STATUSES;
 
-export const SHAPES = { card: 'Card', circle: 'Circle', square: 'Rounded square', pill: 'Pill' } as const;
+export const SHAPES = { card: 'Card', circle: 'Circle', square: 'Square', pill: 'Pill' } as const;
+/** What each shape is for, so boards read the same way everywhere. */
+export const SHAPE_USE: Record<keyof typeof SHAPES, string> = {
+  card: 'Most notes: claims, events, sources, anything with detail',
+  circle: 'People',
+  square: 'Organisations and groups',
+  pill: 'Places and short labels',
+};
 export type Shape = keyof typeof SHAPES;
 
 export const COLORS = { none: 'None', blue: 'Blue', green: 'Green', amber: 'Amber', red: 'Red', purple: 'Purple' } as const;

@@ -859,3 +859,52 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
 .imgdrop.has .imgdrop-busy{position:absolute;inset:auto 10px 10px auto;background:var(--surface);border:1.5px solid var(--line-2);border-radius:9px;padding:6px 10px}
 .imgdrop-err{margin:8px 0 0;font-size:13px;color:#A1342A}
 .card-img.empty{height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text-3);font-size:12.5px;background:var(--surface-2);border-bottom:1.5px dashed var(--line-2)}
+
+/* ---------- one card type ---------- */
+/* Status: two by two, so every label has room. */
+.seg4{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px}
+.seg4 button{height:38px;font-size:13.5px;border-radius:9px;gap:7px}
+.seg4 button.on{box-shadow:var(--sh-1),0 0 0 1.5px currentColor}
+/* Template picker on an empty note */
+.tpick{display:flex;flex-direction:column;gap:10px}
+.tpick-l{font-size:12.5px;font-weight:600;color:var(--text-3)}
+.tpick-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tpick-g button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font-size:12.5px;font-weight:500;color:var(--text-2)}
+.tpick-g button svg{color:var(--text-3)}
+.tpick-g button:hover{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-p)}
+.tpick-g button:hover svg{color:var(--accent)}
+.tpick-g button.on{border-color:var(--accent);color:var(--accent-p)}
+/* Field sections (status, date, image, source) share the section look */
+.sect-b .fields{display:flex;flex-direction:column;gap:8px}
+.sect-b .fields label{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;font-size:13px;color:var(--text-3)}
+.sect-b .fields .input{height:34px;font-size:13.5px}
+.sec2-sub{font-size:12.5px;margin:-4px 0 0}
+.addmenu .mi .end{padding-left:16px}
+/* The card on the board: an icon tile, no forced empty space */
+.card{min-height:0;border-radius:12px;padding:12px 14px;box-shadow:var(--sh-2);gap:6px}
+.card-h{gap:10px;align-items:flex-start}
+.card-ico{width:26px;height:26px;border-radius:8px;background:var(--surface-3);display:grid;place-items:center;flex:none;color:var(--text-2);margin-top:-2px}
+.card-ico svg{margin:0!important;color:inherit!important}
+.tint-blue .card-ico{background:#E2EAFB;color:#1F44AB}.tint-green .card-ico{background:#DDEFE3;color:#21643D}.tint-amber .card-ico{background:#F7E7C3;color:#7D4E09}.tint-red .card-ico{background:#F6DDD8;color:#A1342A}.tint-purple .card-ico{background:#E6DFF8;color:#5639A8}
+:root[data-theme=dark] .card-ico{background:var(--surface-3);color:var(--text-2)}
+.card-t{line-height:20px;padding-top:1px}
+.card-img{margin:-12px -14px 4px;border-radius:0}
+.card-m,.card-s,.card-q,.card-f,.card .pin{margin-left:36px}
+.card .pin{margin-right:-14px;padding-right:14px}
+
+/* Links on cards: a real, easy-to-hit link that opens in a new tab */
+.lnk-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:28px;padding:0 10px;border-radius:8px;border:1.5px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-p);font-size:12.5px;font-weight:500;text-decoration:none;cursor:pointer;pointer-events:all}
+.lnk-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.lnk-chip svg{flex:none}
+.lnk-chip .ext{opacity:.6}
+.lnk-chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.lnk-chip:hover .ext{opacity:1}
+.lnk-chip.compact{min-height:26px;padding:0 8px;font-size:12px}
+.pin.pin-link{border-top:0;padding-top:2px}
+.c-links{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px}
+.node-p .lnk-chip{margin-left:4px}
+
+.zsep{width:1.5px;height:20px;background:var(--line);margin:0 4px}
+.zstart{height:30px;gap:6px;color:var(--text-2)}
+.shape-w{display:flex;flex-direction:column;gap:6px}
+.shape-use{margin:0;font-size:12.5px;color:var(--text-3);line-height:1.4}

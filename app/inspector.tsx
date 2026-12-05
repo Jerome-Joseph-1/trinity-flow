@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useBoard } from '@/lib/store';
 import {
-  COLORS, KINDS, MAX_PINNED, SECTION_TYPES, SHAPES, STATUSES,
+  COLORS, KINDS, MAX_PINNED, SECTION_TYPES, SHAPES, SHAPE_USE, STATUSES,
   MARKERS, type CardData, type CardNode, type Kind, type Marker, type Section, type Shape, type Status,
 EDGE_COLORS, ARROWS, LINES, type EdgeColor, type EdgeData, type Arrows, type Line,
 } from '@/lib/types';
@@ -15,6 +15,7 @@ import { STATUS_ICON } from './board';
 import { Tip } from './ui';
 import { MarkerGlyph } from './marker';
 import { ImageDrop } from './image-drop';
+import { clearField, FIELD_SECTIONS, hasField, isBlank, NOTE_ICONS, NOTE_TEMPLATES, type FieldSection } from '@/lib/card-templates';
 import { notePlain, wordCount } from '@/lib/note-text';
 
 // The editor is loaded only when a card with a note is open.
@@ -40,14 +41,10 @@ function Note({ s, set, cardTitle, readOnly }: { s: Section; set: (p: Partial<Se
 }
 
 const LABELS = ['supports', 'contradicts', 'employed by', 'appears in', 'occurred before', 'reported by', 'owns', 'about'];
-const FIELDS: Partial<Record<Kind, [keyof CardData, string, typeof User, string?][]>> = {
-  event: [['date', 'Date', Calendar, 'date']],
-  source: [['author', 'Author', User], ['publisher', 'Publisher', Globe], ['url', 'URL', Link2, 'url'], ['published', 'Published', Calendar, 'date'], ['accessed', 'Accessed', Calendar, 'date'], ['reference', 'Page or time', AlignLeft]],
-  document: [['excerpt', 'Excerpt', AlignLeft], ['reference', 'Page or time', AlignLeft], ['url', 'URL', Link2, 'url'], ['published', 'Date', Calendar, 'date']],
-  image: [['author', 'Taken by', User], ['date', 'Date', Calendar, 'date'], ['url', 'Source URL', Link2, 'url']],
-  person: [['url', 'Profile URL', Link2, 'url']],
-  org: [['url', 'Website', Link2, 'url']],
-};
+// Source details: who published it, where, and which page or minute.
+const SOURCE_FIELDS: [keyof CardData, string, string?][] = [
+  ['author', 'Author'], ['publisher', 'Publisher'], ['url', 'Link', 'url'], ['published', 'Published', 'date'], ['reference', 'Page or time'], ['excerpt', 'Excerpt'],
+];
 /** Small line drawings for the arrow and line pickers. */
 function LineGlyph({ arrows = 'none', dashed }: { arrows?: Arrows; dashed?: boolean }) {
   const head = (x: number, dir: 1 | -1) => `M${x - 5 * dir} 1.5 ${x} 6l${-5 * dir} 4.5`;
@@ -139,11 +136,12 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage }
     <aside className="inspector" aria-label="Card details">
       <div className="insp-h">
         <DropdownMenu.Root>
-          <DropdownMenu.Trigger asChild><button className="kind-btn"><KindIcon size={16} />{KINDS[d.kind].label}<ChevronDown size={14} /></button></DropdownMenu.Trigger>
+          <DropdownMenu.Trigger asChild><button className="kind-btn" aria-label={`Icon: ${KINDS[d.kind].label}. Change icon`}><KindIcon size={16} />{KINDS[d.kind].label}<ChevronDown size={14} /></button></DropdownMenu.Trigger>
           <DropdownMenu.Portal><DropdownMenu.Content className="menu" align="start" sideOffset={4}>
-            {(Object.keys(KINDS) as Kind[]).map((k) => {
+            <DropdownMenu.Label className="m-label">Icon</DropdownMenu.Label>
+            {NOTE_ICONS.map((k) => {
               const Icon = KINDS[k].icon;
-              return <DropdownMenu.Item key={k} className="mi" onSelect={() => update({ kind: k, status: k === 'claim' ? d.status ?? 'question' : undefined })}><Icon size={16} />{KINDS[k].label}</DropdownMenu.Item>;
+              return <DropdownMenu.Item key={k} className="mi" onSelect={() => update({ kind: k })}><Icon size={16} />{KINDS[k].label}{d.kind === k && <span className="end">✓</span>}</DropdownMenu.Item>;
             })}
           </DropdownMenu.Content></DropdownMenu.Portal>
         </DropdownMenu.Root>
@@ -155,33 +153,31 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage }
 
       <fieldset className="insp-b" disabled={readOnly}>
         <textarea key={n.id} className="insp-t" rows={Math.max(1, Math.ceil((d.title.length + 1) / 30))} value={d.title} placeholder="Untitled" ref={readOnly ? undefined : focusOnce(freshTitles, n.id)} onChange={(e) => update({ title: e.target.value })} aria-label="Title" />
-        {d.kind === 'image' && <ImageDrop src={d.src} alt={d.summary || d.title} readOnly={readOnly} upload={(f, p) => uploadImage(n.id, f, p)} />}
-        {d.kind === 'claim' && (
-          <div className="seg4" role="radiogroup" aria-label="Claim status">
-            {(Object.keys(STATUSES) as Status[]).map((s) => {
-              const Icon = STATUS_ICON[s];
-              return <button key={s} role="radio" aria-checked={d.status === s} className={d.status === s ? `on st-text-${s}` : ''} onClick={() => update({ status: s })}><Icon size={14} />{s === 'question' ? 'Question' : STATUSES[s]}</button>;
-            })}
+        {!readOnly && isBlank(d) && (
+          <div className="tpick">
+            <span className="tpick-l">Start from a template</span>
+            <div className="tpick-g">
+              {NOTE_TEMPLATES.map((t) => {
+                const Icon = KINDS[t.kind].icon;
+                return <button key={t.id} className={t.id === 'blank' ? 'on' : ''} onClick={() => update({ kind: t.kind, ...t.preset })}><Icon size={18} />{t.label}</button>;
+              })}
+            </div>
+            <p className="hint">A template sets the icon and adds the sections that kind of note needs. You can add or remove sections any time.</p>
           </div>
         )}
-
         <div className="plist">
-          <Row icon={AlignLeft} label={d.kind === 'image' ? 'Caption' : 'Summary'}>
-            <input className="bare" value={d.summary ?? ''} placeholder={d.kind === 'image' ? 'Add a caption' : 'Add a one-line summary'} onChange={(e) => update({ summary: e.target.value })} />
+          <Row icon={AlignLeft} label="Summary">
+            <input className="bare" value={d.summary ?? ''} placeholder="Add a one-line summary" onChange={(e) => update({ summary: e.target.value })} />
           </Row>
           <Row icon={Tag} label="Tags"><Tags tags={d.tags ?? []} onChange={(tags) => update({ tags })} /></Row>
-          {FIELDS[d.kind]?.map(([key, label, icon, type]) => (
-            <Row key={key} icon={icon} label={label}>
-              <input className="bare" type={type ?? 'text'} value={(d[key] as string) ?? ''} placeholder="Empty" onChange={(e) => update({ [key]: e.target.value })} />
-            </Row>
-          ))}
           <Row icon={() => <span className="shape-k" />} label="Shape">
-            <div className="shape-t" role="radiogroup" aria-label="Shape">
+            <div className="shape-w"><div className="shape-t" role="radiogroup" aria-label="Shape">
               {(Object.keys(SHAPES) as Shape[]).map((s) => (
-                <Tip key={s} label={SHAPES[s]}><button role="radio" aria-checked={(d.shape ?? 'card') === s} aria-label={SHAPES[s]} className={(d.shape ?? 'card') === s ? 'on' : ''} onClick={() => update({ shape: s })}><span className={SHAPE_ICON[s]} /></button></Tip>
+                <Tip key={s} label={`${SHAPES[s]}: ${SHAPE_USE[s].toLowerCase()}`}><button role="radio" aria-checked={(d.shape ?? 'card') === s} aria-label={`${SHAPES[s]}, for ${SHAPE_USE[s].toLowerCase()}`} className={(d.shape ?? 'card') === s ? 'on' : ''} onClick={() => update({ shape: s })}><span className={SHAPE_ICON[s]} /></button></Tip>
               ))}
               {n.height && <Tip label="Back to the default size"><button className="btn sm push" onClick={() => useBoard.getState().resetSize([n.id])}><Minimize2 size={14} />Reset size</button></Tip>}
             </div>
+            <p className="shape-use">{SHAPES[d.shape ?? 'card']}: {SHAPE_USE[d.shape ?? 'card']}</p></div>
           </Row>
           <Row icon={() => <span className={`dot tint-${d.color ?? 'none'}`} />} label="Colour">
             <div className="dots" role="radiogroup" aria-label="Colour">
@@ -192,7 +188,39 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage }
           </Row>
         </div>
 
-        <Sections sections={d.sections ?? []} onChange={(sections) => update({ sections })} cardTitle={d.title} readOnly={readOnly} />
+        <div className="sec2">
+          <div className="sec2-h">Sections</div>
+          {(Object.keys(FIELD_SECTIONS) as FieldSection[]).filter((k) => hasField(d, k)).map((k) => {
+            const f = FIELD_SECTIONS[k];
+            return (
+              <div key={k} className="sect">
+                <div className="sect-h"><f.icon size={16} /><span className="sect-t">{f.label}</span>
+                  {!readOnly && <Tip label={`Remove ${f.label.toLowerCase()}`}><button className="ib sm push" aria-label={`Remove ${f.label.toLowerCase()}`} onClick={() => update(clearField(k))}><X size={15} /></button></Tip>}</div>
+                <div className="sect-b">
+                  {k === 'status' && (
+                    <div className="seg4" role="radiogroup" aria-label="Claim status">
+                      {(Object.keys(STATUSES) as Status[]).map((st) => {
+                        const Icon = STATUS_ICON[st];
+                        return <button key={st} role="radio" aria-checked={d.status === st} className={d.status === st ? `on st-text-${st}` : ''} onClick={() => update({ status: st })}><Icon size={15} />{STATUSES[st]}</button>;
+                      })}
+                    </div>
+                  )}
+                  {k === 'date' && <input className="input" type="date" value={d.date ?? ''} aria-label="Date" onChange={(e) => update({ date: e.target.value })} />}
+                  {k === 'image' && <ImageDrop src={d.src || undefined} alt={d.summary || d.title} readOnly={readOnly} upload={(file, pr) => uploadImage(n.id, file, pr)} />}
+                  {k === 'source' && (
+                    <div className="fields">
+                      {SOURCE_FIELDS.map(([key, label, type]) => (
+                        <label key={key}><span>{label}</span><input className="input" type={type ?? 'text'} value={(d[key] as string) ?? ''} placeholder={type === 'url' ? 'https://' : ''} onChange={(e) => update({ [key]: e.target.value })} /></label>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          <Sections sections={d.sections ?? []} onChange={(sections) => update({ sections })} cardTitle={d.title} readOnly={readOnly}
+            extra={(Object.keys(FIELD_SECTIONS) as FieldSection[]).filter((k) => !hasField(d, k)).map((k) => ({ key: k, label: FIELD_SECTIONS[k].label, hint: FIELD_SECTIONS[k].hint, icon: FIELD_SECTIONS[k].icon, add: () => update(FIELD_SECTIONS[k].init) }))} />
+        </div>
 
         <div className="sec2">
           <div className="sec2-h">Connections
@@ -238,12 +266,13 @@ function Tags({ tags, onChange }: { tags: string[]; onChange: (t: string[]) => v
   );
 }
 
-function Sections({ sections, onChange, cardTitle, readOnly }: { sections: Section[]; onChange: (s: Section[]) => void; cardTitle: string; readOnly?: boolean }) {
+type Extra = { key: string; label: string; hint: string; icon: React.ComponentType<{ size?: number }>; add: () => void };
+function Sections({ sections, onChange, cardTitle, readOnly, extra }: { sections: Section[]; onChange: (s: Section[]) => void; cardTitle: string; readOnly?: boolean; extra: Extra[] }) {
   const pinned = sections.filter((s) => s.pinned).length;
   const set = (id: string, patch: Partial<Section>) => onChange(sections.map((s) => (s.id === id ? { ...s, ...patch } : s)));
   return (
-    <div className="sec2">
-      <div className="sec2-h">Sections{sections.length > 0 && <span className="push muted">{pinned} of {MAX_PINNED} on card</span>}</div>
+    <>
+      {sections.length > 0 && <div className="sec2-sub muted">{pinned} of {MAX_PINNED} shown on the card</div>}
       {sections.map((s) => {
         const Icon = SECTION_TYPES[s.type].icon;
         const canPin = s.pinned || pinned < MAX_PINNED;
@@ -267,19 +296,27 @@ function Sections({ sections, onChange, cardTitle, readOnly }: { sections: Secti
       })}
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild><button className="btn addsec"><Plus size={14} />Add section</button></DropdownMenu.Trigger>
-        <DropdownMenu.Portal><DropdownMenu.Content className="menu" align="center" sideOffset={4}>
+        <DropdownMenu.Portal><DropdownMenu.Content className="menu addmenu" align="center" sideOffset={4}>
+          {extra.map((x) => <DropdownMenu.Item key={x.key} className="mi" onSelect={x.add}><x.icon size={16} />{x.label}{x.hint && <span className="end">{x.hint}</span>}</DropdownMenu.Item>)}
+          {extra.length > 0 && <DropdownMenu.Separator className="m-sep" />}
           {(Object.keys(SECTION_TYPES) as Section['type'][]).map((t) => {
             const Icon = SECTION_TYPES[t].icon;
-            return <DropdownMenu.Item key={t} className="mi" onSelect={() => onChange([...sections, { id: uid(), type: t, title: SECTION_TYPES[t].label, ...((t === 'checklist' || t === 'points') && { items: [] }), ...(t === 'points' && { marker: 'dot' as Marker }) }])}><Icon size={16} />{SECTION_TYPES[t].label}</DropdownMenu.Item>;
+            return <DropdownMenu.Item key={t} className="mi" onSelect={() => onChange([...sections, { id: uid(), type: t, title: SECTION_TYPES[t].label, ...((t === 'checklist' || t === 'points') && { items: [] }), ...(t === 'points' && { marker: 'dot' as Marker }), ...(t === 'link' && pinned < MAX_PINNED && { pinned: true }) }])}><Icon size={16} />{SECTION_TYPES[t].label}</DropdownMenu.Item>;
           })}
         </DropdownMenu.Content></DropdownMenu.Portal>
       </DropdownMenu.Root>
-    </div>
+    </>
   );
 }
 
 function SectionEditor({ s, set }: { s: Section; set: (p: Partial<Section>) => void }) {
-  if (s.type === 'link') return <input className="input" type="url" value={s.url ?? ''} placeholder="https://" onChange={(e) => set({ url: e.target.value })} />;
+  if (s.type === 'link') return (
+    <div className="fields">
+      <label><span>Title</span><input className="input" value={s.text ?? ''} placeholder="Shown on the card" onChange={(e) => set({ text: e.target.value })} /></label>
+      <label><span>Link</span><input className="input" type="url" value={s.url ?? ''} placeholder="https://" onChange={(e) => set({ url: e.target.value })} /></label>
+      {s.url && !/^https?:\/\//i.test(s.url.trim()) && <p className="hint">Links need to start with https:// or http://</p>}
+    </div>
+  );
   if (s.type === 'points') return <Points s={s} set={set} />;
   if (s.type !== 'checklist') return <textarea className={`notes${s.type === 'quote' ? ' quote' : ''}`} value={s.text ?? ''} placeholder={s.type === 'quote' ? 'Paste the passage' : 'Write something…'} onChange={(e) => set({ text: e.target.value })} />;
   const items = s.items ?? [];
