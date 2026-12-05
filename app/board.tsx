@@ -23,15 +23,15 @@ const safeUrl = (u?: string) => (u && /^https?:\/\//i.test(u.trim()) ? u.trim() 
 const hostOf = (u: string) => u.replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0];
 
 /** A link on a card. It opens in a new tab and never selects, drags or pans the board. */
-export function LinkChip({ s, compact }: { s: Section; compact?: boolean }) {
+export function LinkChip({ s, compact, iconOnly }: { s: Section; compact?: boolean; iconOnly?: boolean }) {
   const url = safeUrl(s.url);
   if (!url) return null;
   const label = s.text?.trim() || hostOf(url);
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
   return (
-    <a className={`lnk-chip nodrag nopan${compact ? ' compact' : ''}`} href={url} target="_blank" rel="noopener noreferrer" title={url}
+    <a className={`lnk-chip nodrag nopan${compact ? ' compact' : ''}${iconOnly ? ' icon' : ''}`} href={url} target="_blank" rel="noopener noreferrer" title={`${label} · ${url}`} aria-label={iconOnly ? `Open ${label}` : undefined}
       onClick={stop} onMouseDown={stop} onPointerDown={stop} onDoubleClick={stop}>
-      <Link2 size={13} /><span>{label}</span><ExternalLink size={12} className="ext" />
+      <Link2 size={13} />{!iconOnly && <><span>{label}</span><ExternalLink size={12} className="ext" /></>}
     </a>
   );
 }
@@ -87,13 +87,24 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
     <div className={`node-c ${shape}`}>
       {sides.filter(([id]) => id !== 'b').map(([id, pos]) => <Handle key={id} id={id} type="source" position={pos} />)}
       {data.start && <span className="start-tag"><Flag size={12} />Start here</span>}
-      <div className={`disc tint-${data.color ?? 'none'}`}>{initials(data.title) || <Icon size={20} />}</div>
-      <div className="node-c-label"><div className={`nm${data.title ? "" : " untitled"}`}><span>{data.title || "Untitled"}</span></div>{data.summary && <div className="sub"><span>{data.summary}</span></div>}
+      {/* People and organisations: the photo or logo if there is one, otherwise initials. */}
+      <div className={`disc tint-${data.color ?? 'none'}${data.src ? ' photo' : ''}`}>
+        {data.src ? <img src={data.src} alt="" loading="lazy" draggable={false} /> : initials(data.title) || <Icon size={20} />}
+        {data.status && <span className={`disc-st s-${data.status}`} aria-hidden="true" />}
+      </div>
+      <div className="node-c-label"><div className={`nm${data.title ? "" : " untitled"}`}><span>{data.title || "Untitled"}</span></div>
+        {(data.summary || data.date) && <div className="sub"><span>{data.summary || fmtDate(data.date)}</span></div>}
+        {data.status && <div className="c-st"><StatusBadge status={data.status} /></div>}
         {pinnedLinks(data).length > 0 && <div className="c-links">{pinnedLinks(data).map((x) => <LinkChip key={x.id} s={x} compact />)}</div>}
         <Handle id="b" type="source" position={Position.Bottom} /></div>
     </div>
   );
-  if (shape === 'pill') return <div className={`node-p tint-${data.color ?? 'none'}`}>{handles}<Icon size={16} />{data.title || 'Untitled'}{pinnedLinks(data).slice(0, 1).map((x) => <LinkChip key={x.id} s={x} compact />)}</div>;
+  // Labels: name, a status dot and a link icon. The summary shows on hover.
+  if (shape === 'pill') return (
+    <div className={`node-p tint-${data.color ?? 'none'}`} title={data.summary || undefined}>{handles}<Icon size={16} />{data.title || 'Untitled'}
+      {data.status && <span className={`p-st s-${data.status}`} role="img" aria-label={STATUSES[data.status]} />}
+      {pinnedLinks(data).slice(0, 1).map((x) => <LinkChip key={x.id} s={x} iconOnly />)}</div>
+  );
 
   return (
     <div className={`card tint-${data.color ?? 'none'}${sized ? ' sized' : ''}`}>

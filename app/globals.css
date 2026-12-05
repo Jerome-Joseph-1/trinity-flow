@@ -908,3 +908,16 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
 .zstart{height:30px;gap:6px;color:var(--text-2)}
 .shape-w{display:flex;flex-direction:column;gap:6px}
 .shape-use{margin:0;font-size:12.5px;color:var(--text-3);line-height:1.4}
+
+/* What each shape shows: see "What each shape shows" on the design canvas */
+.disc{position:relative;overflow:visible}
+.disc.photo{padding:0;overflow:visible}
+.disc.photo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.node-c.square .disc img{border-radius:14px}
+.disc-st{position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--surface)}
+.s-verified{background:#2F8A55}.s-alleged{background:#B7791F}.s-hypothesis{background:#7652D6}.s-question{background:#8F8B82}
+.c-st{display:flex;justify-content:center;margin-top:4px}
+.p-st{width:9px;height:9px;border-radius:50%;flex:none}
+.lnk-chip.icon{width:26px;min-height:26px;padding:0;justify-content:center;border-radius:13px}
+.node-p{padding-right:6px}
+.pin.pin-link{align-items:flex-start}
