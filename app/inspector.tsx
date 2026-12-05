@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useBoard } from '@/lib/store';
 import {
-  COLORS, KINDS, MAX_PINNED, SECTION_TYPES, SHAPES, SHAPE_USE, STATUSES,
+  cardImages, fromImages, COLORS, KINDS, MAX_PINNED, SECTION_TYPES, SHAPES, SHAPE_USE, STATUSES,
   MARKERS, type CardData, type CardNode, type Kind, type Marker, type Section, type Shape, type Status,
 EDGE_COLORS, ARROWS, LINES, type EdgeColor, type EdgeData, type Arrows, type Line,
 } from '@/lib/types';
@@ -95,8 +95,8 @@ function Row({ icon: Icon, label, children }: { icon: React.ComponentType<{ size
 }
 
 export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage, onViewImage }: {
-  readOnly?: boolean; onClose: () => void; onFocus: (id: string) => void; onDeleted?: () => void; onViewImage?: (id: string) => void;
-  uploadImage: (id: string, file: File, onProgress: (fraction: number) => void) => Promise<void>;
+  readOnly?: boolean; onClose: () => void; onFocus: (id: string) => void; onDeleted?: () => void; onViewImage?: (id: string, index: number) => void;
+  uploadImage: (id: string, file: File, onProgress: (fraction: number) => void) => Promise<string>;
 }) {
   const { nodes, edges, updateNode, updateEdge, styleEdge, swapEdge, onEdgesChange, onNodesChange } = useBoard();
   const [dragKey, setDragKey] = useState<string | null>(null); // the section being dragged in the card panel
@@ -231,8 +231,10 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage, 
                   )}
                   {k === 'date' && <input className="input" type="date" value={d.date ?? ''} aria-label="Date" onChange={(e) => update({ date: e.target.value })} />}
                   {k === 'location' && <LocationFields d={d} readOnly={readOnly} update={update} />}
-                  {k === 'image' && <ImageDrop src={d.src || undefined} alt={d.summary || d.title} readOnly={readOnly} onView={onViewImage && (() => onViewImage(n.id))} upload={(file, pr) => uploadImage(n.id, file, pr)}
-                    frame={d.frame} onFrame={readOnly ? undefined : (frame) => update({ frame })} shape={d.shape} aspect={imageAspect(n.id)} />}
+                  {k === 'image' && <ImageDrop images={cardImages(d)} hidden={d.hideImage} alt={d.summary || d.title} readOnly={readOnly}
+                    onView={onViewImage && ((i) => onViewImage(n.id, i))} upload={(file, pr) => uploadImage(n.id, file, pr)}
+                    onChange={(list) => update(fromImages(list))} onHidden={readOnly ? undefined : (h) => update({ hideImage: h || undefined })}
+                    shape={d.shape} aspect={imageAspect(n.id)} />}
                   {k === 'source' && (
                     <div className="fields">
                       {SOURCE_FIELDS.map(([key, label, type]) => (

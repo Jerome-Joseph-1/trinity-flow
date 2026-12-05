@@ -65,6 +65,29 @@ export const frameStyle = (f?: ImageFrame) => f && {
   ...(f.zoom > 1 && { transform: `scale(${f.zoom})`, transformOrigin: `${f.x}% ${f.y}%` }),
 };
 
+/** A picture on a card. The first of a card's pictures is the one shown on the board. */
+export type CardImage = { src: string; frame?: ImageFrame };
+/** All of a card's pictures, the shown one first. */
+export const cardImages = (d: Pick<CardData, 'src' | 'frame' | 'images'>): CardImage[] =>
+  [...(d.src ? [{ src: d.src, ...(d.frame && { frame: d.frame }) }] : []), ...(d.images ?? []).filter((i) => i?.src)];
+/** Every image address a card uses, for saving, sharing, copying and cleaning up. */
+export const imageSrcs = (d: Pick<CardData, 'src' | 'images'>) => [d.src, ...(d.images ?? []).map((i) => i?.src)].filter((s): s is string => !!s);
+/** The same card with each image address rewritten (e.g. re-uploaded, or served through a share link). */
+export function mapImageSrcs<D extends Pick<CardData, 'src' | 'images'>>(d: D, f: (src: string) => string): D {
+  return { ...d, ...(d.src && { src: f(d.src) }), ...(d.images && { images: d.images.map((i) => ({ ...i, src: f(i.src) })) }) };
+}
+/** Async version of mapImageSrcs, for uploads. Runs one at a time. */
+export async function mapImageSrcsAsync<D extends Pick<CardData, 'src' | 'images'>>(d: D, f: (src: string) => Promise<string>): Promise<D> {
+  const src = d.src ? await f(d.src) : d.src;
+  const images: CardImage[] | undefined = d.images ? [] : undefined;
+  for (const i of d.images ?? []) images!.push({ ...i, src: await f(i.src) });
+  return { ...d, ...(d.src && { src }), ...(images && { images }) };
+}
+/** Card fields for a list of pictures, the first one shown. */
+export const fromImages = (list: CardImage[]): Pick<CardData, 'src' | 'frame' | 'images'> => ({
+  src: list[0]?.src ?? '', frame: list[0]?.frame, images: list.length > 1 ? list.slice(1) : undefined,
+});
+
 export type CardData = {
   kind: Kind;
   title: string;
@@ -79,6 +102,8 @@ export type CardData = {
   date?: string;
   src?: string; // image
   frame?: ImageFrame; // how the image sits in the card or disc: which point to keep in view, and how far to zoom
+  images?: CardImage[]; // more pictures, seen in the card's panel; src is the one shown on the card
+  hideImage?: boolean; // keep the pictures in the panel only, not on the board
   location?: string; map?: string; // where it is: a place name and a map link (Google Maps or any https link)
   author?: string; publisher?: string; url?: string; published?: string; accessed?: string; reference?: string; excerpt?: string; // source/document
 };

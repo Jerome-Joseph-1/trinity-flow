@@ -25,7 +25,7 @@ export const FIELD_SECTIONS = {
   status: { label: 'Status', hint: 'Verified, alleged…', icon: CircleCheck, keys: ['status'] as FieldKey[], init: { status: 'question' } as Partial<CardData> },
   date: { label: 'Date', hint: '', icon: Calendar, keys: ['date'] as FieldKey[], init: { date: '' } as Partial<CardData> },
   location: { label: 'Location', hint: 'Place name and map link', icon: MapPin, keys: ['location', 'map'] as FieldKey[], init: { location: '', map: '' } as Partial<CardData> },
-  image: { label: 'Image', hint: 'Upload or paste', icon: Image, keys: ['src', 'frame'] as FieldKey[], init: { src: '' } as Partial<CardData> },
+  image: { label: 'Image', hint: 'Upload or paste', icon: Image, keys: ['src', 'frame', 'images', 'hideImage'] as FieldKey[], init: { src: '' } as Partial<CardData> },
   source: { label: 'Source details', hint: 'Author, publisher, page', icon: FileText, keys: ['author', 'publisher', 'url', 'published', 'accessed', 'reference', 'excerpt'] as FieldKey[], init: { author: '', publisher: '', url: '', published: '', reference: '' } as Partial<CardData> },
 };
 export type FieldSection = keyof typeof FIELD_SECTIONS;

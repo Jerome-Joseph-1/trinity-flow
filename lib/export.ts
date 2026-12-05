@@ -1,7 +1,7 @@
 'use client';
 import { downloadZip } from 'client-zip';
 import { unzipSync } from 'fflate';
-import type { CardNode, Project } from './types';
+import { imageSrcs, mapImageSrcsAsync, type CardNode, type Project } from './types';
 import type { Repo } from './repo';
 
 // Export format: one folder per project with project.json and its images. Plain files, so it's
@@ -25,13 +25,19 @@ export async function exportProjects(list: { id: string; name: string }[], load:
       const dir = `${slug(p.name)}-${p.id.slice(0, 8)}`;
       const nodes: CardNode[] = [];
       for (const n of p.nodes) {
-        if (!n.data.src) { nodes.push(n); continue; }
-        const res = await fetch(fetchable(n.data.src));
-        if (!res.ok) throw new Error(`Couldn’t download an image in “${p.name}”.`);
-        const blob = await res.blob();
-        const file = `images/${n.id}.${extFor(blob.type)}`;
-        yield { name: `${dir}/${file}`, input: blob };
-        nodes.push({ ...n, data: { ...n.data, src: file } });
+        // The shown picture keeps its old file name (images/<card>.jpg); more pictures add -2, -3…
+        const files: { name: string; input: Blob }[] = [];
+        let k = 0;
+        const data = await mapImageSrcsAsync(n.data, async (src) => {
+          const res = await fetch(fetchable(src));
+          if (!res.ok) throw new Error(`Couldn’t download an image in “${p.name}”.`);
+          const blob = await res.blob();
+          const file = `images/${n.id}${k++ ? `-${k}` : ''}.${extFor(blob.type)}`;
+          files.push({ name: `${dir}/${file}`, input: blob });
+          return file;
+        });
+        yield* files;
+        nodes.push({ ...n, data });
       }
       const { shared: _, ...rest } = p;
       yield { name: `${dir}/project.json`, input: JSON.stringify({ format: 'askedin-flow/1', ...rest, nodes }, null, 2) };
@@ -62,18 +68,25 @@ export async function importFile(file: File, repo: Repo, onProgress?: Progress) 
     const dir = path.slice(0, -'project.json'.length);
     const data = JSON.parse(new TextDecoder().decode(entries[path])) as Project;
     if (!Array.isArray(data.nodes) || !Array.isArray(data.edges)) throw new Error('This file isn’t an Askedin Flow export.');
-    const total = data.nodes.filter((n) => n.data?.src?.startsWith('images/')).length;
+    const packed = (src: string) => src.startsWith('images/');
+    const total = data.nodes.flatMap((n) => (n.data ? imageSrcs(n.data) : [])).filter(packed).length;
     let done = 0;
     const nodes: CardNode[] = [];
     for (const n of data.nodes) {
-      const bytes = n.data?.src?.startsWith('images/') ? entries[dir + n.data.src] : undefined;
-      if (!bytes) { nodes.push(n); continue; }
-      const ext = n.data.src!.split('.').pop()!;
-      const type = ({ jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' } as Record<string, string>)[ext];
-      if (!type) continue; // skip anything that isn't an allowed image
-      const src = await repo.upload(new File([new Uint8Array(bytes)], `image.${ext}`, { type }));
-      nodes.push({ ...n, data: { ...n.data, src } });
-      onProgress?.(++done, total);
+      if (!n.data || !imageSrcs(n.data).some(packed)) { nodes.push(n); continue; }
+      let skip = false;
+      const cardData = await mapImageSrcsAsync(n.data, async (src) => {
+        const bytes = packed(src) ? entries[dir + src] : undefined;
+        if (!bytes) return src;
+        const ext = src.split('.').pop()!;
+        const type = ({ jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' } as Record<string, string>)[ext];
+        if (!type) { skip = true; return src; } // anything that isn't an allowed image
+        const uploaded = await repo.upload(new File([new Uint8Array(bytes)], `image.${ext}`, { type }));
+        onProgress?.(++done, total);
+        return uploaded;
+      });
+      if (skip) continue;
+      nodes.push({ ...n, data: cardData });
     }
     const project: Project = { id: crypto.randomUUID(), name: data.name || 'Imported project', nodes, edges: data.edges, updatedAt: Date.now() };
     await repo.save(project);

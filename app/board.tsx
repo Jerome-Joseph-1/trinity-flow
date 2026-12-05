@@ -4,13 +4,13 @@ import {
   Background, BackgroundVariant, ConnectionMode, Handle, MiniMap, MarkerType, NodeResizer, Position, ReactFlow,
   useReactFlow, type Edge, type NodeProps, type XYPosition,
 } from '@xyflow/react';
-import { AlertTriangle, Check, ExternalLink, ImagePlus, CircleCheck, CircleHelp, Flag, Lightbulb, Link2, Map as MapIcon, MapPin } from 'lucide-react';
+import { AlertTriangle, Check, ExternalLink, ImagePlus, CircleCheck, CircleHelp, Flag, Lightbulb, Images, Link2, Map as MapIcon, MapPin } from 'lucide-react';
 import { goToStart, useBoard } from '@/lib/store';
 import { notePlain } from '@/lib/note-text';
 import { MarkerGlyph } from './marker';
 import { filterCount, matches, type Filter } from '@/lib/filter';
 import { mapUrl } from '@/lib/card-templates';
-import { KINDS, MAX_PINNED, STATUSES, frameStyle, type CardData, type CardNode, type Section, type Status, EDGE_COLORS, type EdgeData } from '@/lib/types';
+import { KINDS, MAX_PINNED, STATUSES, cardImages, frameStyle, type CardData, type CardNode, type Section, type Status, EDGE_COLORS, type EdgeData } from '@/lib/types';
 
 export const STATUS_ICON = { verified: CircleCheck, alleged: AlertTriangle, hypothesis: Lightbulb, question: CircleHelp };
 export function StatusBadge({ status }: { status: Status }) {
@@ -95,6 +95,9 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
   const fitRef = useFitLines(sized);
   const Icon = KINDS[data.kind].icon;
   const shape = data.shape ?? 'card';
+  // The picture shown on the board: none when the card keeps its pictures in the panel only.
+  const pic = data.hideImage ? undefined : data.src;
+  const count = cardImages(data).length;
   const handles = <>{sides.map(([id, pos]) => <Handle key={id} id={id} type="source" position={pos} />)}{data.start && <span className="start-tag"><Flag size={12} />Start here</span>}</>;
 
   // The caption hangs below the shape, so the bottom connection point sits under the caption instead of under the shape.
@@ -103,8 +106,8 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
       {sides.filter(([id]) => id !== 'b').map(([id, pos]) => <Handle key={id} id={id} type="source" position={pos} />)}
       {data.start && <span className="start-tag"><Flag size={12} />Start here</span>}
       {/* People and organisations: the photo or logo if there is one, otherwise initials. */}
-      <div className={`disc tint-${data.color ?? 'none'}${data.src ? ' photo' : ''}`}>
-        {data.src ? <span className="disc-clip"><img src={data.src} alt="" loading="lazy" draggable={false} style={frameStyle(data.frame)} /></span> : initials(data.title) || <Icon size={20} />}
+      <div className={`disc tint-${data.color ?? 'none'}${pic ? ' photo' : ''}`}>
+        {pic ? <span className="disc-clip"><img src={data.src} alt="" loading="lazy" draggable={false} style={frameStyle(data.frame)} /></span> : initials(data.title) || <Icon size={20} />}
         {data.status && <span className={`disc-st s-${data.status}`} aria-hidden="true" />}
       </div>
       <div className="node-c-label"><div className={`nm${data.title ? "" : " untitled"}`}><span>{data.title || "Untitled"}</span></div>
@@ -125,11 +128,13 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
     <div className={`card tint-${data.color ?? 'none'}${sized ? ' sized' : ''}`}>
       <NodeResizer isVisible={selected} minWidth={160} minHeight={72} lineClassName="rs-line" handleClassName="rs-handle" />
       {handles}
-      {(data.kind === 'image' || data.src !== undefined) && (data.src
-        ? <div className="card-img"><img src={data.src} alt={data.summary || data.title} loading="lazy" draggable={false} style={frameStyle(data.frame)} /></div>
+      {(data.kind === 'image' || data.src !== undefined) && !data.hideImage && (data.src
+        ? <div className="card-img"><img src={data.src} alt={data.summary || data.title} loading="lazy" draggable={false} style={frameStyle(data.frame)} />
+            {count > 1 && <span className="card-img-n" title={`${count} pictures`}><Images size={12} />{count}</span>}</div>
         : <div className="card-img empty"><ImagePlus size={20} />Add an image</div>)}
       <div className="card-h"><span className="card-ico"><Icon size={15} /></span><div className="card-t">{data.title || 'Untitled'}</div></div>
       {(data.date || data.published) && <div className="card-m">{fmtDate(data.date || data.published)}</div>}
+      {data.hideImage && count > 0 && <div className="card-pics"><Images size={13} />{count === 1 ? '1 picture' : `${count} pictures`}</div>}
       {(data.location?.trim() || mapUrl(data.map)) && <div className="card-locs"><LocationChip d={data} compact /></div>}
       {data.status ? <div className="card-f"><StatusBadge status={data.status} /></div>
         : data.excerpt ? <div className="card-q" ref={fitRef}>“{data.excerpt}”{data.reference && ` ${data.reference}`}</div>

@@ -17,7 +17,7 @@ import { makeProject } from '@/lib/templates';
 import { migrateNodes } from '@/lib/card-templates';
 import { useData, type User } from '@/lib/use-data';
 import { blockIfFull, isSafeImage, refreshUsage, SAFE_IMAGE_TYPES } from '@/lib/quota';
-import { KINDS, STATUSES, type CardData, type CardNode, type Kind, type Project } from '@/lib/types';
+import { KINDS, STATUSES, cardImages, mapImageSrcsAsync, type CardData, type CardNode, type Kind, type Project } from '@/lib/types';
 import { Board } from './board';
 import { FilterMenu } from './filter-bar';
 import { filterCount, NO_FILTER, type Filter } from '@/lib/filter';
@@ -83,6 +83,12 @@ function App({ user, projectId, shared }: Props) {
   const nodes = useBoard((s) => s.nodes);
   const selected = nodes.filter((n) => n.selected);
   const images = withImage(nodes);
+  // Every picture on the board, card by card; a card with several pictures has several slides.
+  const slides = images.flatMap((n) => {
+    const list = cardImages(n.data);
+    return list.map((im, k) => ({ src: im.src, alt: n.data.summary || n.data.title, title: list.length > 1 ? `${n.data.title} · ${k + 1} of ${list.length}` : n.data.title, description: n.data.summary }));
+  });
+  const slideOf = (card: number, k = 0) => card < 0 ? -1 : images.slice(0, card).reduce((a, n) => a + cardImages(n.data).length, 0) + k;
   const hasStart = nodes.some((n) => n.data.start);
 
   const notify = (text: string, opts: { undo?: boolean; error?: boolean } = {}) => {
@@ -145,10 +151,11 @@ function App({ user, projectId, shared }: Props) {
     setToast({ text: 'Copying the board…', busy: true });
     try {
       const nodes = await Promise.all(shared.project.nodes.map(async (n) => {
-        if (!n.data.src?.startsWith('/api/images/')) return n;
-        const blob = await (await fetch(n.data.src)).blob();
-        const src = await repo.upload(new File([blob], `image.${blob.type.split('/')[1].replace('jpeg', 'jpg')}`, { type: blob.type }));
-        return { ...n, data: { ...n.data, src } };
+        return { ...n, data: await mapImageSrcsAsync(n.data, async (from) => {
+          if (!from.startsWith('/api/images/')) return from;
+          const blob = await (await fetch(from)).blob();
+          return repo.upload(new File([blob], `image.${blob.type.split('/')[1].replace('jpeg', 'jpg')}`, { type: blob.type }));
+        }) };
       }));
       const copy: Project = { id: crypto.randomUUID(), name: `${shared.project.name} (copy)`, nodes, edges: shared.project.edges, updatedAt: Date.now() };
       await repo.save(copy);
@@ -362,12 +369,13 @@ function App({ user, projectId, shared }: Props) {
               </div>
             )}
 
-            {inspector && view === 'board' && <Inspector readOnly={readOnly} onClose={() => setInspector(false)} onViewImage={(id) => setLightbox(images.findIndex((x) => x.id === id))} onFocus={focusCard} onDeleted={() => { setInspector(false); notify('Deleted 1 item', { undo: true }); }}
+            {inspector && view === 'board' && <Inspector readOnly={readOnly} onClose={() => setInspector(false)} onViewImage={(id, k) => setLightbox(slideOf(images.findIndex((x) => x.id === id), k))} onFocus={focusCard} onDeleted={() => { setInspector(false); notify('Deleted 1 item', { undo: true }); }}
               uploadImage={async (id, file, onProgress) => {
                 if (full()) throw new Error('Your storage is full.');
                 const src = await repo.upload(file, onProgress);
                 const n = useBoard.getState().nodes.find((x) => x.id === id);
-                useBoard.getState().updateNode(id, { src, ...(!n?.data.title && { title: file.name }) });
+                if (n && !n.data.title) useBoard.getState().updateNode(id, { title: file.name });
+                return src;
               }} />}
             {project && !nodes.length && !readOnly && (
               <div className="pane welcome">
@@ -387,7 +395,7 @@ function App({ user, projectId, shared }: Props) {
             )}
           </div>
           {view === 'outline' && <div className="layer scroll"><Outline onShow={focusCard} onOpen={(id) => { focusCard(id); setInspector(true); }} query={query} filter={filter} onClear={() => { setQuery(''); setFilter({ ...NO_FILTER, hide: filter.hide }); }} findBar={findBar(outlineSearch, 'ofind')} /></div>}
-          {view === 'images' && <div className="layer scroll"><Gallery onOpen={setLightbox} onUpload={() => fileRef.current?.click()} /></div>}
+          {view === 'images' && <div className="layer scroll"><Gallery onOpen={(i) => setLightbox(slideOf(i))} onUpload={() => fileRef.current?.click()} /></div>}
         </section>
       </main>
 
@@ -397,7 +405,7 @@ function App({ user, projectId, shared }: Props) {
       <NewProject open={dialog === 'new'} onOpenChange={(o) => setDialog(o ? 'new' : null)} onCreate={createProject} />
       <Palette open={dialog === 'palette'} onOpenChange={(o) => setDialog(o ? 'palette' : null)} items={paletteItems} />
       <Lightbox open={lightbox >= 0} index={lightbox} close={() => setLightbox(-1)} plugins={[Zoom, Captions]}
-        slides={images.map((n) => ({ src: n.data.src!, alt: n.data.summary || n.data.title, title: n.data.title, description: n.data.summary }))} />
+        slides={slides} />
       {toast && (
         <div role="status" className={`toast${toast.error ? ' error' : ''}`}>
           {toast.busy && <Spinner />}{toast.text}

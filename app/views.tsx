@@ -1,7 +1,7 @@
 'use client';
-import { Crosshair, ImagePlus } from 'lucide-react';
+import { Crosshair, ImagePlus, Images } from 'lucide-react';
 import { useBoard } from '@/lib/store';
-import { KINDS, type CardNode, type Kind } from '@/lib/types';
+import { KINDS, cardImages, type CardNode, type Kind } from '@/lib/types';
 import { filterCount, matches, type Filter } from '@/lib/filter';
 import { StatusBadge } from './board';
 
@@ -50,7 +50,7 @@ export function Outline({ onShow, onOpen, query, filter, onClear, findBar }: {
 }
 
 /** Every card with a picture, whatever its icon: image cards, people with a photo, notes with an image section. */
-export const withImage = (nodes: CardNode[]) => nodes.filter((n) => !!n.data.src);
+export const withImage = (nodes: CardNode[]) => nodes.filter((n) => cardImages(n.data).length > 0);
 
 export function Gallery({ onOpen, onUpload }: { onOpen: (index: number) => void; onUpload: () => void }) {
   const images = withImage(useBoard((s) => s.nodes));
@@ -64,7 +64,8 @@ export function Gallery({ onOpen, onUpload }: { onOpen: (index: number) => void;
     <div className="gallery">
       {images.map((n, i) => (
         <button key={n.id} className="gt" onClick={() => onOpen(i)}>
-          <span className="gt-img"><img src={n.data.src} alt={n.data.summary || n.data.title} loading="lazy" /></span>
+          <span className="gt-img"><img src={cardImages(n.data)[0].src} alt={n.data.summary || n.data.title} loading="lazy" />
+            {cardImages(n.data).length > 1 && <span className="gt-count"><Images size={12} />{cardImages(n.data).length}</span>}</span>
           <span className="gt-n">{n.data.title || 'Untitled'}</span>
           {n.data.summary && <span className="gt-m">{n.data.summary}</span>}
         </button>

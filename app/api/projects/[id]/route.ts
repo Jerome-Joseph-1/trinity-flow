@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { planFor } from '@/lib/billing';
 import { previewOf } from '@/lib/preview';
 import { CARD_TEXT_CAP, TEXT_ALLOWANCE, db, markOrphans, ownerPrefix, storageFull, syncImageRefs, tx, usage, withUser } from '@/lib/server';
-import type { CardNode } from '@/lib/types';
+import { imageSrcs, type CardNode } from '@/lib/types';
 
 type Ctx = { params: Promise<{ id: string }> };
 const PROJECT_CAP = 20 * 1024 * 1024; // one document; images live in the bucket, so this is a lot of text
@@ -24,7 +24,8 @@ export const PUT = (req: Request, { params }: Ctx) => withUser(async (user) => {
   if (data?.id !== id || !Array.isArray(data.nodes) || !Array.isArray(data.edges)) return NextResponse.json({ error: 'Invalid project' }, { status: 400 });
   const mine = `/api/images/${ownerPrefix(user)}/`;
   const badSrc = (src: unknown) => src != null && src !== '' && (typeof src !== 'string' || !SAFE_SRC.test(src) || src.includes('..') || (src.startsWith('/api/images/') && !src.startsWith(mine)));
-  if (data.nodes.some((n: CardNode) => badSrc(n?.data?.src)))
+  const srcsOf = (n: CardNode) => (n?.data ? [n.data.src, ...(Array.isArray(n.data.images) ? n.data.images.map((i) => i?.src) : [])] : []);
+  if (data.nodes.some((n: CardNode) => n?.data?.images !== undefined && !Array.isArray(n.data.images)) || data.nodes.some((n: CardNode) => srcsOf(n).some(badSrc)))
     return NextResponse.json({ error: 'A card has an image from an address that isn’t allowed.' }, { status: 400 });
   if (data.nodes.some((n: unknown) => JSON.stringify(n).length > CARD_TEXT_CAP)) return NextResponse.json({ error: 'A card can hold up to 100 KB of text. Split it into more cards.' }, { status: 413 });
   const size = Buffer.byteLength(JSON.stringify(data));
@@ -43,7 +44,7 @@ export const PUT = (req: Request, { params }: Ctx) => withUser(async (user) => {
        ON CONFLICT (id) DO UPDATE SET data = excluded.data, preview = excluded.preview, updated_at = now() WHERE projects.owner = excluded.owner`,
       [id, user.id, data, previewOf(data.nodes, data.edges)]);
     if (!rowCount) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-    await syncImageRefs(c, id, user.id, (data.nodes as CardNode[]).map((n) => n.data?.src ?? ''));
+    await syncImageRefs(c, id, user.id, (data.nodes as CardNode[]).flatMap((n) => (n?.data ? imageSrcs(n.data) : [])));
     return NextResponse.json({ ok: true });
   });
 });
