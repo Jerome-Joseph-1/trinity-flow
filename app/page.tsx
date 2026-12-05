@@ -84,7 +84,7 @@ export default async function Landing() {
                 <Link key={e.slug} className="lp-ex" href={`/app?example=${e.slug}`}>
                   <img src={`/landing/ex-${e.slug}.webp`} width={1200} height={e.h} loading="lazy" alt={`${e.name} board`} />
                   <div className="lp-ex-b">
-                    <span className="lp-tag" style={{ color: e.ink }}><i style={{ background: e.dot }} />{e.tag}</span>
+                    <span className="lp-tag" style={{ '--ink': e.ink } as React.CSSProperties}><i style={{ background: e.dot }} />{e.tag}</span>
                     <h3>{e.name}</h3>
                     <p>{e.text}</p>
                     <span className="btn sec sm lp-go">Open example</span>
