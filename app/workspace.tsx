@@ -23,7 +23,7 @@ import { FilterMenu } from './filter-bar';
 import { filterCount, NO_FILTER, type Filter } from '@/lib/filter';
 import { BoardMenu } from './board-menu';
 import { focusTitleNext, Inspector } from './inspector';
-import { Gallery, Outline } from './views';
+import { Gallery, Outline, withImage } from './views';
 import { NewProject, Onboarding, Palette, QuotaDialog, type PaletteItem } from './dialogs';
 import { Account, DeskSymbol, PlanBadge, Spinner, StorageBanner, Tip } from './ui';
 import { ShareButton } from './share';
@@ -74,6 +74,7 @@ function App({ user, projectId, shared }: Props) {
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'error'>('saved');
   const [copying, setCopying] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const outlineSearch = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const [opened, setOpened] = useState<Project | null>(null);
@@ -81,7 +82,7 @@ function App({ user, projectId, shared }: Props) {
   const [shareOpen, setShareOpen] = useState(false);
   const nodes = useBoard((s) => s.nodes);
   const selected = nodes.filter((n) => n.selected);
-  const images = nodes.filter((n) => n.data.kind === 'image' && n.data.src);
+  const images = withImage(nodes);
   const hasStart = nodes.some((n) => n.data.start);
 
   const notify = (text: string, opts: { undo?: boolean; error?: boolean } = {}) => {
@@ -233,7 +234,21 @@ function App({ user, projectId, shared }: Props) {
   // Familiar shortcuts (Figma / Notion / Miro conventions). Ignored while typing in fields.
   const hk = { preventDefault: true };
   useHotkeys('mod+k', () => setDialog('palette'), { ...hk, enableOnFormTags: true });
-  useHotkeys('mod+f', () => { setView('board'); searchRef.current?.focus(); }, hk);
+  // Search and filter, shared by the board and the outline so both show the same cards.
+  const findBar = (ref: React.RefObject<HTMLInputElement | null>, cls: string) => (
+      <div className={`pane find ${cls}`}>
+        <label className={`field search${query ? ' focus' : ''}`}>
+          <Search size={16} /><input ref={ref} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search board" aria-label="Search this board" />
+          {query ? <button className="ib xs" onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button> : <kbd className="kbd">⌘F</kbd>}
+        </label>
+        <FilterMenu filter={filter} setFilter={setFilter} query={query} dims={cls === 'fl'}>
+          <button className={`btn sm${filterCount(filter) ? ' on' : ''}`} title="Filter by type, section, status or tag"><ListFilter size={15} />Filter{filterCount(filter) > 0 && <span className="fcount">{filterCount(filter)}</span>}</button>
+        </FilterMenu>
+      </div>
+  );
+  const focusSearch = () => { if (view === 'outline') outlineSearch.current?.focus(); else { setView('board'); searchRef.current?.focus(); } };
+
+  useHotkeys('mod+f', focusSearch, hk);
   useHotkeys('n', () => addCard('note'), hk);
   useHotkeys('i', () => fileRef.current?.click(), hk);
   useHotkeys('v', () => setTool('select'));
@@ -276,7 +291,7 @@ function App({ user, projectId, shared }: Props) {
     { id: 'fit', group: 'View', label: 'Fit board to screen', hint: '⇧1', run: fit },
     ...(hasStart ? [{ id: 'start', group: 'View', label: 'Go to start', hint: 'Home', run: toStart }] : []),
     { id: 'zoom', group: 'View', label: 'Zoom to 100%', hint: '⇧0', run: () => rf.zoomTo(1) },
-    { id: 'search', group: 'Edit', label: 'Search this board', hint: '⌘F', run: () => searchRef.current?.focus() },
+    { id: 'search', group: 'Edit', label: 'Search this board', hint: '⌘F', run: focusSearch },
     { id: 'undo', group: 'Edit', label: 'Undo', hint: '⌘Z', run: undo },
     { id: 'redo', group: 'Edit', label: 'Redo', hint: '⇧⌘Z', run: redo },
     { id: 'desk', group: 'Edit', label: 'Rename desk or change symbol', run: () => setDialog('desk') },
@@ -329,15 +344,7 @@ function App({ user, projectId, shared }: Props) {
               onDelete={(n) => n > 0 && notify(`Deleted ${n} item${n > 1 ? 's' : ''}`, { undo: true })} />
             </BoardMenu>
 
-            <div className="fl pane find">
-              <label className={`field search${query ? ' focus' : ''}`}>
-                <Search size={16} /><input ref={searchRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search board" aria-label="Search this board" />
-                {query ? <button className="ib xs" onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button> : <kbd className="kbd">⌘F</kbd>}
-              </label>
-              <FilterMenu filter={filter} setFilter={setFilter} query={query}>
-                <button className={`btn sm${filterCount(filter) ? ' on' : ''}`} title="Filter by type, tag or status"><ListFilter size={15} />Filter{filterCount(filter) > 0 && <span className="fcount">{filterCount(filter)}</span>}</button>
-              </FilterMenu>
-            </div>
+            {findBar(searchRef, 'fl')}
             <ZoomPane fit={fit} toStart={toStart} />
             <div className="fl br"><Tip label="Keyboard shortcuts  ⌘K"><button className="ib pane" onClick={() => setDialog('palette')} aria-label="Shortcuts and commands"><Keyboard size={18} /></button></Tip></div>
 
@@ -355,7 +362,7 @@ function App({ user, projectId, shared }: Props) {
               </div>
             )}
 
-            {inspector && view === 'board' && <Inspector readOnly={readOnly} onClose={() => setInspector(false)} onFocus={focusCard} onDeleted={() => { setInspector(false); notify('Deleted 1 item', { undo: true }); }}
+            {inspector && view === 'board' && <Inspector readOnly={readOnly} onClose={() => setInspector(false)} onViewImage={(id) => setLightbox(images.findIndex((x) => x.id === id))} onFocus={focusCard} onDeleted={() => { setInspector(false); notify('Deleted 1 item', { undo: true }); }}
               uploadImage={async (id, file, onProgress) => {
                 if (full()) throw new Error('Your storage is full.');
                 const src = await repo.upload(file, onProgress);
@@ -379,7 +386,7 @@ function App({ user, projectId, shared }: Props) {
               </div>
             )}
           </div>
-          {view === 'outline' && <div className="layer scroll"><Outline onShow={focusCard} onOpen={(id) => { focusCard(id); setInspector(true); }} /></div>}
+          {view === 'outline' && <div className="layer scroll"><Outline onShow={focusCard} onOpen={(id) => { focusCard(id); setInspector(true); }} query={query} filter={filter} onClear={() => { setQuery(''); setFilter({ ...NO_FILTER, hide: filter.hide }); }} findBar={findBar(outlineSearch, 'ofind')} /></div>}
           {view === 'images' && <div className="layer scroll"><Gallery onOpen={setLightbox} onUpload={() => fileRef.current?.click()} /></div>}
         </section>
       </main>

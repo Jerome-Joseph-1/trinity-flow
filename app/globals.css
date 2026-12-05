@@ -860,7 +860,9 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
 .imgdrop-empty span{font-size:12.5px;color:var(--text-3)}
 .imgdrop-empty:hover,.imgdrop.over .imgdrop-empty{border-color:var(--accent);background:var(--accent-soft)}
 .imgdrop.over img{outline:2.5px solid var(--accent);outline-offset:-2.5px}
-.imgdrop-replace{position:absolute;right:10px;bottom:10px;box-shadow:var(--sh-2)}
+.imgdrop-acts{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.imgdrop-acts .btn{box-shadow:var(--sh-2)}
+.imgdrop-view{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .imgdrop-busy{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-size:13px;color:var(--text-2)}
 .imgdrop.has .imgdrop-busy{position:absolute;inset:auto 10px 10px auto;background:var(--surface);border:1.5px solid var(--line-2);border-radius:9px;padding:6px 10px}
 .imgdrop-err{margin:8px 0 0;font-size:13px;color:var(--danger)}
@@ -943,3 +945,11 @@ body>div:first-of-type{animation:fade-in .18s ease}
 .card.sized{overflow:clip;overflow-clip-margin:8px}
 .react-flow__handle{z-index:3}
 .node-c-label .lnk-chip span{background:none;padding:0}
+
+/* Outline: search and filter above the table; the action column keeps its button whole */
+.obar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.obar .find{position:static;display:flex;align-items:center;gap:4px;box-shadow:none;border:1.5px solid var(--line)}
+.otable th.oact,.otable td.oact{width:150px;max-width:none;text-align:right;white-space:nowrap}
+.onone{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:32px 4px;color:var(--text-3)}
+.onone p{margin:0}
+.otable td>.ell{display:block}

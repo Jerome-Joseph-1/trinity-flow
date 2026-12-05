@@ -72,8 +72,8 @@ function Row({ icon: Icon, label, children }: { icon: React.ComponentType<{ size
   return <div className="prow"><span className="k"><Icon size={16} />{label}</span><div className="v">{children}</div></div>;
 }
 
-export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage }: {
-  readOnly?: boolean; onClose: () => void; onFocus: (id: string) => void; onDeleted?: () => void;
+export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage, onViewImage }: {
+  readOnly?: boolean; onClose: () => void; onFocus: (id: string) => void; onDeleted?: () => void; onViewImage?: (id: string) => void;
   uploadImage: (id: string, file: File, onProgress: (fraction: number) => void) => Promise<void>;
 }) {
   const { nodes, edges, updateNode, updateEdge, styleEdge, swapEdge, onEdgesChange, onNodesChange } = useBoard();
@@ -208,7 +208,7 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage }
                     </div>
                   )}
                   {k === 'date' && <input className="input" type="date" value={d.date ?? ''} aria-label="Date" onChange={(e) => update({ date: e.target.value })} />}
-                  {k === 'image' && <ImageDrop src={d.src || undefined} alt={d.summary || d.title} readOnly={readOnly} upload={(file, pr) => uploadImage(n.id, file, pr)} />}
+                  {k === 'image' && <ImageDrop src={d.src || undefined} alt={d.summary || d.title} readOnly={readOnly} onView={onViewImage && (() => onViewImage(n.id))} upload={(file, pr) => uploadImage(n.id, file, pr)} />}
                   {k === 'source' && (
                     <div className="fields">
                       {SOURCE_FIELDS.map(([key, label, type]) => (
