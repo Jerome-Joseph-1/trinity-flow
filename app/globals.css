@@ -919,3 +919,6 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
 .lnk-chip.icon{width:26px;min-height:26px;padding:0;justify-content:center;border-radius:13px}
 .node-p{padding-right:6px}
 .pin.pin-link{align-items:flex-start}
+
+/* Page changes fade in quickly instead of cutting (a plain CSS fade; no experimental APIs). */
+body>div:first-of-type{animation:fade-in .18s ease}

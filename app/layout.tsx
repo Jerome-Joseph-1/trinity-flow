@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { ViewTransition } from 'react';
 import { Analytics } from '@vercel/analytics/next';
 import { Inter, Source_Serif_4 } from 'next/font/google';
 import '@xyflow/react/dist/style.css';
@@ -22,5 +21,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={`${inter.variable} ${serif.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head><body><ViewTransition>{children}</ViewTransition><Analytics /></body></html>;
+  return <html lang="en" className={`${inter.variable} ${serif.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head><body>{children}<Analytics /></body></html>;
 }
