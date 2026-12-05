@@ -10,11 +10,11 @@ import { Spinner } from './ui';
  * A card's pictures. The first is the one shown on the card; the strip below switches between them.
  * Drop, paste or pick files to add more, make another one the shown picture, or keep them off the board.
  */
-export function ImageDrop({ images, hidden, alt, readOnly, upload, onChange, onHidden, onView, shape = 'card', aspect }: {
+export function ImageDrop({ images, hidden, alt, readOnly, upload, onChange, onView, shape = 'card', aspect }: {
   images: CardImage[]; hidden?: boolean; alt: string; readOnly?: boolean;
   upload: (file: File, onProgress: (fraction: number) => void) => Promise<string>;
   /** The new list, the shown picture first. */
-  onChange: (list: CardImage[]) => void; onHidden?: (hidden: boolean) => void;
+  onChange: (list: CardImage[]) => void;
   onView?: (index: number) => void; shape?: Shape; aspect?: number;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -85,11 +85,9 @@ export function ImageDrop({ images, hidden, alt, readOnly, upload, onChange, onH
         <div className="imgdrop-row">
           {sel > 0 && <button className="btn sec sm" onClick={() => move(sel)}><Eye size={14} />Show on the card</button>}
           <button className="btn sm" onClick={() => remove(sel)}><Trash2 size={14} />Remove</button>
-          {onHidden && <label className="imgdrop-hide"><span>Show on the board</span>
-            <input type="checkbox" role="switch" className="switch" checked={!hidden} onChange={(e) => onHidden(!e.target.checked)} /></label>}
         </div>
       )}
-      {cur && hidden && !adjusting && <p className="imgdrop-note"><EyeOff size={13} />Hidden on the board. People see {many ? 'these pictures' : 'it'} when they open the card.</p>}
+      {cur && hidden && !adjusting && <p className="imgdrop-note"><EyeOff size={13} />Hidden on the card. People see {many ? 'these pictures' : 'it'} when they open it.</p>}
 
       {busy ? <span className="imgdrop-busy" role="status"><Spinner size={16} />Uploading{progress.of > 1 ? ` ${progress.n} of ${progress.of}` : ''}… {Math.round(progress.f * 100)}%</span>
         : !cur && !readOnly && (

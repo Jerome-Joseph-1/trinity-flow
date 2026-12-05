@@ -191,6 +191,7 @@ svg{flex:none}
 .insp-h{height:52px;flex:none;display:flex;align-items:center;gap:2px;padding:0 10px 0 16px;border-bottom:1.5px solid var(--line)}
 .grow{flex:1}
 .push{margin-left:auto}
+.sect-h .eye.push ~ .push{margin-left:0}
 .kind-btn{height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 8px;border-radius:6px;border:0;background:var(--surface-3);font-size:13px;font-weight:500;color:var(--text)}
 .kind-btn:hover{background:var(--hover-2)}
 .kind-btn svg:last-child{color:var(--text-3)}
@@ -879,7 +880,6 @@ button.pcard{padding:0;text-align:left;font:inherit;cursor:pointer}
 .imgdrop-th.add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .imgdrop-th-on{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff}
 .imgdrop-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
-.imgdrop-hide{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);cursor:pointer}
 .imgdrop-note{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:12.5px;color:var(--text-3)}
 .card-img{position:relative}
 .card-pics{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px 0 6px;border-radius:4px;background:var(--chip);color:var(--text-2);font-size:12px;font-weight:500}

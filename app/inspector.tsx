@@ -199,9 +199,8 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage, 
               {(Object.keys(SHAPES) as Shape[]).map((s) => (
                 <Tip key={s} label={`${SHAPES[s]}: ${SHAPE_USE[s].toLowerCase()}`}><button role="radio" aria-checked={(d.shape ?? 'card') === s} aria-label={`${SHAPES[s]}, for ${SHAPE_USE[s].toLowerCase()}`} className={(d.shape ?? 'card') === s ? 'on' : ''} onClick={() => update({ shape: s })}><span className={SHAPE_ICON[s]} /></button></Tip>
               ))}
-              {n.height && <Tip label="Back to the default size"><button className="btn sm push" onClick={() => useBoard.getState().resetSize([n.id])}><Minimize2 size={14} />Reset size</button></Tip>}
-            </div>
-            <p className="shape-use">{SHAPES[d.shape ?? 'card']}: {SHAPE_USE[d.shape ?? 'card']}</p></div>
+              {n.height && <Tip label="Reset size"><button className="ib sm push" aria-label="Reset size" onClick={() => useBoard.getState().resetSize([n.id])}><Minimize2 size={15} /></button></Tip>}
+            </div></div>
           </Row>
           <Row icon={() => <span className={`dot tint-${d.color ?? 'none'}`} />} label="Colour">
             <div className="dots" role="radiogroup" aria-label="Colour">
@@ -219,6 +218,10 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage, 
             return (
               <div key={k} className={`sect${ord.dragging === `f:${k}` ? ' dragging' : ''}`} {...ord.props(`f:${k}`)}>
                 <div className="sect-h">{!readOnly && <Grip k={`f:${k}`} ord={ord} label={f.label} />}<f.icon size={16} /><span className="sect-t">{f.label}</span>
+                  {k === 'image' && !readOnly && cardImages(d).length > 0 && (
+                    <Tip label={d.hideImage ? 'Show on card' : 'Shown on card'}>
+                      <button className={`ib sm eye push${d.hideImage ? '' : ' on'}`} aria-pressed={!d.hideImage} aria-label="Show on card" onClick={() => update({ hideImage: d.hideImage ? undefined : true })}>{d.hideImage ? <EyeOff size={15} /> : <Eye size={15} />}</button>
+                    </Tip>)}
                   {!readOnly && <MoveMenu k={`f:${k}`} ord={ord} remove={() => update(clearField(k))} removeLabel={`Remove ${f.label.toLowerCase()}`} />}</div>
                 <div className="sect-b">
                   {k === 'status' && (
@@ -233,7 +236,7 @@ export function Inspector({ readOnly, onClose, onFocus, onDeleted, uploadImage, 
                   {k === 'location' && <LocationFields d={d} readOnly={readOnly} update={update} />}
                   {k === 'image' && <ImageDrop images={cardImages(d)} hidden={d.hideImage} alt={d.summary || d.title} readOnly={readOnly}
                     onView={onViewImage && ((i) => onViewImage(n.id, i))} upload={(file, pr) => uploadImage(n.id, file, pr)}
-                    onChange={(list) => update(fromImages(list))} onHidden={readOnly ? undefined : (h) => update({ hideImage: h || undefined })}
+                    onChange={(list) => update(fromImages(list))}
                     shape={d.shape} aspect={imageAspect(n.id)} />}
                   {k === 'source' && (
                     <div className="fields">
