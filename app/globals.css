@@ -997,3 +997,25 @@ body>div:first-of-type{animation:fade-in .18s ease}
 .node-p.tint-amber{background:var(--tint-amber);border-color:var(--tint-amber-line)}.node-p.tint-amber svg{color:#B7791F}
 .node-p.tint-red{background:var(--tint-red);border-color:var(--tint-red-line)}.node-p.tint-red svg{color:#CC4436}
 .node-p.tint-purple{background:var(--tint-purple);border-color:var(--tint-purple-line)}.node-p.tint-purple svg{color:#7652D6}
+
+/* Invites, people on a board, live cursors */
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--canvas)}
+.gate-c{width:min(440px,100%);background:var(--surface);border-radius:14px;box-shadow:var(--sh-3);padding:28px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.gate-a{display:flex;gap:8px;flex-wrap:wrap}
+.invite{gap:14px}
+.invite-h{display:flex;align-items:center;justify-content:space-between}
+.invite-add{display:flex;gap:8px}
+.invite-add .input:first-child{flex:1;min-width:0}
+.input.role{width:auto;flex:none;padding-right:6px}
+.form-err{margin:0;color:var(--danger);font-size:13px}
+.members{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.members li{display:flex;align-items:center;gap:10px;min-height:34px;font-size:14px}
+.m-e{flex:1;min-width:0;display:flex}
+.invite-link{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.invite-link .btn{align-self:flex-start}
+.peers{display:flex;align-items:center;margin-right:4px}
+.peers .peer+.peer{margin-left:-6px}
+.peer{width:26px;height:26px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;box-shadow:0 0 0 2px var(--surface)}
+.peer-cursor{position:absolute;left:0;top:0;pointer-events:none;z-index:1000;transition:transform 90ms linear;will-change:transform}
+.peer-cursor span{position:absolute;left:14px;top:16px;padding:2px 7px;border-radius:6px;color:#fff;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;box-shadow:var(--sh-1)}
+.peer-sel{position:absolute;left:0;top:0;border:2px solid;border-radius:12px;pointer-events:none;z-index:999;opacity:.85}

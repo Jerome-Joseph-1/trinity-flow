@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DropdownMenu, Tooltip } from 'radix-ui';
 import { useHotkeys } from 'react-hotkeys-hook';
-import { Globe, MoreHorizontal, Plus, Trash2 } from 'lucide-react';
+import { Globe, MoreHorizontal, Plus, Trash2, Users } from 'lucide-react';
 import { makeProject, TEMPLATES } from '@/lib/templates';
 import { EXAMPLE_META, exampleMeta } from '@/lib/examples-meta';
 import { useData, type User } from '@/lib/use-data';
@@ -38,6 +38,13 @@ export function Home({ user }: { user: User }) {
   useHotkeys('n', () => setDialog('new'));
 
   useEffect(() => { if (user) void refreshUsage(); }, [user]);
+  // Boards other people invited this account to.
+  type SharedBoard = ProjectSummary & { owner: string; role: 'editor' | 'viewer' };
+  const [sharedBoards, setShared] = useState<SharedBoard[]>([]);
+  useEffect(() => {
+    if (!user || user.local) return;
+    fetch('/api/projects/shared').then((r) => (r.ok ? r.json() : { items: [] })).then((d) => setShared(d.items ?? []), () => {});
+  }, [user]);
 
   // /app?example=dyatlov (from the landing page) opens that example once the examples are loaded.
   // If this desk no longer has it (it was deleted), a fresh copy is made. Anything else falls back to this page,
@@ -139,6 +146,12 @@ export function Home({ user }: { user: User }) {
                 {mine.length ? <div className="pgrid">{mine.map(card)}</div> : <p className="muted">No projects yet. Pick a starting point above.</p>}
                 {next && <button className="btn sec load-more" onClick={loadMore} disabled={loadingMore} aria-busy={loadingMore}>{loadingMore && <Spinner />}Load more</button>}
               </section>
+              {sharedBoards.length > 0 && <section aria-labelledby="shared-h"><h2 className="sec-t" id="shared-h">Shared with you</h2>
+                <div className="pgrid">{sharedBoards.map((p) => (
+                  <Link key={p.id} href={`/app/p/${p.id}`} className="pcard pcard-link">
+                    <span className="pthumb"><span className="chip ptag"><Users size={12} />{p.role === 'editor' ? 'Can edit' : 'Can view'}</span><Thumb preview={p.preview} /></span>
+                    <span className="pbody"><span className="pname ell">{p.name}</span><span className="pmeta ell">{p.owner} · edited {ago(p.updatedAt)}</span></span>
+                  </Link>))}</div></section>}
               <section aria-labelledby="ex-h" id="examples"><h2 className="sec-t" id="ex-h">Examples</h2>
                 <div className="pgrid">{EXAMPLE_META.map(exampleCard)}{examples?.filter((x) => !exampleMeta(x.name)).map(card)}</div></section>
             </>

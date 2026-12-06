@@ -236,7 +236,7 @@ export class BoardSession {
   /** Connects to the live room when there is one for this board; quietly does nothing otherwise. */
   async connect() {
     this.wantLive = true;
-    if (this.closed || this.ws || !this.transport.ticket || document.hidden) return;
+    if (this.closed || this.ws || !this.transport.ticket || (typeof document !== 'undefined' && document.hidden)) return;
     this.live = 'connecting'; this.emit();
     let ticket: Ticket | null = null;
     try { ticket = await this.transport.ticket(); } catch (e) { if ((e as { status?: number }).status === 404) { this.hooks.onLost?.(); this.live = 'off'; this.emit(); return; } }
@@ -333,7 +333,8 @@ export class BoardSession {
     this.presenceTimer = setTimeout(() => { this.presenceTimer = undefined; this.sendPresence(); }, CURSOR_FLUSH);
   }
   private sendPresence() {
-    if (!this.awareness.getLocalState()) this.awareness.setLocalState({});
+    // Others ignore a state with clock 0 (a fresh session's), so make sure ours has moved past it.
+    if (!this.awareness.getLocalState() || !this.awareness.meta.get(this.doc.clientID)?.clock) this.awareness.setLocalState({ ...(this.awareness.getLocalState() ?? {}) });
     const e = encoding.createEncoder();
     encoding.writeVarUint(e, MSG_AWARENESS);
     encoding.writeVarUint8Array(e, awarenessProtocol.encodeAwarenessUpdate(this.awareness, [this.doc.clientID]));
