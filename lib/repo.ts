@@ -1,6 +1,9 @@
 import { createStore, del, entries, get, getMany, set, setMany, values } from 'idb-keyval';
 import imageCompression from 'browser-image-compression';
+import * as Y from 'yjs';
 import type { Desk, Project } from './types';
+import { boardDoc, decodeSync, readBoard, syncExchange, writeBoard } from './board-doc';
+import type { Ticket } from './board-session';
 import { summaryOf, type ProjectSummary } from './preview';
 import { isSafeImage, refreshUsage, useQuota } from './quota';
 
@@ -15,7 +18,12 @@ export type Repo = {
   get(id: string): Promise<Project | null>;
   save(p: Project): Promise<void>;
   remove(id: string): Promise<void>;
-  upload(file: File, onProgress?: (fraction: number) => void): Promise<string>;
+  /** One sync exchange for a board's document (see lib/board-doc.ts). */
+  sync(id: string, body: Uint8Array): Promise<Uint8Array>;
+  /** A ticket for the board's live room; null when there is none. */
+  ticket(id: string): Promise<Ticket | null>;
+  /** Uploads an image; `projectId` stores it with that board (and its owner, when you are an invited editor). */
+  upload(file: File, onProgress?: (fraction: number) => void, projectId?: string): Promise<string>;
   getDesk(): Promise<Desk | null>;
   saveDesk(d: Desk): Promise<void>;
 };
@@ -25,9 +33,10 @@ const compress = async (file: File) => {
   return file.type === 'image/gif' ? file : imageCompression(file, { maxSizeMB: 2, maxWidthOrHeight: 2400, useWebWorker: true });
 };
 
+const httpError = async (res: Response) => Object.assign(new Error((await res.json().catch(() => null))?.error ?? res.statusText), { status: res.status });
 async function json<T>(res: Response): Promise<T> {
   if (res.status === 413) useQuota.setState({ dialog: true });
-  if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? res.statusText);
+  if (!res.ok) throw await httpError(res);
   return res.json();
 }
 
@@ -51,6 +60,22 @@ async function allSummaries() {
   return list;
 }
 
+// Signed-out boards are documents too, kept under `doc:<id>` next to their JSON snapshot (which the list,
+// export and copies read). The exchange is the same one the server runs, minus the access checks.
+async function storeDoc(id: string, doc: Y.Doc, base: Project | undefined) {
+  const b = readBoard(doc);
+  const p: Project = { ...(base ?? { id, name: '' }), id, name: b.name ?? base?.name ?? '', nodes: b.nodes, edges: b.edges, updatedAt: Date.now() };
+  await setMany([[`doc:${id}`, Y.encodeStateAsUpdate(doc)], [`project:${id}`, p]]);
+  await set(id, summaryOf(p), summaries);
+  return p;
+}
+const localLock = new Map<string, Promise<unknown>>(); // one exchange at a time per board, as the server's row lock does
+const locked = <T,>(id: string, f: () => Promise<T>) => {
+  const run = (localLock.get(id) ?? Promise.resolve()).then(f, f);
+  localLock.set(id, run.catch(() => {}));
+  return run;
+};
+
 export const browserRepo: Repo = {
   cloud: false,
   list: async ({ examples = false, cursor } = {}) => {
@@ -59,8 +84,21 @@ export const browserRepo: Repo = {
     return { total: all.length, items: all.slice(start, start + PAGE_SIZE), next: start + PAGE_SIZE < all.length ? String(start + PAGE_SIZE) : null };
   },
   get: async (id) => (await get<Project>(`project:${id}`)) ?? null,
-  save: async (p) => { await set(`project:${p.id}`, p); await set(p.id, summaryOf(p), summaries); },
-  remove: async (id) => { await del(`project:${id}`); await del(id, summaries); },
+  save: (p) => locked(p.id, async () => {
+    const [stored, base] = await getMany<[Uint8Array | undefined, Project | undefined]>([`doc:${p.id}`, `project:${p.id}`]) as [Uint8Array | undefined, Project | undefined];
+    const doc = boardDoc(stored ? undefined : base, stored);
+    writeBoard(doc, { name: p.name, nodes: p.nodes, edges: p.edges });
+    await storeDoc(p.id, doc, { ...base, ...p });
+  }),
+  remove: async (id) => { await del(`project:${id}`); await del(`doc:${id}`); await del(id, summaries); },
+  sync: (id, body) => locked(id, async () => {
+    const [stored, base] = await getMany([`doc:${id}`, `project:${id}`]) as [Uint8Array | undefined, Project | undefined];
+    if (!base) throw Object.assign(new Error('Not found'), { status: 404 });
+    const res = syncExchange(stored ?? null, () => ({ name: base.name, nodes: base.nodes, edges: base.edges }), decodeSync(body));
+    if (res.changed) await storeDoc(id, res.doc, base);
+    return res.reply;
+  }),
+  ticket: async () => null,
   upload: async (file) => imageCompression.getDataUrlFromFile(await compress(file)),
   getDesk: async () => (await get<Desk>('desk')) ?? null,
   saveDesk: (d) => set('desk', d),
@@ -73,12 +111,22 @@ export const cloudRepo: Repo = {
   get: async (id) => { const r = await fetch(`/api/projects/${id}`); return r.status === 404 ? null : json<Project>(r); },
   save: (p) => fetch(`/api/projects/${p.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) }).then(json).then(() => undefined),
   remove: (id) => fetch(`/api/projects/${id}`, { method: 'DELETE' }).then(json).then(() => undefined),
-  upload: async (file, onProgress) => {
+  sync: async (id, body) => {
+    const res = await fetch(`/api/projects/${id}/sync`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: body as BodyInit });
+    if (!res.ok) throw await httpError(res);
+    return new Uint8Array(await res.arrayBuffer());
+  },
+  ticket: async (id) => {
+    const res = await fetch(`/api/projects/${id}/live`, { cache: 'no-store' });
+    if (!res.ok) throw await httpError(res);
+    return res.json();
+  },
+  upload: async (file, onProgress, projectId) => {
     // Direct to storage: reserve + presign, PUT the bytes straight to the bucket, then confirm.
     const small = await compress(file);
     const type = small.type || file.type;
     const { key, url, src } = await json<{ key: string; url: string; src: string }>(await fetch('/api/uploads', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: file.name, type, size: small.size }),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: file.name, type, size: small.size, projectId }),
     }));
     await new Promise<void>((resolve, reject) => {
       const xhr = new XMLHttpRequest();

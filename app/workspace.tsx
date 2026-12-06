@@ -8,15 +8,15 @@ import { useHotkeys } from 'react-hotkeys-hook';
 import Lightbox from 'yet-another-react-lightbox';
 import Zoom from 'yet-another-react-lightbox/plugins/zoom';
 import Captions from 'yet-another-react-lightbox/plugins/captions';
-import isEqual from 'fast-deep-equal';
 import {
-  ChevronLeft, Copy, Eye, Flag, Hand, Image as ImageIcon, Keyboard, LayoutDashboard, List, ListFilter, Maximize, Minus, MousePointer2, Plus, Redo2, Search, Undo2, Upload, X,
+  ChevronLeft, Copy, Eye, UserPlus, Flag, Hand, Image as ImageIcon, Keyboard, LayoutDashboard, List, ListFilter, Maximize, Minus, MousePointer2, Plus, Redo2, Search, Undo2, Upload, X,
 } from 'lucide-react';
 import { goToStart, snapshot, useBoard } from '@/lib/store';
+import { BoardSession } from '@/lib/board-session';
 import { makeProject } from '@/lib/templates';
 import { migrateNodes } from '@/lib/card-templates';
 import { useData, type User } from '@/lib/use-data';
-import { blockIfFull, isSafeImage, refreshUsage, SAFE_IMAGE_TYPES } from '@/lib/quota';
+import { blockIfFull, isSafeImage, refreshUsage, SAFE_IMAGE_TYPES, useQuota } from '@/lib/quota';
 import { KINDS, STATUSES, cardImages, mapImageSrcsAsync, type CardData, type CardNode, type Kind, type Project } from '@/lib/types';
 import { Board } from './board';
 import { FilterMenu } from './filter-bar';
@@ -28,6 +28,7 @@ import { NewProject, Onboarding, Palette, QuotaDialog, type PaletteItem } from '
 import { Account, DeskSymbol, PlanBadge, Spinner, StorageBanner, Tip } from './ui';
 import { ShareButton } from './share';
 import { ThemeToggle } from './theme';
+import { InviteDialog, PeerAvatars, PeerLayer, usePresence, useSession } from './collab';
 
 type View = 'board' | 'outline' | 'images';
 // The toolbar's card types and their one-letter shortcuts.
@@ -57,7 +58,11 @@ export function Workspace(props: Props) {
 }
 
 function App({ user, projectId, shared }: Props) {
-  const readOnly = !!shared;
+  const [session, setSession] = useState<BoardSession | null>(null);
+  const saveState = useSession(session, (s) => s.state, 'saved' as const);
+  const sessionError = useSession(session, (s) => s.error?.message, undefined);
+  const role = useSession(session, (s) => s.role, 'owner' as const);
+  const readOnly = !!shared || role === 'viewer';
   const router = useRouter();
   const rf = useReactFlow();
   const { repo, desk, saveDesk, projects: mine, examples, upsert } = useData(user);
@@ -71,7 +76,8 @@ function App({ user, projectId, shared }: Props) {
   const [dialog, setDialog] = useState<null | 'desk' | 'new' | 'palette'>(null);
   const [lightbox, setLightbox] = useState(-1);
   const [toast, setToast] = useState<{ text: string; undo?: boolean; error?: boolean; busy?: boolean } | null>(null);
-  const [saveState, setSaveState] = useState<'saved' | 'saving' | 'error'>('saved');
+  const [name, setName] = useState('');
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [copying, setCopying] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const outlineSearch = useRef<HTMLInputElement>(null);
@@ -101,63 +107,69 @@ function App({ user, projectId, shared }: Props) {
     if (shared) { if (current !== shared.project.id) { useBoard.getState().load(migrateNodes(shared.project.nodes).nodes, shared.project.edges); setCurrent(shared.project.id); } return; }
     if (!projectId || current === projectId) return;
     let live = true;
-    repo.get(projectId).then((p) => {
+    // The board is a document kept in step with the server (see lib/board-session.ts): open it, show it, keep saving it.
+    const id = projectId;
+    const s = new BoardSession({ sync: (body) => repo.sync(id, body), ticket: () => repo.ticket(id) }, {
+      onQuota: () => useQuota.setState({ dialog: true }),
+      onLost: () => notify('You no longer have access to this board.', { error: true }),
+    });
+    Promise.all([repo.get(id), s.open()]).then(([p]) => {
       if (!live) return;
       if (!p) { router.replace('/app'); return; }
-      // Boards saved in the old card format are converted on open and saved back once.
-      const { nodes: migrated, changed } = migrateNodes(p.nodes);
-      useBoard.getState().load(migrated, p.edges);
+      s.role = p.role ?? 'owner';
+      s.bind(useBoard);
+      // Boards saved in the old card format are converted on open (and saved, as any edit is).
+      const { nodes: migrated, changed } = migrateNodes(useBoard.getState().nodes);
+      if (changed && s.writable) useBoard.setState({ nodes: migrated });
+      s.undo.clear();
       setOpened(p);
+      setName(s.name || p.name);
       setCurrent(p.id);
-      if (changed) save({ ...p, nodes: migrated });
-    }).catch((e) => live && notify(`Couldn’t open the project: ${(e as Error).message}`, { error: true }));
-    return () => { live = false; };
+      setSession(s);
+      void s.connect(); // live editing and cursors, when the board is shared with someone and a relay is set up
+    }).catch((e) => {
+      if (!live) return;
+      if ((e as { status?: number }).status === 404) router.replace('/app');
+      else notify(`Couldn’t open the project: ${(e as Error).message}`, { error: true });
+    });
+    return () => { live = false; setSession(null); void s.close(); };
   }, [projectId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Autosave the open project shortly after content changes (selection alone doesn't count).
-  const projectRef = useRef(project);
-  projectRef.current = project;
+  // Keep the project list's entry (name, preview) up to date after each save, and the name after others rename it.
   useEffect(() => {
-    if (!current) return;
-    let last = snapshot(), timer: ReturnType<typeof setTimeout>;
-    const unsub = useBoard.subscribe(() => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        const next = snapshot();
-        if (isEqual(next, last) || !projectRef.current) return;
-        last = next;
-        save({ ...projectRef.current, ...next });
-      }, 700);
+    if (!session) return;
+    const onVisible = () => session.visibility(document.hidden);
+    document.addEventListener('visibilitychange', onVisible);
+    const off = session.on(() => {
+      if (document.activeElement?.classList.contains('bc-t') === false || !document.activeElement) setName(session.name || '');
+      if (session.state !== 'saved' || !opened) return;
+      const p = { ...opened, ...snapshot(), name: session.name, updatedAt: Date.now() };
+      upsert(p);
     });
-    return () => { unsub(); clearTimeout(timer); };
-  }, [current]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { off(); document.removeEventListener('visibilitychange', onVisible); };
+  }, [session, opened]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  function save(p: Project) {
-    if (readOnly) return;
-    const saved = { ...p, updatedAt: Date.now() };
-    setOpened(saved);
-    upsert(saved);
-    setSaveState('saving');
-    repo.save(saved).then(() => setSaveState('saved')).catch((e) => { setSaveState('error'); notify(`Not saved: ${e.message}`, { error: true }); });
-  }
+  usePresence(session, boardRef);
 
   useEffect(() => { if (user) void refreshUsage(); }, [user]);
   const full = () => readOnly || (!!user && blockIfFull());
 
   // Copy a shared (read-only) board into your own storage, re-uploading its images there.
   async function makeCopy() {
-    if (!shared || (user && blockIfFull())) return;
+    if ((!shared && !opened) || (user && blockIfFull())) return;
     setCopying(true);
     setToast({ text: 'Copying the board…', busy: true });
     try {
-      const nodes = await Promise.all(shared.project.nodes.map(async (n) => {
+      const source = shared?.project ?? { ...opened!, ...snapshot(), name };
+      const nodes = await Promise.all(source.nodes.map(async (n) => {
         return { ...n, data: await mapImageSrcsAsync(n.data, async (from) => {
           if (!from.startsWith('/api/images/')) return from;
-          const blob = await (await fetch(from)).blob();
+          // Copies are stored, and counted, as the copier's own.
+          const blob = await (await fetch(from.includes('?') ? from : `${from}?raw`)).blob();
           return repo.upload(new File([blob], `image.${blob.type.split('/')[1].replace('jpeg', 'jpg')}`, { type: blob.type }));
         }) };
       }));
-      const copy: Project = { id: crypto.randomUUID(), name: `${shared.project.name} (copy)`, nodes, edges: shared.project.edges, updatedAt: Date.now() };
+      const copy: Project = { id: crypto.randomUUID(), name: `${source.name} (copy)`, nodes, edges: source.edges, updatedAt: Date.now() };
       await repo.save(copy);
       router.push(`/app/p/${copy.id}`);
     } catch (e) { notify(`Couldn’t copy: ${(e as Error).message}`, { error: true }); setCopying(false); }
@@ -202,7 +214,7 @@ function App({ user, projectId, shared }: Props) {
       for (const [i, file] of files.entries()) {
         const label = files.length > 1 ? `Uploading ${i + 1} of ${files.length}` : `Uploading ${file.name}`;
         setToast({ text: `${label}…`, busy: true });
-        const src = await repo.upload(file, (f) => setToast({ text: `${label} · ${Math.round(f * 100)}%`, busy: true }));
+        const src = await repo.upload(file, (f) => setToast({ text: `${label} · ${Math.round(f * 100)}%`, busy: true }), current ?? undefined);
         addCard('image', i ? { x: at.x + i * 248, y: at.y } : at, { title: file.name, src });
       }
       notify(`${files.length} image${files.length > 1 ? 's' : ''} added`);
@@ -235,7 +247,7 @@ function App({ user, projectId, shared }: Props) {
     if (overlap > 0) { const vp = rf.getViewport(); savedView.current = vp; rf.setViewport({ ...vp, x: vp.x - overlap }, { duration: 250 }); }
   }, [inspector]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const { undo, redo } = useBoard.temporal.getState();
+  const undo = () => session?.undo.undo(), redo = () => session?.undo.redo();
   const fit = () => rf.fitView({ maxZoom: 1, padding: 0.15, duration: 300 });
 
   // Familiar shortcuts (Figma / Notion / Miro conventions). Ignored while typing in fields.
@@ -307,12 +319,12 @@ function App({ user, projectId, shared }: Props) {
     ...projects.filter((p) => p.id !== current).map((p) => ({ id: `p-${p.id}`, group: 'Projects', label: p.name, run: () => router.push(`/app/p/${p.id}`) })),
   ];
 
-  const saveLabel = saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Not saved' : 'Saved';
+  const saveLabel = saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Not saved' : saveState === 'offline' ? 'Offline' : 'Saved';
   return (
     <div className="app">
       <main className="main">
         {readOnly && (
-          <div className="viewonly" role="status"><Eye size={18} /><span><b>View only.</b> Make a copy to change it.</span>
+          <div className="viewonly" role="status"><Eye size={18} /><span><b>View only.</b> {shared ? 'Make a copy to change it.' : 'You were invited to view this board. Make a copy to change your own.'}</span>
             {!user && <Link href="/app" className="btn sec sm push">Open the app</Link>}</div>
         )}
         {user && !readOnly && <StorageBanner />}
@@ -321,20 +333,22 @@ function App({ user, projectId, shared }: Props) {
           <nav className="bc" aria-label="Breadcrumb">
             {desk && <Link href="/app" className="bc-desk"><DeskSymbol desk={desk} size={26} /><span className="ell">{desk.name}</span></Link>}
             <span className="bc-sl" aria-hidden="true">/</span>
-            {project && <input className="bc-t" value={project.name} aria-label="Project name" readOnly={readOnly} size={Math.max(8, project.name.length)}
-              onChange={(e) => setOpened({ ...project, name: e.target.value })}
+            {project && <input className="bc-t" value={shared ? project.name : name} aria-label="Project name" readOnly={readOnly} size={Math.max(8, (shared ? project.name : name).length)}
+              onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-              onBlur={() => project && save({ ...project, ...snapshot() })} />}
+              onBlur={() => session?.setName(name.trim() || session.name)} />}
           </nav>
           <div className="seg bh-mid" role="tablist" aria-label="View">
             {VIEWS.map(([id, label, Icon]) => <button key={id} role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}><Icon size={16} />{label}</button>)}
           </div>
           <div className="top-r">
+            <PeerAvatars session={session} />
             {readOnly ? <button className="btn pri sm" onClick={makeCopy} disabled={copying} aria-busy={copying}>{copying ? <Spinner /> : <Copy size={16} />}Make a copy</button> : <>
-              {user && <span className={`save-state ${saveState}`} role="status">{saveState === 'saving' ? <Spinner size={12} /> : <i className="dot-s" />}{saveLabel}</span>}
+              {user && <span className={`save-state ${saveState}`} role="status" title={sessionError}>{saveState === 'saving' ? <Spinner size={12} /> : <i className="dot-s" />}{saveLabel}</span>}
               <Tip label="Undo  ⌘Z"><button className="ib" onClick={() => undo()} aria-label="Undo"><Undo2 size={17} /></button></Tip>
               <Tip label="Redo  ⇧⌘Z"><button className="ib" onClick={() => redo()} aria-label="Redo"><Redo2 size={17} /></button></Tip>
-              {project && <ShareButton project={project} signedIn={!!user} open={shareOpen} setOpen={setShareOpen}
+              {project && user && !user.local && role === 'owner' && <button className="btn sm" onClick={() => setInviteOpen(true)}><UserPlus size={16} />Invite</button>}
+              {project && role === 'owner' && <ShareButton project={project} signedIn={!!user} open={shareOpen} setOpen={setShareOpen}
                 onChange={(code) => { const p = { ...project, shared: code }; setOpened(p); upsert(p); }} />}
             </>}
             <ThemeToggle />
@@ -348,7 +362,9 @@ function App({ user, projectId, shared }: Props) {
           <div className="layer" style={{ visibility: view === 'board' ? 'visible' : 'hidden' }}>
             <BoardMenu readOnly={readOnly} onOpen={() => setInspector(true)} onAdd={(k, p) => addCard(k, p)} onUpload={() => fileRef.current?.click()} onDuplicate={duplicate}>
             <Board key={current} readOnly={readOnly} query={query} filter={filter} tool={tool} onOpen={() => setInspector(true)} onAddAt={(p) => addCard('note', p)} onDropFiles={addImages}
-              onDelete={(n) => n > 0 && notify(`Deleted ${n} item${n > 1 ? 's' : ''}`, { undo: true })} />
+              onDelete={(n) => n > 0 && notify(`Deleted ${n} item${n > 1 ? 's' : ''}`, { undo: true })}>
+              <PeerLayer session={session} />
+            </Board>
             </BoardMenu>
 
             {findBar(searchRef, 'fl')}
@@ -372,7 +388,7 @@ function App({ user, projectId, shared }: Props) {
             {inspector && view === 'board' && <Inspector readOnly={readOnly} onClose={() => setInspector(false)} onViewImage={(id, k) => setLightbox(slideOf(images.findIndex((x) => x.id === id), k))} onFocus={focusCard} onDeleted={() => { setInspector(false); notify('Deleted 1 item', { undo: true }); }}
               uploadImage={async (id, file, onProgress) => {
                 if (full()) throw new Error('Your storage is full.');
-                const src = await repo.upload(file, onProgress);
+                const src = await repo.upload(file, onProgress, current ?? undefined);
                 const n = useBoard.getState().nodes.find((x) => x.id === id);
                 if (n && !n.data.title) useBoard.getState().updateNode(id, { title: file.name });
                 return src;
@@ -401,6 +417,7 @@ function App({ user, projectId, shared }: Props) {
 
       <input ref={fileRef} type="file" accept={SAFE_IMAGE_TYPES.join(",")} multiple hidden onChange={(e) => { void addImages([...(e.target.files ?? [])]); e.target.value = ''; }} />
       {dialog === 'desk' && desk && <Onboarding open initial={desk} signedIn={!!user} editOnly onDone={async (d) => { setDialog(null); await saveDesk(d); }} />}
+      {current && role === 'owner' && <InviteDialog projectId={current} open={inviteOpen} onOpenChange={setInviteOpen} onChanged={(n) => { if (n) void session?.connect(); }} />}
       <QuotaDialog onManage={() => router.push('/app/settings')} />
       <NewProject open={dialog === 'new'} onOpenChange={(o) => setDialog(o ? 'new' : null)} onCreate={createProject} />
       <Palette open={dialog === 'palette'} onOpenChange={(o) => setDialog(o ? 'palette' : null)} items={paletteItems} />

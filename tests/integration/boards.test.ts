@@ -17,7 +17,7 @@ const put = (user = owner, id = 'b1', board: Partial<Board> & { example?: boolea
 
 /** A client as the browser runs it: a document plus the server's last known state. */
 class Client {
-  doc = new Y.Doc(); server = new Uint8Array([0]);
+  doc = new Y.Doc(); server: Uint8Array = new Uint8Array([0]);
   constructor(public user = owner, public id = 'b1') {}
   async sync() {
     const res = await syncBoard(this.user, this.id, encodeSync(Y.encodeStateVector(this.doc), Y.encodeStateAsUpdate(this.doc, this.server)));

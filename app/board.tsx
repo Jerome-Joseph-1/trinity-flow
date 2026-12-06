@@ -160,12 +160,13 @@ const edgeLook = (e: Edge) => {
   };
 };
 
-export function Board({ readOnly, query, filter, tool = 'select', onOpen, onAddAt, onDropFiles, onDelete }: {
+export function Board({ readOnly, query, filter, tool = 'select', onOpen, onAddAt, onDropFiles, onDelete, children }: {
   readOnly?: boolean; query: string; filter: Filter; tool?: 'select' | 'pan';
   onOpen: () => void;
   onAddAt: (p: XYPosition) => void;
   onDropFiles: (files: File[], p: XYPosition) => void;
   onDelete: (count: number) => void;
+  children?: React.ReactNode;
 }) {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect } = useBoard();
   const rf = useReactFlow();
@@ -205,10 +206,12 @@ export function Board({ readOnly, query, filter, tool = 'select', onOpen, onAddA
         deleteKeyCode={readOnly ? null : ['Backspace', 'Delete']}
         nodesDraggable={!readOnly} nodesConnectable={!readOnly} multiSelectionKeyCode="Shift"
         onInit={(inst) => goToStart(inst, 0) || inst.fitView({ maxZoom: 1, padding: 0.15 })} minZoom={0.2} maxZoom={2}
+        onlyRenderVisibleElements={nodes.length > 300}
         proOptions={{ hideAttribution: true }}
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={2.4} color="var(--dot)" />
         <MiniMap className="minimap" position="bottom-right" pannable zoomable ariaLabel="Board overview" nodeBorderRadius={4} nodeStrokeWidth={0} />
+        {children}
       </ReactFlow>
     </div>
   );

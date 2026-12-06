@@ -108,5 +108,8 @@ export type CardData = {
   author?: string; publisher?: string; url?: string; published?: string; accessed?: string; reference?: string; excerpt?: string; // source/document
 };
 export type CardNode = Node<CardData, 'card'>;
-export type Project = { id: string; name: string; nodes: CardNode[]; edges: Edge[]; updatedAt?: number; example?: boolean; shared?: string };
+export type Project = {
+  id: string; name: string; nodes: CardNode[]; edges: Edge[]; updatedAt?: number; example?: boolean; shared?: string;
+  role?: 'owner' | 'editor' | 'viewer'; owner?: string; // boards others invited you to
+};
 export type Desk = { name: string; symbol: string; logo?: string; seeded?: string[] };

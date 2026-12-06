@@ -1,7 +1,4 @@
 import { create } from 'zustand';
-import { temporal } from 'zundo';
-import { debounce } from 'throttle-debounce';
-import isEqual from 'fast-deep-equal';
 import { addEdge, applyEdgeChanges, applyNodeChanges, type Connection, type Edge, type EdgeChange, type NodeChange } from '@xyflow/react';
 import type { CardData, CardNode, EdgeData } from './types';
 
@@ -22,13 +19,15 @@ type Board = {
   resetSize: (ids: string[]) => void;
 };
 
-// Only content goes into undo history — selection, measuring and drag flags do not.
+// The editor's view of the open board. lib/board-session.ts keeps it in step with the board's document,
+// which also holds undo history, so this store only needs to describe what's on screen.
 const content = (s: Board) => ({
   nodes: s.nodes.map(({ id, type, position, data, width, height }) => ({ id, type, position, data, width, height })),
   edges: s.edges.map(({ id, source, target, sourceHandle, targetHandle, label, data }) => ({ id, source, target, sourceHandle, targetHandle, label, ...(data && { data }) })),
 });
+const sel = <T extends { selected?: boolean }>(x: T, on: boolean) => (!!x.selected === on ? x : { ...x, selected: on });
 
-export const useBoard = create<Board>()(temporal((set, get) => ({
+export const useBoard = create<Board>()((set, get) => ({
   nodes: [],
   edges: [],
   onNodesChange: (c) => set({ nodes: applyNodeChanges(c, get().nodes) }),
@@ -36,11 +35,11 @@ export const useBoard = create<Board>()(temporal((set, get) => ({
   onConnect: (c) => {
     const id = crypto.randomUUID();
     const edge: Edge = { ...c, id, label: '', selected: true };
-    set({ edges: addEdge(edge, get().edges.map((e) => ({ ...e, selected: false }))), nodes: get().nodes.map((n) => ({ ...n, selected: false })) });
+    set({ edges: addEdge(edge, get().edges.map((e) => sel(e, false))), nodes: get().nodes.map((n) => sel(n, false)) });
     return id;
   },
-  load: (nodes, edges) => { set({ nodes, edges }); useBoard.temporal.getState().clear(); },
-  addNode: (node) => set({ nodes: [...get().nodes.map((n) => ({ ...n, selected: false })), { ...node, selected: true }], edges: get().edges.map((e) => ({ ...e, selected: false })) }),
+  load: (nodes, edges) => set({ nodes, edges }),
+  addNode: (node) => set({ nodes: [...get().nodes.map((n) => sel(n, false)), { ...node, selected: true }], edges: get().edges.map((e) => sel(e, false)) }),
   updateNode: (id, data) => set({ nodes: get().nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...data } } : n)) }),
   updateEdge: (id, patch) => set({ edges: get().edges.map((e) => (e.id === id ? { ...e, ...patch } : e)) }),
   // Default values are stored as absent, so older boards and new ones look the same in the data.
@@ -52,14 +51,8 @@ export const useBoard = create<Board>()(temporal((set, get) => ({
   }) }),
   swapEdge: (id) => set({ edges: get().edges.map((e) => (e.id === id ? { ...e, source: e.target, target: e.source, sourceHandle: e.targetHandle, targetHandle: e.sourceHandle } : e)) }),
   resetSize: (ids) => set({ nodes: get().nodes.map((n) => (ids.includes(n.id) ? { ...n, width: undefined, height: undefined } : n)) }),
-  setStart: (id) => set({ nodes: get().nodes.map((n) => ({ ...n, data: { ...n.data, start: n.id === id ? true : undefined } })) }),
-  select: (ids) => set({ nodes: get().nodes.map((n) => ({ ...n, selected: ids.includes(n.id) })), edges: get().edges.map((e) => ({ ...e, selected: false })) }),
-}), {
-  partialize: content as unknown as (s: Board) => Board,
-  equality: (a, b) => isEqual(a, b),
-  // Record once per burst of changes (e.g. a whole drag or a typed word), not per frame.
-  handleSet: (handleSet) => debounce(400, handleSet, { atBegin: true }) as unknown as typeof handleSet,
-  limit: 100,
+  setStart: (id) => set({ nodes: get().nodes.map((n) => (!!n.data.start === (n.id === id) ? n : { ...n, data: { ...n.data, start: n.id === id ? true : undefined } })) }),
+  select: (ids) => { const on = new Set(ids); set({ nodes: get().nodes.map((n) => sel(n, on.has(n.id))), edges: get().edges.map((e) => sel(e, false)) }); },
 }));
 
 export const snapshot = () => content(useBoard.getState()) as { nodes: CardNode[]; edges: Edge[] };
