@@ -991,3 +991,9 @@ body>div:first-of-type{animation:fade-in .18s ease}
 .onone{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:32px 4px;color:var(--text-3)}
 .onone p{margin:0}
 .otable td>.ell{display:block}
+/* Labels (pills) take their colour like cards do */
+.node-p.tint-blue{background:var(--tint-blue);border-color:var(--tint-blue-line)}.node-p.tint-blue svg{color:#2E5BD8}
+.node-p.tint-green{background:var(--tint-green);border-color:var(--tint-green-line)}.node-p.tint-green svg{color:#2F8A55}
+.node-p.tint-amber{background:var(--tint-amber);border-color:var(--tint-amber-line)}.node-p.tint-amber svg{color:#B7791F}
+.node-p.tint-red{background:var(--tint-red);border-color:var(--tint-red-line)}.node-p.tint-red svg{color:#CC4436}
+.node-p.tint-purple{background:var(--tint-purple);border-color:var(--tint-purple-line)}.node-p.tint-purple svg{color:#7652D6}
