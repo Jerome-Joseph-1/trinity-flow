@@ -52,7 +52,6 @@
     "y-protocols": "^1.0.7",
     "yet-another-react-lightbox": "^3.33.1",
     "yjs": "^13.6.33",
-    "zundo": "^2.3.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

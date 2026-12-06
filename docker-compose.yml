@@ -3,11 +3,14 @@
 #   Local development (database and storage only; run the app with `npm run dev`):
 #     cp .env.example .env && docker compose up -d
 #
-#   Live editing and cursors locally: also run `LIVE_SECRET=… npm run live` (or `docker compose up -d live`).
+#   Live editing and cursors locally: also run `LIVE_SECRET=… npm run live`.
 #
-#   Self-hosting (everything, including the app on port 3000 and live editing on port 8787):
+#   Self-hosting (everything, including the app on port 3000):
 #     cp .env.example .env      # then fill in the values marked "required"
 #     docker compose --profile app up -d --build
+#
+#   With live editing (port 8787): set LIVE_URL and LIVE_SECRET in .env, then
+#     docker compose --profile app --profile live up -d --build
 #
 # Storage credentials live in docker/s3.json; keep them in step with S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY.
 services:
@@ -65,9 +68,10 @@ services:
   # Live editing: passes changes and cursors between people on the same board. Stores nothing.
   # Browsers connect to it directly, so port 8787 must be reachable at LIVE_URL (put it behind your TLS proxy as wss://).
   live:
+    profiles: [live]
     build: { context: ., dockerfile: live/Dockerfile }
     environment:
-      LIVE_SECRET: ${LIVE_SECRET:?Set LIVE_SECRET in .env (openssl rand -hex 32)}
+      LIVE_SECRET: ${LIVE_SECRET:-}
     ports: ["8787:8787"]
     restart: unless-stopped
 

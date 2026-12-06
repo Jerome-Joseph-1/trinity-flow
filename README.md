@@ -43,6 +43,8 @@ You need Docker with Compose. Pick how people get in:
 
 **On a public server:** put the app and storage behind HTTPS (e.g. Caddy or nginx), set `S3_PUBLIC_ENDPOINT` to the storage's HTTPS address, and update the Google redirect URI to your domain.
 
+**Live editing (optional):** with Google sign-in, an owner can invite up to three people to a board. Boards always merge everyone's changes; to see each other's edits and cursors as they happen, also run the live service: set `LIVE_URL` and `LIVE_SECRET` and add `--profile live` to the command above. See [docs/live-editing.md](docs/live-editing.md).
+
 **Updating:** `git pull && docker compose --profile app up -d --build`. Database changes apply automatically on start.
 
 ### Settings
@@ -55,6 +57,7 @@ You need Docker with Compose. Pick how people get in:
 | `STORAGE_LIMIT_MB` | Optional storage cap per account in MB, counting text and images. Empty means no limit. |
 | `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Any S3-compatible storage works (SeaweedFS, MinIO, Cloudflare R2, AWS S3, Backblaze B2). With an external service, drop the `storage` services from `docker-compose.yml`, and allow `PUT` with the `content-type` header from your app's origin in the bucket's CORS settings. |
 | `DATABASE_URL` | Any PostgreSQL 14+ (set automatically for the bundled one). |
+| `LIVE_URL`, `LIVE_SECRET`, `LIVE_INTERNAL_URL` | Optional live editing and cursors for invited people; see [docs/live-editing.md](docs/live-editing.md). |
 
 Payments are optional and off unless configured; see [docs/hosted-service.md](docs/hosted-service.md) if you want to run a paid hosted service.
 
@@ -67,14 +70,16 @@ npm install
 npm run dev                     # http://localhost:3000
 ```
 
-With `AUTH_DEV_BYPASS=true` you're signed in as `dev@localhost`. The bypass only works in development: production builds ignore it.
+With `AUTH_DEV_BYPASS=true` you're signed in as `dev@localhost`; a `dev-user` cookie holding another address signs you in as that person, to try invites with several people. The bypass only works in development: production builds ignore it.
 
-Built with Next.js, React Flow, Tiptap, Auth.js, PostgreSQL and the AWS S3 SDK. Most behaviour comes from libraries: zustand and zundo (state, undo), Radix (dialogs, menus), cmdk (⌘K), react-hotkeys-hook (shortcuts), idb-keyval (browser storage), client-zip and fflate (export, import).
+Tests: `npm test` (unit, database and live service), `npm run test:e2e` (several people in real browsers). See [docs/live-editing.md](docs/live-editing.md#tests).
+
+Built with Next.js, React Flow, Tiptap, Auth.js, PostgreSQL and the AWS S3 SDK. Most behaviour comes from libraries: Yjs (boards, merging, undo, live editing), zustand (state), Radix (dialogs, menus), cmdk (⌘K), react-hotkeys-hook (shortcuts), idb-keyval (browser storage), client-zip and fflate (export, import).
 
 ## How data is handled
 
 - **Signed out:** everything stays in the browser (IndexedDB). Nothing is sent to the server.
-- **Signed in:** projects are stored in PostgreSQL and images in a private bucket. Every API route checks the session and only touches that account's data. Shared boards are the one exception: read-only, and only while the share link exists.
+- **Signed in:** projects are stored in PostgreSQL and images in a private bucket. Every API route checks the session and only touches that account's data, plus boards the owner has invited that address to (editing or viewing, as the owner chose; the server enforces it). Shared links are read-only, and only work while the link exists.
 - **Uploads** go from the browser straight to storage through a short-lived signed link, locked to the file's type and size. The server checks the stored file's actual bytes afterwards (JPEG, PNG, WebP or GIF only) and deletes anything else. Unused images are cleaned up after a day.
 - **Storage limit:** when an account is full, new images stop, but text edits keep working for another 50 MB so no one loses work mid-sentence. *Settings › Storage* lists the largest items to delete.
 
