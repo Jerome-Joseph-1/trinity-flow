@@ -8,7 +8,7 @@ const g = globalThis as typeof globalThis & { pool?: Pool; ready?: Promise<unkno
 
 // PostgreSQL (Docker locally, Neon in production). Schema changes are numbered migrations that run once,
 // in order, under a lock, so cold starts cost a single SELECT. Add new ones to the end; never edit old ones.
-const MIGRATIONS = [
+export const MIGRATIONS = [
   `CREATE TABLE IF NOT EXISTS projects (id text PRIMARY KEY, owner text NOT NULL, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
    CREATE TABLE IF NOT EXISTS desks (owner text PRIMARY KEY, data jsonb NOT NULL);
    CREATE TABLE IF NOT EXISTS images (key text PRIMARY KEY, owner text NOT NULL, size bigint NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
