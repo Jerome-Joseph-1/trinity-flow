@@ -48,6 +48,16 @@ const edgeSame = (a: Edge, b: Edge) => a.source === b.source && a.target === b.t
 
 /** The previous list with content-identical entries replaced by their new objects, so writing the difference skips them by identity. */
 function withSame<T extends { id: string }>(prev: readonly T[], next: readonly T[], same: (a: T, b: T) => boolean): T[] {
+  if (prev.length === next.length) { // the usual case (drag, select, type): same entries, same order
+    const out = new Array<T>(prev.length);
+    let i = 0;
+    for (; i < prev.length; i++) {
+      const p = prev[i], n = next[i];
+      if (n.id !== p.id) break;
+      out[i] = n !== p && same(p, n) ? n : p;
+    }
+    if (i === prev.length) return out;
+  }
   const byId = new Map(next.map((x) => [x.id, x]));
   return prev.map((p) => { const n = byId.get(p.id); return n && n !== p && same(p, n) ? n : p; });
 }

@@ -158,6 +158,19 @@ function writeEdge(m: YMap, prev: Edge | undefined, e: Edge) {
 }
 
 function diffList<T extends { id: string }>(map: Y.Map<YMap>, prev: readonly T[] | undefined, next: readonly T[], write: (m: YMap, p: T | undefined, x: T) => void) {
+  // Same entries in the same order (a drag, typing, a selection): compare place by place, no lookups.
+  if (prev && prev.length === next.length) {
+    let i = 0;
+    for (; i < next.length; i++) {
+      const p = prev[i], x = next[i];
+      if (p === x) continue;
+      if (p.id !== x.id) break;
+      const m = map.get(x.id);
+      if (!(m instanceof Y.Map)) break;
+      write(m, p, x);
+    }
+    if (i === next.length) return;
+  }
   const before = prev ? new Map(prev.map((x) => [x.id, x])) : undefined;
   const ids = new Set<string>();
   next.forEach((x, index) => {
