@@ -18,7 +18,14 @@ export async function GET(req: Request, { params }: Ctx) {
     return new Response(obj.Body!.transformToWebStream(), { headers: { 'Content-Type': obj.ContentType ?? 'application/octet-stream', 'Cache-Control': 'private, max-age=300', 'X-Content-Type-Options': 'nosniff' } });
   }
   return withUser(async (user) => {
-    if (!key.startsWith(`${ownerPrefix(user)}/`)) return new Response('Not found', { status: 404 });
+    // Your own images, and those of boards you were invited to: on them, or added to them and not yet saved.
+    if (!key.startsWith(`${ownerPrefix(user)}/`)) {
+      const { rowCount } = await (await db()).query(
+        `SELECT 1 FROM images i WHERE i.key = $1 AND i.status = 'ready' AND EXISTS (
+           SELECT 1 FROM project_members m WHERE m.email = $2 AND (m.project_id = i.project_id OR m.project_id IN (SELECT project_id FROM image_refs WHERE key = i.key)))`,
+        [key, user.email.trim().toLowerCase()]);
+      if (!rowCount) return new Response('Not found', { status: 404 });
+    }
     if (new URL(req.url).searchParams.has('raw')) { // same-origin bytes, used by Download everything
       const obj = await s3().send(new GetObjectCommand({ Bucket: bucket(), Key: key }));
       return new Response(obj.Body!.transformToWebStream(), { headers: { 'Content-Type': obj.ContentType ?? 'application/octet-stream', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });

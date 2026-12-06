@@ -50,8 +50,9 @@ export type PlanInfo = {
 };
 
 /** Pro while a subscription is active or trialing, during a 14-day grace after a failed payment, or while an admin grant runs. */
-export async function planFor(owner: string): Promise<PlanInfo> {
-  const pool = await db();
+/** Pass the transaction's client when calling inside one, so it doesn't wait for a second connection from the pool. */
+export async function planFor(owner: string, c?: Pick<import('pg').PoolClient, 'query'>): Promise<PlanInfo> {
+  const pool = c ?? await db();
   const grant = (await pool.query('SELECT until FROM grants WHERE owner = $1 AND until > now()', [owner])).rows[0];
   const subs = (await pool.query('SELECT * FROM subscriptions WHERE owner = $1 ORDER BY modified_at DESC NULLS LAST', [owner])).rows;
   const live = subs.find((s) => s.status === 'active' || s.status === 'trialing');

@@ -5,7 +5,13 @@
   "scripts": {
     "dev": "NEXT_TELEMETRY_DISABLED=1 next dev --hostname 0.0.0.0",
     "build": "NEXT_TELEMETRY_DISABLED=1 next build",
-    "start": "NEXT_TELEMETRY_DISABLED=1 next start --hostname 0.0.0.0"
+    "start": "NEXT_TELEMETRY_DISABLED=1 next start --hostname 0.0.0.0",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test --trace off",
+    "live": "esbuild live/serve.ts --bundle --platform=node --format=esm --outfile=live/dist/serve.mjs --log-level=warning && node live/dist/serve.mjs",
+    "live:cloudflare": "wrangler dev -c live/wrangler.toml"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1179.0",
@@ -32,6 +38,7 @@
     "fflate": "^0.8.3",
     "file-type": "^22.3.0",
     "idb-keyval": "^6.3.0",
+    "lib0": "^0.2.120",
     "lucide-react": "^0.468.0",
     "next": "^16.4.6",
     "next-auth": "^5.0.0-beta.32",
@@ -41,16 +48,24 @@
     "react-dom": "^19.3.1",
     "react-hotkeys-hook": "^5.4.0",
     "throttle-debounce": "^5.0.2",
+    "ws": "^8.23.1",
+    "y-protocols": "^1.0.7",
     "yet-another-react-lightbox": "^3.33.1",
+    "yjs": "^13.6.33",
     "zundo": "^2.3.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@playwright/test": "^1.63.0",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/throttle-debounce": "^5.0.2",
-    "typescript": "^5.0.0"
+    "@types/ws": "^8.18.2",
+    "typescript": "^5.0.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
   }
 }

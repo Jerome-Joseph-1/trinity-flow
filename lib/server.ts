@@ -73,6 +73,29 @@ const MIGRATIONS = [
    UPDATE accounts a SET used = coalesce((SELECT sum(size) FROM projects WHERE owner = a.owner), 0)
      + coalesce((SELECT sum(size) FROM images WHERE owner = a.owner), 0) + coalesce((SELECT sum(size) FROM desks WHERE owner = a.owner), 0);
    CREATE INDEX IF NOT EXISTS accounts_used ON accounts (used DESC);`,
+  // Boards are Yjs documents (doc); data stays as a snapshot derived from it for lists, previews, sharing and export.
+  // Size counts the document, which is what the account really stores, or the snapshot for boards not yet converted.
+  // People invited to a board are listed by email with their role; the invite link carries a per-board code.
+  `ALTER TABLE projects ADD COLUMN IF NOT EXISTS doc bytea;
+   DROP TRIGGER IF EXISTS projects_usage ON projects;
+   DROP INDEX IF EXISTS projects_list;
+   ALTER TABLE projects DROP COLUMN IF EXISTS size;
+   ALTER TABLE projects ADD COLUMN size bigint GENERATED ALWAYS AS (coalesce(octet_length(doc), octet_length(data::text))) STORED;
+   CREATE INDEX IF NOT EXISTS projects_list ON projects (owner, example, updated_at DESC, id DESC) INCLUDE (size);
+   CREATE TRIGGER projects_usage AFTER INSERT OR DELETE OR UPDATE OF size, owner ON projects FOR EACH ROW EXECUTE FUNCTION track_usage();
+   UPDATE accounts a SET used = coalesce((SELECT sum(size) FROM projects WHERE owner = a.owner), 0)
+     + coalesce((SELECT sum(size) FROM images WHERE owner = a.owner), 0) + coalesce((SELECT sum(size) FROM desks WHERE owner = a.owner), 0);
+   ALTER TABLE projects ADD COLUMN IF NOT EXISTS invite_code text;
+   CREATE UNIQUE INDEX IF NOT EXISTS projects_invite_code ON projects (invite_code) WHERE invite_code IS NOT NULL;
+   CREATE TABLE IF NOT EXISTS project_members (project_id text NOT NULL REFERENCES projects (id) ON DELETE CASCADE, email text NOT NULL,
+     role text NOT NULL CHECK (role IN ('editor', 'viewer')), invited_by text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+     joined_at timestamptz, PRIMARY KEY (project_id, email));
+   CREATE INDEX IF NOT EXISTS project_members_email ON project_members (email, project_id);
+   -- Who uploaded an image and for which board: an editor's uploads are the owner's, but stay theirs to confirm.
+   ALTER TABLE images ADD COLUMN IF NOT EXISTS uploaded_by text;
+   ALTER TABLE images ADD COLUMN IF NOT EXISTS project_id text;
+   UPDATE images SET uploaded_by = owner WHERE uploaded_by IS NULL;
+   CREATE INDEX IF NOT EXISTS images_project ON images (project_id) WHERE project_id IS NOT NULL;`,
 ];
 
 async function migrate(pool: Pool) {
@@ -133,7 +156,8 @@ export function s3() { return g.s3 ??= s3Client(process.env.S3_ENDPOINT); }
 export function s3Public() { return g.s3Public ??= process.env.S3_PUBLIC_ENDPOINT ? s3Client(process.env.S3_PUBLIC_ENDPOINT) : s3(); }
 
 // Image keys are namespaced by a hash of the owner so ownership can be checked from the key.
-export const ownerPrefix = (user: User) => createHash('sha256').update(user.id).digest('hex').slice(0, 24);
+export const prefixOf = (owner: string) => createHash('sha256').update(owner).digest('hex').slice(0, 24);
+export const ownerPrefix = (user: User) => prefixOf(user.id);
 
 export async function withUser(handler: (user: User) => Promise<Response>) {
   const user = await currentUser();
@@ -158,8 +182,8 @@ export const storageFull = (error = 'Storage full. Delete some images or project
   NextResponse.json({ error, quota: true }, { status: 413 });
 
 /** Bytes this account uses across PostgreSQL (projects, desk) and the bucket (images, including uploads in progress). */
-export async function usage(owner: string) {
-  const { rows } = await (await db()).query('SELECT used FROM accounts WHERE owner = $1', [owner]);
+export async function usage(owner: string, c?: Pick<import('pg').PoolClient, 'query'>) {
+  const { rows } = await (c ?? await db()).query('SELECT used FROM accounts WHERE owner = $1', [owner]);
   return Number(rows[0]?.used ?? 0);
 }
 

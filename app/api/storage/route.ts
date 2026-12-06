@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { DeleteObjectsCommand } from '@aws-sdk/client-s3';
-import { previewOf } from '@/lib/preview';
+import { rewriteBoard } from '@/lib/boards';
 import { bucket, cursor, db, pageSize, s3, tx, withUser } from '@/lib/server';
-import { cardImages, fromImages, imageSrcs, type CardNode, type Project } from '@/lib/types';
+import { cardImages, fromImages, imageSrcs, type CardNode } from '@/lib/types';
 
 // Storage manager: per-project sizes and the biggest images first (with the projects using them),
 // a page at a time. `?cursor=` continues the image list.
@@ -34,16 +34,15 @@ export const DELETE = (req: Request) => withUser(async (user) => {
     if (!owned.length) return { owned, freed: 0 };
     const srcs = new Set(owned.map((k) => `/api/images/${k}`));
     const projects = (await c.query(
-      'SELECT p.id, p.data FROM projects p WHERE p.owner = $1 AND p.id IN (SELECT project_id FROM image_refs WHERE key = ANY($2)) FOR UPDATE', [user.id, owned])).rows;
-    // Projects are locked before images, the same order a save uses, so the two can't deadlock.
-    for (const { id, data } of projects as { id: string; data: Project }[]) {
+      'SELECT p.id FROM projects p WHERE p.owner = $1 AND p.id IN (SELECT project_id FROM image_refs WHERE key = ANY($2)) ORDER BY p.id', [user.id, owned])).rows;
+    // Projects are locked (by rewriteBoard) before images, the same order a save uses, so the two can't deadlock.
+    for (const { id } of projects as { id: string }[]) await rewriteBoard(c, id, (b) => {
       // A card loses the deleted pictures; one left with none of the pictures it had is removed.
       const kept = (n: CardNode) => cardImages(n.data).filter((i) => !srcs.has(i.src.split('?')[0]));
-      const gone = new Set(data.nodes.filter((n) => imageSrcs(n.data).length && !kept(n).length).map((n) => n.id));
-      const nodes = data.nodes.filter((n) => !gone.has(n.id)).map((n) => (kept(n).length < cardImages(n.data).length ? { ...n, data: { ...n.data, ...fromImages(kept(n)) } } : n));
-      const next = { ...data, nodes, edges: data.edges.filter((e) => !gone.has(e.source) && !gone.has(e.target)), updatedAt: Date.now() };
-      await c.query('UPDATE projects SET data = $1, preview = $2, updated_at = now() WHERE id = $3', [next, previewOf(next.nodes, next.edges), id]);
-    }
+      const gone = new Set(b.nodes.filter((n) => imageSrcs(n.data).length && !kept(n).length).map((n) => n.id));
+      const nodes = b.nodes.filter((n) => !gone.has(n.id)).map((n) => (kept(n).length < cardImages(n.data).length ? { ...n, data: { ...n.data, ...fromImages(kept(n)) } } : n));
+      return { ...b, nodes, edges: b.edges.filter((e) => !gone.has(e.source) && !gone.has(e.target)) };
+    });
     // image_refs rows go with the images (ON DELETE CASCADE).
     const freed = (await c.query('DELETE FROM images WHERE owner = $1 AND key = ANY($2) RETURNING size', [user.id, owned])).rows.reduce((a, r) => a + Number(r.size), 0);
     return { owned, freed };

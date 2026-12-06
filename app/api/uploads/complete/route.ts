@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server';
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
 import { fileTypeFromBuffer } from 'file-type';
-import { bucket, db, ownerPrefix, s3, withUser } from '@/lib/server';
+import { bucket, db, s3, withUser } from '@/lib/server';
 
 // Step 2: confirm the object really is what was reserved — right owner, exact size, and the
 // file's own bytes match the declared image type. Anything else is deleted.
 export const POST = (req: Request) => withUser(async (user) => {
   const { key } = await req.json();
   const pool = await db();
-  const row = (await pool.query("SELECT size, mime FROM images WHERE key = $1 AND owner = $2 AND status = 'pending'", [key, user.id])).rows[0];
-  if (!row || !String(key).startsWith(`${ownerPrefix(user)}/`)) return NextResponse.json({ error: 'Upload not found.' }, { status: 404 });
+  const row = (await pool.query("SELECT size, mime FROM images WHERE key = $1 AND uploaded_by = $2 AND status = 'pending'", [key, user.id])).rows[0];
+  if (!row) return NextResponse.json({ error: 'Upload not found.' }, { status: 404 });
   const reject = async (error: string) => {
     await s3().send(new DeleteObjectCommand({ Bucket: bucket(), Key: key })).catch(() => {});
     await pool.query('DELETE FROM images WHERE key = $1', [key]);

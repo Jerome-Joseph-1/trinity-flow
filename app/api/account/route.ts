@@ -14,6 +14,7 @@ export const DELETE = () => withUser(async (user) => {
   for (let i = 0; i < keys.length; i += 1000)
     await s3().send(new DeleteObjectsCommand({ Bucket: bucket(), Delete: { Objects: keys.slice(i, i + 1000).map((Key) => ({ Key })) } }));
   for (const t of ['images', 'shares', 'projects', 'desks', 'grants', 'accounts']) await pool.query(`DELETE FROM ${t} WHERE owner = $1`, [user.id]);
+  await pool.query('DELETE FROM project_members WHERE email = $1', [user.email.trim().toLowerCase()]); // boards others shared with this account
   await pool.query('UPDATE subscriptions SET owner = NULL WHERE owner = $1', [user.id]); // billing history stays with Polar
   await pool.query("INSERT INTO admin_log (action) VALUES ('account.deleted')"); // no personal data kept
   return NextResponse.json({ ok: true });
