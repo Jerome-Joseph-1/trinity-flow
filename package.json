@@ -10,7 +10,7 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test --trace off",
-    "live": "esbuild live/serve.ts --bundle --platform=node --format=esm --outfile=live/dist/serve.mjs --log-level=warning && node live/dist/serve.mjs",
+    "live": "esbuild live/serve.ts --bundle --platform=node --format=cjs --outfile=live/dist/serve.cjs --external:bufferutil --external:utf-8-validate --log-level=warning && node live/dist/serve.cjs",
     "live:cloudflare": "wrangler dev -c live/wrangler.toml"
   },
   "dependencies": {

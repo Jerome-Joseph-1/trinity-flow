@@ -5,3 +5,8 @@ node_modules/
 *.log
 tsconfig.tsbuildinfo
 live/dist
+test-results/
+playwright-report/
+.next-e2e/
+live/.wrangler/
+.wrangler/

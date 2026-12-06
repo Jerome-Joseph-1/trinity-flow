@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 // `standalone` builds a self-contained server for the Docker image; Vercel ignores it.
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // End-to-end tests build into their own folder, cleared each run, so they never share a dev cache with you.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
   // Defence in depth for every response: no framing (clickjacking), no MIME sniffing, no plugins, minimal referrers.
   async headers() {

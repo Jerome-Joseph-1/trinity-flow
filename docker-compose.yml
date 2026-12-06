@@ -3,7 +3,9 @@
 #   Local development (database and storage only; run the app with `npm run dev`):
 #     cp .env.example .env && docker compose up -d
 #
-#   Self-hosting (everything, including the app on port 3000):
+#   Live editing and cursors locally: also run `LIVE_SECRET=… npm run live` (or `docker compose up -d live`).
+#
+#   Self-hosting (everything, including the app on port 3000 and live editing on port 8787):
 #     cp .env.example .env      # then fill in the values marked "required"
 #     docker compose --profile app up -d --build
 #
@@ -52,10 +54,21 @@ services:
       DATABASE_URL: postgresql://flow:${POSTGRES_PASSWORD}@postgres:5432/flow
       S3_ENDPOINT: http://storage:8333
       AUTH_TRUST_HOST: "true"
+      # The app tells the relay when someone's access changes; browsers connect to LIVE_URL.
+      LIVE_INTERNAL_URL: http://live:8787
     ports: ["3000:3000"]
     depends_on:
       postgres: { condition: service_healthy }
       storage-init: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  # Live editing: passes changes and cursors between people on the same board. Stores nothing.
+  # Browsers connect to it directly, so port 8787 must be reachable at LIVE_URL (put it behind your TLS proxy as wss://).
+  live:
+    build: { context: ., dockerfile: live/Dockerfile }
+    environment:
+      LIVE_SECRET: ${LIVE_SECRET:?Set LIVE_SECRET in .env (openssl rand -hex 32)}
+    ports: ["8787:8787"]
     restart: unless-stopped
 
 volumes:

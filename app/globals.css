@@ -1019,3 +1019,4 @@ body>div:first-of-type{animation:fade-in .18s ease}
 .peer-cursor{position:absolute;left:0;top:0;pointer-events:none;z-index:1000;transition:transform 90ms linear;will-change:transform}
 .peer-cursor span{position:absolute;left:14px;top:16px;padding:2px 7px;border-radius:6px;color:#fff;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;box-shadow:var(--sh-1)}
 .peer-sel{position:absolute;left:0;top:0;border:2px solid;border-radius:12px;pointer-events:none;z-index:999;opacity:.85}
+.m-e .muted{margin-left:4px;flex:none}

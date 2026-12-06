@@ -48,15 +48,15 @@ export function PeerAvatars({ session }: { session: BoardSession | null }) {
 /** Other people's cursors and the cards they have selected, drawn in board coordinates so they pan and zoom with it. */
 export function PeerLayer({ session }: { session: BoardSession | null }) {
   const peers = useSession(session, (s) => s.peers(), [] as Peer[], 'presence');
-  const rf = useReactFlow();
-  useBoard((s) => s.nodes); // redraw outlines when cards move
+  const nodes = useBoard((s) => s.nodes); // the same positions the cards are drawn at, so outlines move with them
   if (!peers.length) return null;
+  const byId = new Map(nodes.map((n) => [n.id, n]));
   return (
     <ViewportPortal>
       {peers.flatMap((p) => (p.selection ?? []).slice(0, 50).map((id) => {
-        const n = rf.getInternalNode(id);
+        const n = byId.get(id);
         if (!n) return null;
-        const { x, y } = n.internals.positionAbsolute, w = n.measured.width ?? 0, h = n.measured.height ?? 0;
+        const { x, y } = n.position, w = n.measured?.width ?? n.width ?? 0, h = n.measured?.height ?? n.height ?? 0;
         return <div key={`${p.client}-${id}`} className="peer-sel" style={{ transform: `translate(${x - 4}px, ${y - 4}px)`, width: w + 8, height: h + 8, borderColor: p.user.color }} />;
       }))}
       {peers.filter((p) => p.cursor).map((p) => (

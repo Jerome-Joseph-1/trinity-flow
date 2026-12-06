@@ -1,4 +1,5 @@
 import NextAuth from 'next-auth';
+import { cookies } from 'next/headers';
 import Google from 'next-auth/providers/google';
 
 // Reads AUTH_SECRET, AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET from the environment.
@@ -19,7 +20,13 @@ export const forClient = (u: User | null) => u && { name: u.name, email: u.email
 const devBypass = process.env.NODE_ENV !== 'production' && process.env.AUTH_DEV_BYPASS === 'true';
 
 export async function currentUser(): Promise<User | null> {
-  if (devBypass) return { id: 'dev@localhost', name: 'Local developer', email: 'dev@localhost' };
+  if (devBypass) {
+    // Tests that need several people (invites, live editing) pick who they are with a `dev-user` cookie.
+    const as = (await cookies()).get('dev-user')?.value?.trim().toLowerCase();
+    if (as === 'signed-out') return null;
+    if (as && /^[^\s@]+@[^\s@]+$/.test(as)) return { id: as, name: as.split('@')[0], email: as };
+    return { id: 'dev@localhost', name: 'Local developer', email: 'dev@localhost' };
+  }
   if (singleUser) return { id: 'owner@localhost', name: process.env.SINGLE_USER_NAME || 'Owner', email: 'owner@localhost', local: true };
   const session = await auth();
   const email = session?.user?.email;
