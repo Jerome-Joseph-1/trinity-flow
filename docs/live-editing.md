@@ -41,17 +41,29 @@ The same code runs in two places:
 | `LIVE_SECRET` | Shared by the app and the service. Generate one with `openssl rand -hex 32`. |
 | `LIVE_INTERNAL_URL` | Optional: how the app reaches the service to disconnect people, when that differs from `LIVE_URL` (Docker sets `http://live:8787`). |
 
-### Cloudflare
+### Cloudflare (with the app on Vercel or anywhere else)
 
-```sh
-npx wrangler login
-npx wrangler secret put LIVE_SECRET -c live/wrangler.toml   # the same value as the app's LIVE_SECRET
-npx wrangler deploy -c live/wrangler.toml
-```
+The app stays where it is; only the relay runs on Cloudflare. The free Workers plan is enough for small teams.
 
-Set `LIVE_URL` in the app to the worker's address with `wss://` (for example
-`wss://askedin-flow-live.<account>.workers.dev`, or a custom domain). Rooms hibernate while nobody is typing, so an
+1. In the repository: `npm install`, then `npx wrangler login`.
+2. Make a secret with `openssl rand -hex 32`.
+3. Deploy the relay: `npx wrangler deploy -c live/wrangler.toml`. The first time, Cloudflare may ask you to choose a
+   `workers.dev` subdomain. It prints the address, e.g. `https://askedin-flow-live.<subdomain>.workers.dev`.
+4. Give it the secret: `npx wrangler secret put LIVE_SECRET -c live/wrangler.toml`. Until then it turns everyone away.
+5. Check it: `https://askedin-flow-live.<subdomain>.workers.dev/rooms/test` should answer "Expected a WebSocket".
+6. Set the app's environment (on Vercel: *Project › Settings › Environment Variables*):
+   `LIVE_URL=wss://askedin-flow-live.<subdomain>.workers.dev` (`wss://`, not `https://`) and `LIVE_SECRET` with the
+   same value. Leave `LIVE_INTERNAL_URL` empty.
+7. Redeploy the app: Vercel applies new variables only to new deployments.
+
+For a custom domain such as `live.example.com`, add it to the worker (*Workers › the worker › Settings › Domains &
+Routes*; the domain must be on Cloudflare) and use it in `LIVE_URL`. Rooms hibernate while nobody is typing, so an
 open board with no activity costs almost nothing.
+
+**Upgrading a running service:** the database upgrades itself on the first request of the new version, and boards
+convert the first time they're opened. Back up the database first. A preview deployment must use a database of its
+own (for example a Neon branch): it would upgrade whichever database it opens, and the previous version must not keep
+saving to an upgraded one.
 
 ### Self-hosted
 

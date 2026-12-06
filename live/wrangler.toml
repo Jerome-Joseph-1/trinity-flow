@@ -1,5 +1,6 @@
-# Cloudflare deployment of the live relay: npx wrangler deploy -c live/wrangler.toml
-# Then: npx wrangler secret put LIVE_SECRET -c live/wrangler.toml (the same value as the app's LIVE_SECRET).
+# The live relay on Cloudflare; steps in docs/live-editing.md. In short:
+#   npx wrangler deploy -c live/wrangler.toml
+#   npx wrangler secret put LIVE_SECRET -c live/wrangler.toml   (the same value as the app's LIVE_SECRET)
 name = "askedin-flow-live"
 main = "worker.ts"
 compatibility_date = "2026-10-01"
