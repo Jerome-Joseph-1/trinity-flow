@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useBoard } from '@/lib/store';
 import {
-  cardImages, fromImages, COLORS, KINDS, MAX_PINNED, SECTION_TYPES, SHAPES, SHAPE_USE, STATUSES,
+  cardImages, fromImages, COLORS, KINDS, SECTION_TYPES, SHAPES, SHAPE_USE, STATUSES,
   MARKERS, type CardData, type CardNode, type Kind, type Marker, type Section, type Shape, type Status,
 EDGE_COLORS, ARROWS, LINES, type EdgeColor, type EdgeData, type Arrows, type Line,
 } from '@/lib/types';
@@ -353,16 +353,15 @@ function Sections({ sections, onChange, cardTitle, readOnly, extra, ord }: { sec
   const set = (id: string, patch: Partial<Section>) => onChange(sections.map((s) => (s.id === id ? { ...s, ...patch } : s)));
   return (
     <>
-      {sections.length > 0 && <div className="sec2-sub muted" style={{ order: -1 }}>{pinned} of {MAX_PINNED} shown on the card</div>}
+      {sections.length > 0 && <div className="sec2-sub muted" style={{ order: -1 }}>{pinned} shown on the card</div>}
       {sections.map((s) => {
         const Icon = SECTION_TYPES[s.type].icon;
-        const canPin = s.pinned || pinned < MAX_PINNED;
         return (
           <div key={s.id} className={`sect${ord.dragging === `s:${s.id}` ? ' dragging' : ''}`} {...ord.props(`s:${s.id}`)}>
             <div className="sect-h">{!readOnly && <Grip k={`s:${s.id}`} ord={ord} label={s.title} />}<Icon size={16} />
               <input className="bare sect-t" value={s.title} onChange={(e) => set(s.id, { title: e.target.value })} aria-label="Section name" />
-              <Tip label={s.pinned ? 'Shown on card' : canPin ? 'Show on card' : `Up to ${MAX_PINNED} sections can show on a card`}>
-                <button className={`ib sm eye${s.pinned ? ' on' : ''}`} aria-pressed={!!s.pinned} aria-label="Show on card" disabled={!canPin} onClick={() => set(s.id, { pinned: !s.pinned })}>{s.pinned ? <Eye size={15} /> : <EyeOff size={15} />}</button>
+              <Tip label={s.pinned ? 'Shown on card' : 'Show on card'}>
+                <button className={`ib sm eye${s.pinned ? ' on' : ''}`} aria-pressed={!!s.pinned} aria-label="Show on card" onClick={() => set(s.id, { pinned: !s.pinned })}>{s.pinned ? <Eye size={15} /> : <EyeOff size={15} />}</button>
               </Tip>
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild><button className="ib sm" aria-label="Section options"><MoreHorizontal size={15} /></button></DropdownMenu.Trigger>
@@ -385,7 +384,7 @@ function Sections({ sections, onChange, cardTitle, readOnly, extra, ord }: { sec
           {extra.length > 0 && <DropdownMenu.Separator className="m-sep" />}
           {(Object.keys(SECTION_TYPES) as Section['type'][]).map((t) => {
             const Icon = SECTION_TYPES[t].icon;
-            return <DropdownMenu.Item key={t} className="mi" onSelect={() => onChange([...sections, { id: uid(), type: t, title: SECTION_TYPES[t].label, ...((t === 'checklist' || t === 'points') && { items: [] }), ...(t === 'points' && { marker: 'dot' as Marker }), ...(t === 'link' && pinned < MAX_PINNED && { pinned: true }) }])}><Icon size={16} />{SECTION_TYPES[t].label}</DropdownMenu.Item>;
+            return <DropdownMenu.Item key={t} className="mi" onSelect={() => onChange([...sections, { id: uid(), type: t, title: SECTION_TYPES[t].label, ...((t === 'checklist' || t === 'points') && { items: [] }), ...(t === 'points' && { marker: 'dot' as Marker }), ...(t === 'link' && { pinned: true }) }])}><Icon size={16} />{SECTION_TYPES[t].label}</DropdownMenu.Item>;
           })}
         </DropdownMenu.Content></DropdownMenu.Portal>
       </DropdownMenu.Root>

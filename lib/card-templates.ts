@@ -1,5 +1,5 @@
 import { Calendar, CircleCheck, FileText, Image, MapPin } from 'lucide-react';
-import { MAX_PINNED, type CardData, type CardNode, type Kind } from './types';
+import { type CardData, type CardNode, type Kind } from './types';
 
 /**
  * Every card is a note. A template only picks its icon and adds the sections that kind of note usually needs;
@@ -49,8 +49,7 @@ export function migrateCard(d: CardData): CardData {
   const sourceKeys = ['author', 'publisher', 'published', 'accessed', 'reference', 'excerpt'] as const;
   if (out.url && ['person', 'org', 'place'].includes(out.kind) && !sourceKeys.some((k) => out[k])) {
     const sections = out.sections ?? [];
-    const pinned = sections.filter((x) => x.pinned).length;
-    out.sections = [...sections, { id: `link-${Math.random().toString(36).slice(2, 8)}`, type: 'link', title: 'Link', url: out.url, ...(pinned < MAX_PINNED && { pinned: true }) }];
+    out.sections = [...sections, { id: `link-${Math.random().toString(36).slice(2, 8)}`, type: 'link', title: 'Link', url: out.url, pinned: true }];
     delete out.url;
   }
   if (out.kind === 'image' && out.src === undefined) out.src = '';

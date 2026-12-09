@@ -10,7 +10,7 @@ import { notePlain } from '@/lib/note-text';
 import { MarkerGlyph } from './marker';
 import { filterCount, matches, type Filter } from '@/lib/filter';
 import { mapUrl } from '@/lib/card-templates';
-import { KINDS, MAX_PINNED, STATUSES, cardImages, frameStyle, type CardData, type CardNode, type Section, type Status, EDGE_COLORS, type EdgeData } from '@/lib/types';
+import { KINDS, STATUSES, cardImages, frameStyle, type CardData, type CardNode, type Section, type Status, EDGE_COLORS, type EdgeData } from '@/lib/types';
 
 export const STATUS_ICON = { verified: CircleCheck, alleged: AlertTriangle, hypothesis: Lightbulb, question: CircleHelp };
 export function StatusBadge({ status }: { status: Status }) {
@@ -18,7 +18,7 @@ export function StatusBadge({ status }: { status: Status }) {
   return <span className={`st st-${status}`}><Icon size={13} />{STATUSES[status]}</span>;
 }
 
-// Up to MAX_PINNED sections the user chose to show on the card face.
+// Sections the user chose to show on the card face.
 /** Only web links open; anything else (javascript:, data:) is shown as text. */
 const safeUrl = (u?: string) => (u && /^https?:\/\//i.test(u.trim()) ? u.trim() : undefined);
 const hostOf = (u: string) => u.replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0];
@@ -50,7 +50,7 @@ function LocationChip({ d, compact, iconOnly }: { d: CardData; compact?: boolean
     </a>
   );
 }
-const pinnedLinks = (d: { sections?: Section[] }) => (d.sections ?? []).filter((x) => x.pinned && x.type === 'link' && safeUrl(x.url)).slice(0, MAX_PINNED);
+const pinnedLinks = (d: { sections?: Section[] }) => (d.sections ?? []).filter((x) => x.pinned && x.type === 'link' && safeUrl(x.url));
 
 function Pinned({ s }: { s: Section }) {
   if (s.type === 'checklist') {
@@ -142,7 +142,7 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
       {(data.location?.trim() || mapUrl(data.map)) && <div className="card-locs"><LocationChip d={data} compact /></div>}
       {data.excerpt ? <div className="card-q" ref={fitRef}>“{data.excerpt}”{data.reference && ` ${data.reference}`}</div>
         : data.summary && data.kind !== 'image' ? <div className="card-s" ref={fitRef}>{data.summary}</div> : null}
-      {data.sections?.filter((x) => x.pinned).sort((a, b) => (data.order?.indexOf(`s:${a.id}`) ?? 0) - (data.order?.indexOf(`s:${b.id}`) ?? 0)).slice(0, MAX_PINNED).map((x) => <Pinned key={x.id} s={x} />)}
+      {data.sections?.filter((x) => x.pinned).sort((a, b) => (data.order?.indexOf(`s:${a.id}`) ?? 0) - (data.order?.indexOf(`s:${b.id}`) ?? 0)).map((x) => <Pinned key={x.id} s={x} />)}
     </div>
   );
 });
