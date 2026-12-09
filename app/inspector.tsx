@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useBoard } from '@/lib/store';
 import {
-  cardImages, fromImages, COLORS, KINDS, SECTION_TYPES, SHAPES, SHAPE_USE, STATUSES,
+  cardImages, fromImages, COLORS, KINDS, DEFAULT_SHOWN, SECTION_TYPES, SHAPES, SHAPE_USE, STATUSES,
   MARKERS, type CardData, type CardNode, type Kind, type Marker, type Section, type Shape, type Status,
 EDGE_COLORS, ARROWS, LINES, type EdgeColor, type EdgeData, type Arrows, type Line,
 } from '@/lib/types';
@@ -384,7 +384,7 @@ function Sections({ sections, onChange, cardTitle, readOnly, extra, ord }: { sec
           {extra.length > 0 && <DropdownMenu.Separator className="m-sep" />}
           {(Object.keys(SECTION_TYPES) as Section['type'][]).map((t) => {
             const Icon = SECTION_TYPES[t].icon;
-            return <DropdownMenu.Item key={t} className="mi" onSelect={() => onChange([...sections, { id: uid(), type: t, title: SECTION_TYPES[t].label, ...((t === 'checklist' || t === 'points') && { items: [] }), ...(t === 'points' && { marker: 'dot' as Marker }), ...(t === 'link' && { pinned: true }) }])}><Icon size={16} />{SECTION_TYPES[t].label}</DropdownMenu.Item>;
+            return <DropdownMenu.Item key={t} className="mi" onSelect={() => onChange([...sections, { id: uid(), type: t, title: SECTION_TYPES[t].label, ...((t === 'checklist' || t === 'points') && { items: [] }), ...(t === 'points' && { marker: 'dot' as Marker }), ...(pinned < DEFAULT_SHOWN && { pinned: true }) }])}><Icon size={16} />{SECTION_TYPES[t].label}</DropdownMenu.Item>;
           })}
         </DropdownMenu.Content></DropdownMenu.Portal>
       </DropdownMenu.Root>

@@ -51,6 +51,8 @@ export const SECTION_TYPES = {
   quote: { label: 'Quote', icon: Quote },
   link: { label: 'Link', icon: Link2 },
 } as const;
+/** New sections show on the card face by default until this many are shown; the user can show or hide any of them. */
+export const DEFAULT_SHOWN = 3;
 export type ChecklistItem = { id: string; text: string; done: boolean };
 export const MARKERS = { dot: 'Dots', number: 'Numbers', tick: 'Ticks', cross: 'Crosses', none: 'No marker' } as const;
 export type Marker = keyof typeof MARKERS;
