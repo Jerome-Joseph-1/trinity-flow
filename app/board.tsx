@@ -64,6 +64,10 @@ function Pinned({ s }: { s: Section }) {
       {items.slice(0, 5).map((i, n) => <span key={i.id} className="pin-i"><MarkerGlyph marker={s.marker} i={n} size={11} />{i.text}</span>)}
       {items.length > 5 && <span className="pin-more">+{items.length - 5} more</span>}</div> : null;
   }
+  if (s.type === 'table') {
+    const [head, ...body] = s.rows ?? [];
+    return head ? <div className="pin"><span className="pin-t">{s.title} · {body.length} row{body.length === 1 ? '' : 's'}</span><span className="pin-x pin-tbl">{head.filter(Boolean).join(' · ')}</span></div> : null;
+  }
   if (s.type === 'link') return safeUrl(s.url) ? <div className="pin pin-link"><LinkChip s={s} /></div> : null;
   const text = s.type === 'quote' ? s.text : notePlain(s.text);
   return text ? <div className="pin"><span className="pin-t">{s.title}</span><span className={s.type === 'quote' ? 'pin-q' : 'pin-x'}>{text}</span></div> : null;

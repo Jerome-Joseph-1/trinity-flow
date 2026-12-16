@@ -1020,3 +1020,17 @@ body>div:first-of-type{animation:fade-in .18s ease}
 .peer-cursor span{position:absolute;left:14px;top:16px;padding:2px 7px;border-radius:6px;color:#fff;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;box-shadow:var(--sh-1)}
 .peer-sel{position:absolute;left:0;top:0;border:2px solid;border-radius:12px;pointer-events:none;z-index:999;opacity:.85}
 .m-e .muted{margin-left:4px;flex:none}
+
+/* CSV table section */
+.tbl-empty{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1.5px dashed var(--line-2);border-radius:8px;padding:12px}
+.tbl-empty .hint{margin:0}
+.tblp{position:relative;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 10px;overflow:hidden}
+.tblp:hover{border-color:var(--line-2)}
+.tblp table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.tblp th,.tblp td{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tblp th{color:var(--text-2);font-weight:600}
+.tbl-grid{flex:1;block-size:auto;border:0;--rdg-background-color:var(--surface);--rdg-header-background-color:var(--surface-3);--rdg-border-color:var(--line);--rdg-color:var(--text);--rdg-row-hover-background-color:var(--surface-3);--rdg-selection-color:var(--accent);font-size:13px}
+.tbl-hc{display:flex;align-items:center;gap:2px;height:100%}
+.tbl-hc .bare{flex:1;min-width:0;font-weight:600}
+.tbl-err{padding:8px 20px;margin:0}
+.pin-tbl{color:var(--text-3)}

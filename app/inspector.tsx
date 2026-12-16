@@ -21,6 +21,8 @@ import { notePlain, wordCount } from '@/lib/note-text';
 // The editor is loaded only when a card with a note is open.
 const NotePreviewBody = dynamic(() => import('./note-editor').then((m) => m.NotePreviewBody), { ssr: false });
 const NoteDialog = dynamic(() => import('./note-editor').then((m) => m.NoteDialog), { ssr: false });
+// The table grid is loaded only when a card with a table is open.
+const TableSection = dynamic(() => import('./table-section').then((m) => m.TableSection), { ssr: false });
 
 function Note({ s, set, cardTitle, readOnly }: { s: Section; set: (p: Partial<Section>) => void; cardTitle: string; readOnly?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -373,7 +375,9 @@ function Sections({ sections, onChange, cardTitle, readOnly, extra, ord }: { sec
                 </DropdownMenu.Content></DropdownMenu.Portal>
               </DropdownMenu.Root>
             </div>
-            <div className="sect-b">{s.type === 'text' ? <Note s={s} set={(p) => set(s.id, p)} cardTitle={cardTitle} readOnly={readOnly} /> : <SectionEditor s={s} set={(p) => set(s.id, p)} />}</div>
+            <div className="sect-b">{s.type === 'text' ? <Note s={s} set={(p) => set(s.id, p)} cardTitle={cardTitle} readOnly={readOnly} />
+              : s.type === 'table' ? <TableSection s={s} set={(p) => set(s.id, p)} cardTitle={cardTitle} readOnly={readOnly} />
+              : <SectionEditor s={s} set={(p) => set(s.id, p)} />}</div>
           </div>
         );
       })}

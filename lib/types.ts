@@ -1,5 +1,5 @@
 import type { Edge, Node } from '@xyflow/react';
-import { AlignLeft, Building2, Calendar, FileText, Image, Link2, List, ListChecks, MapPin, MessageSquareText, Quote, StickyNote, User } from 'lucide-react';
+import { AlignLeft, Building2, Calendar, FileText, Image, Link2, List, ListChecks, MapPin, MessageSquareText, Quote, StickyNote, Table, User } from 'lucide-react';
 
 export const KINDS = {
   note: { label: 'Note', icon: StickyNote },
@@ -50,13 +50,16 @@ export const SECTION_TYPES = {
   text: { label: 'Text', icon: AlignLeft },
   quote: { label: 'Quote', icon: Quote },
   link: { label: 'Link', icon: Link2 },
+  table: { label: 'CSV table', icon: Table },
 } as const;
 /** New sections show on the card face by default until this many are shown; the user can show or hide any of them. */
 export const DEFAULT_SHOWN = 3;
 export type ChecklistItem = { id: string; text: string; done: boolean };
 export const MARKERS = { dot: 'Dots', number: 'Numbers', tick: 'Ticks', cross: 'Crosses', none: 'No marker' } as const;
 export type Marker = keyof typeof MARKERS;
-export type Section = { id: string; type: keyof typeof SECTION_TYPES; title: string; text?: string; url?: string; items?: ChecklistItem[]; marker?: Marker; pinned?: boolean };
+export type Section = { id: string; type: keyof typeof SECTION_TYPES; title: string; text?: string; url?: string; items?: ChecklistItem[]; marker?: Marker; pinned?: boolean;
+  rows?: string[][]; file?: string; // table: header row first, and the CSV file it came from
+};
 
 /** x and y are the point of the image kept in view, in % from its left and top; zoom is 1 (fill the shape) or more. */
 export type ImageFrame = { x: number; y: number; zoom: number };
