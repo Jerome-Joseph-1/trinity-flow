@@ -1034,3 +1034,8 @@ body>div:first-of-type{animation:fade-in .18s ease}
 .tbl-hc .bare{flex:1;min-width:0;font-weight:600}
 .tbl-err{padding:8px 20px;margin:0}
 .pin-tbl{color:var(--text-3)}
+.tbl-h{gap:6px}
+.tbl-h .crumb{flex:1;overflow:hidden}
+.tbl-h .push{display:none}
+.tbl-h .btn,.tbl-h .ib{flex:none}
+@media (max-width:640px){.tbl-h{padding:0 8px 0 14px}.tbl-h .crumb b,.tbl-h .crumb svg:nth-of-type(2),.tbl-h .wide{display:none}}

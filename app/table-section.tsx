@@ -95,14 +95,14 @@ function TableDialog({ s, set, cardTitle, readOnly, onClose }: Props & { onClose
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
         <Dialog.Content className="note-dlg" aria-describedby={undefined}>
-          <div className="note-h">
+          <div className="note-h tbl-h">
             <Dialog.Title className="crumb"><Table size={16} /><b className="ell">{cardTitle || 'Untitled card'}</b><ChevronRight size={16} /><span>{s.title}</span></Dialog.Title>
             <div className="push" />
             {csv.el}
             {!readOnly && <>
-              <button className="btn sm" onClick={() => save(head, [...body, head.map(() => '')])}><Plus size={14} />Row</button>
-              <button className="btn sm" onClick={() => save([...head, `Column ${head.length + 1}`], body.map((r) => [...r, '']))}><Plus size={14} />Column</button>
-              <button className="btn sm" onClick={csv.pick}><FileUp size={14} />Replace CSV</button>
+              <button className="btn sm" aria-label="Add row" onClick={() => save(head, [...body, head.map(() => '')])}><Plus size={14} /><span>Row</span></button>
+              <button className="btn sm" aria-label="Add column" onClick={() => save([...head, `Column ${head.length + 1}`], body.map((r) => [...r, '']))}><Plus size={14} /><span>Column</span></button>
+              <button className="btn sm" aria-label="Replace CSV" onClick={csv.pick}><FileUp size={14} /><span className="wide">Replace CSV</span></button>
             </>}
             <button className="ib" aria-label="Download CSV" title="Download CSV" onClick={download}><Download size={18} /></button>
             <Dialog.Close asChild><button className="ib" aria-label="Close" title="Close  Esc"><X size={18} /></button></Dialog.Close>
