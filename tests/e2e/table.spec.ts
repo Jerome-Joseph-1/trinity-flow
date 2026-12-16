@@ -30,6 +30,14 @@ test('attach, view and edit a CSV table', async ({ browser }) => {
   await page.keyboard.press('ControlOrMeta+A');
   await page.keyboard.type('Lead analyst');
   await page.keyboard.press('Enter');
+  // Search narrows the rows; an edit made while searching lands on the right row.
+  await page.getByRole('searchbox', { name: 'Search the table' }).fill('bob');
+  await expect(grid.getByRole('row')).toHaveCount(2);
+  await grid.getByRole('gridcell', { name: 'Source' }).dblclick();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('Informant');
+  await page.keyboard.press('Enter');
+  await page.getByRole('searchbox', { name: 'Search the table' }).fill('');
   await page.getByRole('button', { name: 'Add row' }).click();
   await expect(grid.getByRole('row')).toHaveCount(4); // header and three rows
   await page.keyboard.press('Escape');
@@ -38,6 +46,7 @@ test('attach, view and edit a CSV table', async ({ browser }) => {
   await page.reload();
   await page.locator('.react-flow__node', { hasText: 'People' }).click();
   await expect(page.locator('.tblp')).toContainText('Lead analyst');
+  await expect(page.locator('.tblp')).toContainText('Informant');
   await expect(page.locator('.tblp')).toContainText('3 rows × 3 columns');
   await context.close();
 });
