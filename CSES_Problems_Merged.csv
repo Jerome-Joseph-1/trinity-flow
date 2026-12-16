@@ -1,0 +1,419 @@
+﻿Section,#,Problem,Est. CF rating,Core technique (PDF),Open problem,Rating provenance,Direct URL
+Introductory Problems,,,,,,,
+Introductory Problems,1,Weird Algorithm,800,Simulation,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1068/
+Introductory Problems,2,Missing Number,800,Math / XOR,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1083/
+Introductory Problems,3,Repetitions,800,Linear scan,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1069/
+Introductory Problems,4,Increasing Array,800,Greedy,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1094/
+Introductory Problems,5,Permutations,900,Constructive,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1070/
+Introductory Problems,6,Number Spiral,1000,Math / Indexing,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1071/
+Introductory Problems,7,Two Knights,1100,Combinatorics,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1072/
+Introductory Problems,8,Two Sets,1100,Constructive / Math,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1092/
+Introductory Problems,9,Bit Strings,800,Modular exponentiation,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1617/
+Introductory Problems,10,Trailing Zeros,900,Number theory (Legendre's formula),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1618/
+Introductory Problems,11,Coin Piles,1000,Math / Divisibility,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1754/
+Introductory Problems,12,Palindrome Reorder,1000,Frequency counting / Constructive,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1755/
+Introductory Problems,13,Gray Code,1100,Bitwise / Recursion,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2205/
+Introductory Problems,14,Tower of Hanoi,1100,Recursion,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2165/
+Introductory Problems,15,Creating Strings,1000,Backtracking / next_permutation,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1622/
+Introductory Problems,16,Apple Division,1100,Bitmask / Backtracking,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1623/
+Introductory Problems,17,Chessboard and Queens,1200,Backtracking,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1624/
+Introductory Problems,18,Raab Game I,1300,Constructive / Greedy,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3399/
+Introductory Problems,19,Mex Grid Construction,1300,Brute force / XOR pattern,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3419/
+Introductory Problems,20,Knight Moves Grid,1200,BFS on grid,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3217/
+Introductory Problems,21,Grid Coloring I,1200,Greedy / Constructive,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3311/
+Introductory Problems,22,Digit Queries,1400,Math / Binary search,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2431/
+Introductory Problems,23,String Reorder,1400,Greedy / Constructive,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1743/
+Introductory Problems,24,Grid Path Description,1500,Backtracking with pruning,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1625/
+Sorting and Searching,,,,,,,
+Sorting and Searching,1,Distinct Numbers,800,Sorting / Set,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1621/
+Sorting and Searching,2,Apartments,1000,Sorting + Two pointers,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1084/
+Sorting and Searching,3,Ferris Wheel,1000,Sorting + Two pointers,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1090/
+Sorting and Searching,4,Concert Tickets,1200,Multiset (upper_bound),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1091/
+Sorting and Searching,5,Restaurant Customers,1200,Sweep line / Coordinate compression,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1619/
+Sorting and Searching,6,Movie Festival,1100,Interval scheduling greedy,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1629/
+Sorting and Searching,7,Sum of Two Values,1000,Hashing / Two pointers,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1640/
+Sorting and Searching,8,Maximum Subarray Sum,1000,Kadane's algorithm,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1643/
+Sorting and Searching,9,Stick Lengths,1100,Median greedy,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1074/
+Sorting and Searching,10,Missing Coin Sum,1300,Sorting + Greedy prefix reachability,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2183/
+Sorting and Searching,11,Collecting Numbers,1100,Index inversion tracking,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2216/
+Sorting and Searching,12,Collecting Numbers II,1400,Local delta updates on swaps,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2217/
+Sorting and Searching,13,Playlist,1200,Sliding window / Two pointers,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1141/
+Sorting and Searching,14,Towers,1200,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1073/
+Sorting and Searching,15,Traffic Lights,1300,std::set + std::multiset,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1163/
+Sorting and Searching,16,Distinct Values Subarrays,1200,Two pointers / Counting,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3420/
+Sorting and Searching,17,Distinct Values Subsequences,1300,Combinatorics / Frequency map,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3421/
+Sorting and Searching,18,Josephus Problem I,1200,Queue / Circular simulation,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2162/
+Sorting and Searching,19,Josephus Problem II,1500,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2163/
+Sorting and Searching,20,Nested Ranges Check,1400,Sorting + Running max/min,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2168/
+Sorting and Searching,21,Nested Ranges Count,1600,Sorting + Fenwick tree / OST,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2169/
+Sorting and Searching,22,Room Allocation,1400,Sweep line + Min-heap,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1164/
+Sorting and Searching,23,Factory Machines,1300,Binary search on answer,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1620/
+Sorting and Searching,24,Tasks and Deadlines,1200,Exchange argument greedy,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1630/
+Sorting and Searching,25,Reading Books,1300,Greedy ( ),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1631/
+Sorting and Searching,26,Sum of Three Values,1300,Sorting + Two pointers,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1641/
+Sorting and Searching,27,Sum of Four Values,1500,Pair sums / Meet-in-the-middle,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1642/
+Sorting and Searching,28,Nearest Smaller Values,1200,Monotonic stack,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1645/
+Sorting and Searching,29,Subarray Sums I,1100,Two pointers (positive elements),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1660/
+Sorting and Searching,30,Subarray Sums II,1300,Prefix sums + Hash map,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1661/
+Sorting and Searching,31,Subarray Divisibility,1300,Prefix sums modulo,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1662/
+Sorting and Searching,32,Distinct Values Subarrays II,1400,Sliding window with at most distinct,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2428/
+Sorting and Searching,33,Array Division,1400,Binary search on answer,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1085/
+Sorting and Searching,34,Movie Festival II,1500,Greedy + multiset,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1632/
+Sorting and Searching,35,Maximum Subarray Sum II,1500,Prefix sums + Sliding window / Multiset,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1644/
+Dynamic Programming,,,,,,,
+Dynamic Programming,1,Dice Combinations,1100,1D linear DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1633/
+Dynamic Programming,2,Minimizing Coins,1100,Unbounded knapsack (min coins),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1634/
+Dynamic Programming,3,Coin Combinations I,1100,Ordered coin change DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1635/
+Dynamic Programming,4,Coin Combinations II,1200,Unordered coin change DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1636/
+Dynamic Programming,5,Removing Digits,1100,1D DP / Greedy,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1637/
+Dynamic Programming,6,Grid Paths I,1100,2D grid DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1638/
+Dynamic Programming,7,Book Shop,1200,0/1 Knapsack,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1158/
+Dynamic Programming,8,Array Description,1300,2D state DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1746/
+Dynamic Programming,9,Counting Towers,1500,State transition DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2413/
+Dynamic Programming,10,Edit Distance,1300,2D string DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1639/
+Dynamic Programming,11,Longest Common Subsequence,1300,2D LCS DP + Backtracking,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3403/
+Dynamic Programming,12,Rectangle Cutting,1400,2D interval/dimension DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1744/
+Dynamic Programming,13,Minimal Grid Path,1600,Diagonal BFS / Greedy DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3359/
+Dynamic Programming,14,Money Sums,1200,Subset sum DP / Bitset,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1745/
+Dynamic Programming,15,Removal Game,1500,Interval game-theory DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1097/
+Dynamic Programming,16,Two Sets II,1400,Subset sum DP + Modular inverse,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1093/
+Dynamic Programming,17,Mountain Range,1600,Monotonic stack + DP / Segment tree,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3314/
+Dynamic Programming,18,Increasing Subsequence,1400,LIS,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1145/
+Dynamic Programming,19,Projects,1500,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1140/
+Dynamic Programming,20,Elevator Rides,1700,Bitmask DP ( ),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1653/
+Dynamic Programming,21,Counting Tilings,1800,Broken-profile bitmask DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2181/
+Dynamic Programming,22,Counting Numbers,1700,Digit DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2220/
+Dynamic Programming,23,Increasing Subsequence II,1700,DP + Fenwick tree,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1748/
+Graph Algorithms,,,,,,,
+Graph Algorithms,1,Counting Rooms,1100,Grid DFS/BFS,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1192/
+Graph Algorithms,2,Labyrinth,1200,Grid BFS + Path reconstruction,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1193/
+Graph Algorithms,3,Building Roads,1100,Connected components / DSU,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1666/
+Graph Algorithms,4,Message Route,1200,Unweighted BFS shortest path,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1667/
+Graph Algorithms,5,Building Teams,1200,Bipartite graph 2-coloring,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1668/
+Graph Algorithms,6,Round Trip,1300,Undirected cycle detection (DFS),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1669/
+Graph Algorithms,7,Monsters,1500,Multi-source BFS,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1194/
+Graph Algorithms,8,Shortest Routes I,1300,Dijkstra's algorithm,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1671/
+Graph Algorithms,9,Shortest Routes II,1300,Floyd-Warshall,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1672/
+Graph Algorithms,10,High Score,1600,Bellman-Ford + Positive cycle reachability,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1673/
+Graph Algorithms,11,Flight Discount,1500,State-space Dijkstra (layered graph),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1195/
+Graph Algorithms,12,Cycle Finding,1600,Bellman-Ford negative cycle reconstruction,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1197/
+Graph Algorithms,13,Flight Routes,1600,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1196/
+Graph Algorithms,14,Round Trip II,1400,Directed cycle detection (3-color DFS),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1678/
+Graph Algorithms,15,Course Schedule,1300,Topological sort (Kahn's / DFS),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1679/
+Graph Algorithms,16,Longest Flight Route,1400,DAG DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1680/
+Graph Algorithms,17,Game Routes,1400,DAG path counting DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1681/
+Graph Algorithms,18,Investigation,1600,Dijkstra + Shortest-path DAG DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1202/
+Graph Algorithms,19,Planets Queries I,1500,Functional graph binary lifting,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1750/
+Graph Algorithms,20,Planets Queries II,1900,Functional graph (cycles + trees + LCA/lifting),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1160/
+Graph Algorithms,21,Planets Cycles,1600,Functional graph cycle & tail lengths,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1751/
+Graph Algorithms,22,Road Reparation,1300,Minimum Spanning Tree (Kruskal / Prim),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1675/
+Graph Algorithms,23,Road Construction,1300,Disjoint Set Union (DSU),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1676/
+Graph Algorithms,24,Flight Routes Check,1500,Strong connectivity check (Kosaraju / Tarjan),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1682/
+Graph Algorithms,25,Planets and Kingdoms,1500,Strongly Connected Components (SCC),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1683/
+Graph Algorithms,26,Giant Pizza,1700,2-SAT (Implication graph + SCC),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1684/
+Graph Algorithms,27,Coin Collector,1700,SCC condensation + DAG DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1686/
+Graph Algorithms,28,Mail Delivery,1600,Undirected Eulerian circuit (Hierholzer's),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1691/
+Graph Algorithms,29,De Bruijn Sequence,1700,Directed Eulerian circuit on -mers,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1692/
+Graph Algorithms,30,Teleporters Path,1700,Directed Eulerian path,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1693/
+Graph Algorithms,31,Hamiltonian Flights,1800,Bitmask DP on DAG/graph,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1690/
+Graph Algorithms,32,Knight's Tour,1700,Backtracking + Warnsdorff's heuristic,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1689/
+Graph Algorithms,33,Download Speed,1700,Maximum flow (Dinic / Edmonds-Karp),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1694/
+Graph Algorithms,34,Police Chase,1700,Minimum - cut (Max-flow min-cut),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1695/
+Graph Algorithms,35,School Dance,1600,Maximum bipartite matching (Kuhn / Dinic),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1696/
+Graph Algorithms,36,Distinct Routes,1800,Edge-disjoint paths via unit-capacity max flow,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1711/
+Range Queries,,,,,,,
+Range Queries,1,Static Range Sum Queries,1000,Prefix sums,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1646/
+Range Queries,2,Static Range Minimum Queries,1200,Sparse table,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1647/
+Range Queries,3,Dynamic Range Sum Queries,1200,Fenwick tree (BIT) / Segment tree,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1648/
+Range Queries,4,Dynamic Range Minimum Queries,1300,Segment tree,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1649/
+Range Queries,5,Range Xor Queries,1100,Prefix XOR,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1650/
+Range Queries,6,Range Update Queries,1300,Difference array + BIT / Lazy segment tree,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1651/
+Range Queries,7,Forest Queries,1200,2D prefix sums,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1652/
+Range Queries,8,Hotel Queries,1400,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1143/
+Range Queries,9,List Removals,1400,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1749/
+Range Queries,10,Salary Queries,1500,Coordinate compression + BIT / PBDS,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1144/
+Range Queries,11,Prefix Sum Queries,1500,"Segment tree storing (sum, max_prefix)",Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2166/
+Range Queries,12,Pizzeria Queries,1600,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2206/
+Range Queries,13,Visible Buildings Queries,1600,Monotonic stack / Segment tree walk,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3304/
+Range Queries,14,Range Interval Queries,1600,Offline sweep line / Merge-sort tree / BIT,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3163/
+Range Queries,15,Subarray Sum Queries,1500,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1190/
+Range Queries,16,Subarray Sum Queries II,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3226/
+Range Queries,17,Distinct Values Queries,1500,Offline queries + BIT on last occurrence,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1734/
+Range Queries,18,Distinct Values Queries II,1800,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3356/
+Range Queries,19,Increasing Array Queries,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2416/
+Range Queries,20,Movie Festival Queries,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1664/
+Range Queries,21,Forest Queries II,1600,2D Fenwick tree / 2D segment tree,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1739/
+Range Queries,22,Range Updates and Sums,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1735/
+Range Queries,23,Polynomial Queries,1800,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1736/
+Range Queries,24,Range Queries and Copies,1800,Persistent segment tree,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1737/
+Range Queries,25,Missing Coin Sum Queries,2000,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2184/
+Tree Algorithms,,,,,,,
+Tree Algorithms,1,Subordinates,1100,Subtree size DFS,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1674/
+Tree Algorithms,2,Tree Matching,1400,Tree DP (matching vs. unmatched),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1130/
+Tree Algorithms,3,Tree Diameter,1300,Two BFS/DFS or tree DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1131/
+Tree Algorithms,4,Tree Distances I,1500,Rerooting DP / Diameter endpoints,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1132/
+Tree Algorithms,5,Tree Distances II,1600,Rerooting DP (subtree sizes + sum of depths),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1133/
+Tree Algorithms,6,Company Queries I,1400,Binary lifting ( -th ancestor),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1687/
+Tree Algorithms,7,Company Queries II,1500,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1688/
+Tree Algorithms,8,Distance Queries,1500,LCA + Depth formula,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1135/
+Tree Algorithms,9,Counting Paths,1500,Difference array on tree + LCA,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1136/
+Tree Algorithms,10,Subtree Queries,1400,Euler tour flattening + BIT / Segment tree,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1137/
+Tree Algorithms,11,Path Queries,1500,Euler tour + BIT / Segment tree,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1138/
+Tree Algorithms,12,Path Queries II,1900,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2134/
+Tree Algorithms,13,Distinct Colors,1600,Small-to-large (DSU on tree) / Euler tour + BIT,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1139/
+Tree Algorithms,14,Finding a Centroid,1500,Tree centroid via subtree sizes,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2079/
+Tree Algorithms,15,Fixed-Length Paths I,1800,Centroid decomposition / Small-to-large DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2080/
+Tree Algorithms,16,Fixed-Length Paths II,2000,Centroid decomposition + BIT / Sliding window,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2081/
+Mathematics,,,,,,,
+Mathematics,1,Josephus Queries,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2164/
+Mathematics,2,Exponentiation,1000,Binary exponentiation modulo,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1095/
+Mathematics,3,Exponentiation II,1300,Fermat's Little Theorem ( ),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1712/
+Mathematics,4,Counting Divisors,1200,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1713/
+Mathematics,5,Common Divisors,1500,Harmonic / Multiple counting up to,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1081/
+Mathematics,6,Sum of Divisors,1600,Floor sum / Divisor sum identity,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1082/
+Mathematics,7,Divisor Analysis,1600,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2182/
+Mathematics,8,Prime Multiples,1500,Inclusion-exclusion over prime factors,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2185/
+Mathematics,9,Counting Coprime Pairs,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2417/
+Mathematics,10,Next Prime,1300,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3396/
+Mathematics,11,Binomial Coefficients,1200,Factorials + Modular inverse,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1079/
+Mathematics,12,Creating Strings II,1300,Multinomial coefficients,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1715/
+Mathematics,13,Distributing Apples,1300,Stars and bars combinatorics,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1716/
+Mathematics,14,Christmas Party,1500,Derangements ( ),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1717/
+Mathematics,15,Permutation Order,1600,Factoradic / Lehmer code,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3397/
+Mathematics,16,Permutation Rounds,1500,Cycle decomposition + LCM,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3398/
+Mathematics,17,Bracket Sequences I,1400,Catalan numbers,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2064/
+Mathematics,18,Bracket Sequences II,1700,Ballot problem / Catalan reflection method,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2187/
+Mathematics,19,Counting Necklaces,1700,Burnside's lemma on cyclic shifts,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2209/
+Mathematics,20,Counting Grids,1800,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2210/
+Mathematics,21,Fibonacci Numbers,1300,Matrix exponentiation / Fast doubling,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1722/
+Mathematics,22,Throwing Dice,1300,DP / Matrix exponentiation,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1096/
+Mathematics,23,Graph Paths I,1500,Adjacency matrix exponentiation,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1723/
+Mathematics,24,Graph Paths II,1700,Min-plus matrix exponentiation,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1724/
+Mathematics,25,System of Linear Equations,1800,Gaussian elimination,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3154/
+Mathematics,26,Sum of Four Squares,1600,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3355/
+Mathematics,27,Triangle Number Sums,1600,Triangular numbers decomposition,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3406/
+Mathematics,28,Dice Probability,1400,Expected value / Probability DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1725/
+Mathematics,29,Moving Robots,1800,Linearity of expectation + Grid/matrix DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1726/
+Mathematics,30,Candy Lottery,1600,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1727/
+Mathematics,31,Inversion Probability,1600,Linearity of expectation on pairs,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1728/
+Mathematics,32,Stick Game,1400,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1729/
+Mathematics,33,Nim Game I,1300,XOR-sum Nim theorem,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1730/
+Mathematics,34,Nim Game II,1400,Nim modulo,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1098/
+Mathematics,35,Stair Game,1500,Odd-indexed staircase Nim,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1099/
+Mathematics,36,Grundy's Game,1700,Sprague-Grundy theorem + Mex,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2207/
+Mathematics,37,Another Game,1600,Parity / Grundy analysis,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2208/
+String Algorithms,,,,,,,
+String Algorithms,1,Word Combinations,1400,Trie + DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1731/
+String Algorithms,2,String Matching,1300,KMP / Z-algorithm / String hashing,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1753/
+String Algorithms,3,Finding Borders,1400,Prefix function ( -array) / Hashing,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1732/
+String Algorithms,4,Finding Periods,1400,Periodicity lemma + Prefix function / Hashing,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1733/
+String Algorithms,5,Minimal Rotation,1600,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1110/
+String Algorithms,6,Longest Palindrome,1500,Manacher's algorithm,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1111/
+String Algorithms,7,All Palindromes,1600,Manacher's algorithm + Difference array,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3138/
+String Algorithms,8,Required Substring,1700,Aho-Corasick / KMP automaton DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1112/
+String Algorithms,9,Palindrome Queries,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2420/
+String Algorithms,10,Finding Patterns,1600,Aho-Corasick / Suffix array + Binary search,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2102/
+String Algorithms,11,Counting Patterns,1700,Aho-Corasick fail-link counts / Suffix array,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2103/
+String Algorithms,12,Pattern Positions,1700,Aho-Corasick / Suffix array + RMQ,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2104/
+String Algorithms,13,Distinct Substrings,1600,Suffix array + LCP array,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2105/
+String Algorithms,14,Distinct Subsequences,1500,Subsequence counting DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1149/
+String Algorithms,15,Repeating Substring,1700,Suffix array + LCP maximum,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2106/
+String Algorithms,16,String Functions,1500,Z-algorithm + Prefix function,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2107/
+String Algorithms,17,Inverse Suffix Array,1900,Constructive string recovery from suffix array,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3225/
+String Algorithms,18,String Transform,1800,Burrows-Wheeler Transform (BWT) inverse,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1113/
+String Algorithms,19,Substring Order I,1900,Suffix array + LCP / Suffix automaton,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2108/
+String Algorithms,20,Substring Order II,2000,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2109/
+String Algorithms,21,Substring Distribution,1900,Suffix array + LCP difference array,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2110/
+Geometry,,,,,,,
+Geometry,1,Point Location Test,1200,Cross product orientation,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2189/
+Geometry,2,Line Segment Intersection,1500,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2190/
+Geometry,3,Polygon Area,1300,Shoelace formula,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2191/
+Geometry,4,Point in Polygon,1600,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2192/
+Geometry,5,Polygon Lattice Points,1600,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2193/
+Geometry,6,Minimum Euclidean Distance,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2194/
+Geometry,7,Convex Hull,1600,Monotone chain / Graham scan,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2195/
+Geometry,8,Maximum Manhattan Distances,1300,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3410/
+Geometry,9,All Manhattan Distances,1500,Coordinate sorting + Prefix sums per axis,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3411/
+Geometry,10,Intersection Points,1800,Sweep line + Fenwick tree,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1740/
+Geometry,11,Line Segments Trace I,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3427/
+Geometry,12,Line Segments Trace II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3428/
+Geometry,13,Lines and Queries I,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3429/
+Geometry,14,Lines and Queries II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3430/
+Geometry,15,Area of Rectangles,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1741/
+Geometry,16,Robot Path,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1742/
+Advanced Techniques,,,,,,,
+Advanced Techniques,1,Meet in the Middle,1600,Split array in half + Binary search / Hash,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1628/
+Advanced Techniques,2,Hamming Distance,1500,Bitmask pairwise XOR / Popcount,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2136/
+Advanced Techniques,3,Corner Subgrid Check,1800,Pigeonhole / Bitset / Grid color matching,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3360/
+Advanced Techniques,4,Corner Subgrid Count,1900,Bitset / Fast subset convolution / Grid intersection,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2137/
+Advanced Techniques,5,Reachable Nodes,1900,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2138/
+Advanced Techniques,6,Reachability Queries,2000,Offline / Batched bitset DAG reachability,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2143/
+Advanced Techniques,7,Cut and Paste,1700,Treap / Rope (implicit key split & merge),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2072/
+Advanced Techniques,8,Substring Reversals,1800,Implicit treap with lazy reverse flag,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2073/
+Advanced Techniques,9,Reversals and Sums,1800,Implicit treap with lazy reverse + subtree sum,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2074/
+Advanced Techniques,10,Necessary Roads,1800,Tarjan's bridge-finding algorithm,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2076/
+Advanced Techniques,11,Necessary Cities,1800,Tarjan's articulation points algorithm,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2077/
+Advanced Techniques,12,Eulerian Subgraphs,1900,Cycle space dimension ( ),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2078/
+Advanced Techniques,13,Monster Game I,1900,Convex Hull Trick (CHT) / Line container DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2084/
+Advanced Techniques,14,Monster Game II,2000,Li Chao segment tree,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2085/
+Advanced Techniques,15,Subarray Squares,2000,Convex Hull Trick / Divide-and-conquer DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2086/
+Advanced Techniques,16,Houses and Schools,2200,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2087/
+Advanced Techniques,17,Knuth Division,2200,Knuth optimization on interval DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2088/
+Advanced Techniques,18,Apples and Bananas,2100,NTT / Convolution,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2111/
+Advanced Techniques,19,One Bit Positions,2000,FFT / NTT polynomial multiplication,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2112/
+Advanced Techniques,20,Signal Processing,2000,FFT / NTT cross-correlation,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2113/
+Advanced Techniques,21,New Roads Queries,1800,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2101/
+Advanced Techniques,22,Dynamic Connectivity,2000,Divide-and-conquer on time + Rollback DSU,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2133/
+Advanced Techniques,23,Parcel Delivery,2000,Minimum-cost maximum flow (MCMF),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2121/
+Advanced Techniques,24,Task Assignment,1800,Min-cost bipartite matching / Hungarian / MCMF,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2129/
+Advanced Techniques,25,Distinct Routes II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2130/
+Sliding Window Problems,,,,,,,
+Sliding Window Problems,1,Sliding Window Sum,1100,Fixed-size sliding window sum,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3220/
+Sliding Window Problems,2,Sliding Window Minimum,1300,Monotonic deque (min queue),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3221/
+Sliding Window Problems,3,Sliding Window Xor,1200,Sliding window XOR / Prefix XOR,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3426/
+Sliding Window Problems,4,Sliding Window Or,1400,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3405/
+Sliding Window Problems,5,Sliding Window Distinct Values,1300,Frequency map + Two pointers,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3222/
+Sliding Window Problems,6,Sliding Window Mode,1500,Frequency count + Max-heap / Bucket,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3224/
+Sliding Window Problems,7,Sliding Window Mex,1500,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3219/
+Sliding Window Problems,8,Sliding Window Median,1600,Two heaps (min/max) or ordered set,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1076/
+Sliding Window Problems,9,Sliding Window Cost,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1077/
+Sliding Window Problems,10,Sliding Window Inversions,1800,Fenwick tree (BIT) over sliding window,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3223/
+Sliding Window Problems,11,Sliding Window Advertisement,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3227/
+Interactive Problems,,,,,,,
+Interactive Problems,1,Hidden Integer,1300,Binary search with queries,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3112/
+Interactive Problems,2,Hidden Permutation,1600,Binary search / Divide & conquer queries,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3139/
+Interactive Problems,3,K-th Highest Score,1800,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3305/
+Interactive Problems,4,Permuted Binary Strings,1900,Bit-query / Binary splitting deduction,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3228/
+Interactive Problems,5,Colored Chairs,2000,Parity / Binary search on circle,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3273/
+Interactive Problems,6,Inversion Sorting,2200,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3140/
+Bitwise Operations,,,,,,,
+Bitwise Operations,1,Counting Bits,1200,Bitwise pattern / Digit/bit counting,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1146/
+Bitwise Operations,2,Maximum Xor Subarray,1600,Prefix XOR + Binary trie,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1655/
+Bitwise Operations,3,Maximum Xor Subset,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3191/
+Bitwise Operations,4,Number of Subset Xors,1700,Linear XOR basis rank ( ),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3211/
+Bitwise Operations,5,K Subset Xors,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3192/
+Bitwise Operations,6,All Subarray Xors,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3233/
+Bitwise Operations,7,Xor Pyramid Peak,1600,Pascal's triangle parity / Lucas's theorem,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2419/
+Bitwise Operations,8,Xor Pyramid Diagonal,1800,Binomial parity along diagonal,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3194/
+Bitwise Operations,9,Xor Pyramid Row,1700,Binomial coefficient parity / Bitwise shifts,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3195/
+Bitwise Operations,10,SOS Bit Problem,1900,Sum-over-subsets (SOS) DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1654/
+Bitwise Operations,11,And Subset Count,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3141/
+Construction Problems,,,,,,,
+Construction Problems,1,Inverse Inversions,1400,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2214/
+Construction Problems,2,Monotone Subsequences,1500,Block construction ( blocks),Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2215/
+Construction Problems,3,Third Permutation,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3422/
+Construction Problems,4,Permutation Prime Sums,1800,Prime pairing / Cycle construction,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3423/
+Construction Problems,5,Chess Tournament,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1697/
+Construction Problems,6,Distinct Sums Grid,2000,Matrix / Grid sum construction,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3424/
+Construction Problems,7,Filling Trominos,2000,Divide-and-conquer / Base-case grid tiling,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2423/
+Construction Problems,8,Grid Path Construction,2200,Hamiltonian path / Grid snake construction,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2418/
+Advanced Graph Problems,,,,,,,
+Advanced Graph Problems,1,Nearest Shops,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3303/
+Advanced Graph Problems,2,Prüfer Code,1700,Prüfer sequence tree reconstruction,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1134/
+Advanced Graph Problems,3,Tree Traversals,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1702/
+Advanced Graph Problems,4,Course Schedule II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1757/
+Advanced Graph Problems,5,Acyclic Graph Edges,1500,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1756/
+Advanced Graph Problems,6,Strongly Connected Edges,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2177/
+Advanced Graph Problems,7,Even Outdegree Edges,1700,Spanning tree parity propagation,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2179/
+Advanced Graph Problems,8,Graph Girth,1700,BFS from each vertex for shortest cycle,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1707/
+Advanced Graph Problems,9,Fixed Length Walk Queries,2000,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3357/
+Advanced Graph Problems,10,Transfer Speeds Sum,2100,DSU / Kruskal tree / Edge contribution,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3111/
+Advanced Graph Problems,11,MST Edge Check,1700,Kruskal / Max edge on path in MST,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3407/
+Advanced Graph Problems,12,MST Edge Set Check,1900,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3408/
+Advanced Graph Problems,13,MST Edge Cost,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3409/
+Advanced Graph Problems,14,Network Breakdown,1900,Offline reverse DSU,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1677/
+Advanced Graph Problems,15,Tree Coin Collecting I,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3114/
+Advanced Graph Problems,16,Tree Coin Collecting II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3149/
+Advanced Graph Problems,17,Tree Isomorphism I,1900,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1700/
+Advanced Graph Problems,18,Tree Isomorphism II,2000,Unrooted tree center hashing,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1701/
+Advanced Graph Problems,19,Flight Route Requests,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1699/
+Advanced Graph Problems,20,Critical Cities,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1703/
+Advanced Graph Problems,21,Visiting Cities,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1203/
+Advanced Graph Problems,22,Graph Coloring,1900,Chromatic number / Graph coloring,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3308/
+Advanced Graph Problems,23,Bus Companies,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3158/
+Advanced Graph Problems,24,Split into Two Paths,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3358/
+Advanced Graph Problems,25,Network Renovation,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1704/
+Advanced Graph Problems,26,Forbidden Cities,2000,Block-cut tree dominance check,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1705/
+Advanced Graph Problems,27,Creating Offices,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1752/
+Advanced Graph Problems,28,New Flight Routes,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1685/
+Counting Problems,,,,,,,
+Counting Problems,1,Filled Subgrid Count I,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3413/
+Counting Problems,2,Filled Subgrid Count II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3414/
+Counting Problems,3,All Letter Subgrid Count I,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3415/
+Counting Problems,4,All Letter Subgrid Count II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3416/
+Counting Problems,5,Border Subgrid Count I,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3417/
+Counting Problems,6,Border Subgrid Count II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3418/
+Counting Problems,7,Raab Game II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3400/
+Counting Problems,8,Empty String,1600,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1080/
+Counting Problems,9,Permutation Inversions,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2229/
+Counting Problems,10,Counting Bishops,1800,Diagonal parity DP on chessboard,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2176/
+Counting Problems,11,Counting Sequences,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2228/
+Counting Problems,12,Grid Paths II,1800,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1078/
+Counting Problems,13,Counting Permutations,1800,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1075/
+Counting Problems,14,Grid Completion,2100,Grid counting / Inclusion-exclusion / DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2429/
+Counting Problems,15,Counting Reorders,2100,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2421/
+Counting Problems,16,Tournament Graph Distribution,2200,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3232/
+Counting Problems,17,Collecting Numbers Distribution,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3157/
+Counting Problems,18,Functional Graph Distribution,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2415/
+Additional Problems I,,,,,,,
+Additional Problems I,1,Shortest Subsequence,1500,Greedy block partition over alphabet,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1087/
+Additional Problems I,2,Distinct Values Sum,1600,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3150/
+Additional Problems I,3,Distinct Values Splits,1700,DP + Sliding window / Two pointers,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3190/
+Additional Problems I,4,Swap Game,1800,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1670/
+Additional Problems I,5,Beautiful Permutation II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3175/
+Additional Problems I,6,Multiplication Table,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2422/
+Additional Problems I,7,Bubble Sort Rounds I,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3151/
+Additional Problems I,8,Bubble Sort Rounds II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3152/
+Additional Problems I,9,Nearest Campsites I,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3306/
+Additional Problems I,10,Nearest Campsites II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3307/
+Additional Problems I,11,Advertisement,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1142/
+Additional Problems I,12,Special Substrings,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2186/
+Additional Problems I,13,Counting LCM Arrays,2000,Prime factorization / LCM DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3169/
+Additional Problems I,14,Square Subsets,2000,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3193/
+Additional Problems I,15,Subarray Sum Constraints,1800,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3294/
+Additional Problems I,16,Water Containers Moves,1900,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3213/
+Additional Problems I,17,Water Containers Queries,2100,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3214/
+Additional Problems I,18,Stack Weights,1800,Stack simulation / Monotonic / DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/2425/
+Additional Problems I,19,Maximum Average Subarrays,2000,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3301/
+Additional Problems I,20,Subsets with Fixed Average,2000,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3302/
+Additional Problems I,21,Two Array Average,2100,Binary search / Two pointers / DP,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3361/
+Additional Problems I,22,Pyramid Array,1900,Inversion / Greedy / BIT counting,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1747/
+Additional Problems I,23,Permutation Subsequence,2000,DP + Data structure / LIS variant,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/3404/
+Additional Problems I,24,Bit Inversions,1700,,Open problem,PDF estimate (unofficial),https://cses.fi/problemset/task/1188/
+Additional Problems I,25,Writing Numbers,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1086/
+Additional Problems I,26,Letter Pair Move Game,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2427/
+Additional Problems I,27,Maximum Building I,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1147/
+Additional Problems I,28,Sorting Methods,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1162/
+Additional Problems I,29,Cyclic Array,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1191/
+Additional Problems I,30,List of Sums,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2414/
+Additional Problems II,,,,,,,
+Additional Problems II,1,Bouncing Ball Steps,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3215/
+Additional Problems II,2,Bouncing Ball Cycle,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3216/
+Additional Problems II,3,Knight Moves Queries,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3218/
+Additional Problems II,4,K Subset Sums I,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3108/
+Additional Problems II,5,K Subset Sums II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3109/
+Additional Problems II,6,Increasing Array II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2132/
+Additional Problems II,7,Food Division,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1189/
+Additional Problems II,8,Swap Round Sorting,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1698/
+Additional Problems II,9,Binary Subsequences,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2430/
+Additional Problems II,10,School Excursion,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1706/
+Additional Problems II,11,Coin Grid,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1709/
+Additional Problems II,12,Grid Coloring II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3312/
+Additional Problems II,13,Programmers and Artists,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2426/
+Additional Problems II,14,Removing Digits II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2174/
+Additional Problems II,15,Coin Arrangement,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2180/
+Additional Problems II,16,Replace with Difference,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3159/
+Additional Problems II,17,Grid Puzzle I,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2432/
+Additional Problems II,18,Grid Puzzle II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2131/
+Additional Problems II,19,Bit Substrings,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2115/
+Additional Problems II,20,Reversal Sorting,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2075/
+Additional Problems II,21,Book Shop II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1159/
+Additional Problems II,22,GCD Subsets,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3161/
+Additional Problems II,23,Minimum Cost Pairs,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3402/
+Additional Problems II,24,Same Sum Subsets,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3425/
+Additional Problems II,25,Mex Grid Queries,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1157/
+Additional Problems II,26,Maximum Building II,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1148/
+Additional Problems II,27,Stick Divisions,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1161/
+Additional Problems II,28,Stick Difference,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/3401/
+Additional Problems II,29,Coding Company,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/1665/
+Additional Problems II,30,Two Stacks Sorting,,,Open problem,No reliable per-problem estimate in PDF,https://cses.fi/problemset/task/2402/
