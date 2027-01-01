@@ -188,7 +188,7 @@ export async function usage(owner: string, c?: Pick<import('pg').PoolClient, 'qu
 }
 
 /** Records that an account exists (for the admin view); writes at most once an hour per account. */
-async function touchAccount(user: User) {
+export async function touchAccount(user: User) {
   await (await db()).query(
     `INSERT INTO accounts (owner, name) VALUES ($1, $2)
      ON CONFLICT (owner) DO UPDATE SET last_seen = now(), name = excluded.name WHERE accounts.last_seen < now() - interval '1 hour'`, [user.id, user.name]);

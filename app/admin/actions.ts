@@ -1,9 +1,8 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
-import { updateSubscriptions } from '@polar-sh/sdk/2026-10/services/subscriptions';
 import { currentUser } from '@/auth';
-import { billingEnabled, polar, resyncSubscriptions, saveSubscription } from '@/lib/billing';
+import { billingEnabled, cancelNow, changeSubscription, resyncSubscriptions } from '@/lib/billing';
 import { db, isAdmin } from '@/lib/server';
 
 // Every action re-checks the admin, records what happened, and refreshes the page.
@@ -45,17 +44,16 @@ export async function linkSubscription(f: FormData) {
 
 export async function resyncAll() {
   await act('subscription.resync', null, async () => {
-    if (!billingEnabled()) throw new Error('Polar is not configured');
+    if (!billingEnabled()) throw new Error('Dodo Payments is not configured');
     return { count: await resyncSubscriptions() };
   });
 }
 
-// Changes made in Polar come back as webhooks too; saving the response here updates the page at once.
-async function update(id: string, body: Record<string, unknown>) {
-  if (!billingEnabled()) throw new Error('Polar is not configured');
-  const s = await updateSubscriptions(polar())(id, body as never);
-  await saveSubscription(s as never);
-}
-export async function cancelAtPeriodEnd(f: FormData) { const id = str(f, 'id'); await act('subscription.cancel', id, () => update(id, { cancel_at_period_end: true })); }
-export async function uncancel(f: FormData) { const id = str(f, 'id'); await act('subscription.uncancel', id, () => update(id, { cancel_at_period_end: false })); }
-export async function revokeNow(f: FormData) { const id = str(f, 'id'); await act('subscription.revoke', id, () => update(id, { revoke: true })); }
+// Changes made in Dodo come back as webhooks too; these also store the result, which updates the page at once.
+const change = (f: FormData, action: string, fn: (id: string) => Promise<unknown>) => {
+  const id = str(f, 'id');
+  return act(action, id, () => { if (!billingEnabled()) throw new Error('Dodo Payments is not configured'); return fn(id); });
+};
+export async function cancelAtPeriodEnd(f: FormData) { await change(f, 'subscription.cancel', (id) => changeSubscription(id, { cancel_at_next_billing_date: true })); }
+export async function uncancel(f: FormData) { await change(f, 'subscription.uncancel', (id) => changeSubscription(id, { cancel_at_next_billing_date: false })); }
+export async function revokeNow(f: FormData) { await change(f, 'subscription.revoke', cancelNow); }

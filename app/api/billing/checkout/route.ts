@@ -1,23 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Checkout } from '@polar-sh/nextjs';
 import { currentUser } from '@/auth';
-import { billingEnabled, planFor, polarEnvironment } from '@/lib/billing';
+import { billingEnabled, chargeable, productFor } from '@/lib/billing';
+import { createCheckout } from '@/lib/dodo';
 import { SITE } from '@/lib/plans';
+import { touchAccount } from '@/lib/server';
 
-// /api/billing/checkout?plan=monthly|yearly → Polar's hosted checkout, tied to this account's id.
+// /api/billing/checkout?plan=monthly|yearly → Dodo's hosted checkout, tied to this account by its email.
 export async function GET(req: NextRequest) {
   const plan = req.nextUrl.searchParams.get('plan') === 'yearly' ? 'yearly' : 'monthly';
   if (!billingEnabled()) return NextResponse.redirect(new URL('/pricing?billing=unavailable', req.url));
   const user = await currentUser();
   if (!user) return NextResponse.redirect(new URL(`/pricing?signin=${plan}`, req.url));
-  if ((await planFor(user.id)).source === 'subscription') return NextResponse.redirect(new URL('/api/billing/portal', req.url));
-  const url = new URL(req.url);
-  url.search = new URLSearchParams({
-    products: plan === 'yearly' ? process.env.POLAR_PRODUCT_YEARLY! : process.env.POLAR_PRODUCT_MONTHLY!,
-    external_customer_id: user.id, customer_email: user.email, customer_name: user.name,
-  }).toString();
-  return Checkout({
-    accessToken: process.env.POLAR_ACCESS_TOKEN!, environment: polarEnvironment,
-    successUrl: `${SITE.url}/app/settings?upgraded=1`, returnUrl: `${SITE.url}/pricing`,
-  })(new NextRequest(url));
+  try {
+    await touchAccount(user); // someone who signs in straight to checkout has no account row yet, and the payment links to it
+    // Includes a failed or paused subscription: fixing the card would bring it back, and they'd pay for two.
+    if ((await chargeable(user.id)).length) return NextResponse.redirect(new URL('/api/billing/portal', req.url));
+    return NextResponse.redirect(await createCheckout({
+      product: productFor(plan), email: user.email, name: user.name,
+      returnUrl: `${SITE.url}/api/billing/return`, cancelUrl: `${SITE.url}/pricing`,
+    }));
+  } catch (e) { console.error(e); return NextResponse.redirect(new URL('/pricing?billing=error', req.url)); }
 }

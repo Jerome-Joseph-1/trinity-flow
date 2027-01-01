@@ -14,6 +14,14 @@ import { ThemeChoice } from './theme';
 type Img = { key: string; size: number; created_at: string; projects: string[]; src: string };
 type StorageInfo = { projects: { id: string; name: string; size: number }[]; images: Img[]; next: string | null };
 
+/** What the billing routes report when they send someone back here (?billing=…). */
+const BILLING: Record<string, { text: string; error?: boolean }> = {
+  success: { text: 'Payment received. You’re on Pro.' },
+  pending: { text: 'Your payment is being confirmed. Pro turns on as soon as it goes through; refresh this page in a minute or two.' },
+  failed: { text: 'The payment didn’t go through. You can try again below.', error: true },
+  error: { text: 'Billing couldn’t be opened just now. Please try again in a few minutes.', error: true },
+};
+
 /** Runs an async action with a busy flag and an error message, so every button can show progress. */
 function useAction() {
   const [busy, setBusy] = useState<string | null>(null);
@@ -58,6 +66,14 @@ export function Settings({ user }: { user: User }) {
     return list;
   }
   useEffect(() => { if (user) { void refreshUsage(); void loadStorage(); } }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const url = new URL(location.href), billing = BILLING[url.searchParams.get('billing') ?? ''];
+    if (!billing) return;
+    setMessage(billing);
+    url.searchParams.delete('billing'); // so a reload doesn't repeat it
+    history.replaceState(history.state, '', url);
+  }, [setMessage]);
 
   const pickedSize = storage?.images.filter((i) => picked.includes(i.key)).reduce((n, i) => n + i.size, 0) ?? 0;
   const counter = (label: string, unit = 'images') => (done: number, total: number) => setProgress(`${label} ${done} of ${total} ${unit}…`);

@@ -5,7 +5,7 @@ import { billingEnabled, resyncSubscriptions } from '@/lib/billing';
 import { bucket, db, s3 } from '@/lib/server';
 
 // Daily housekeeping (Vercel Cron sends `Authorization: Bearer $CRON_SECRET`):
-// resync subscriptions from Polar, delete abandoned uploads and images no project has used for a day.
+// resync subscriptions from Dodo Payments, delete abandoned uploads and images no project has used for a day.
 export async function GET(req: Request) {
   const expected = Buffer.from(`Bearer ${process.env.CRON_SECRET ?? ''}`), given = Buffer.from(req.headers.get('authorization') ?? '');
   if ((process.env.CRON_SECRET ?? '').length < 16 || given.length !== expected.length || !timingSafeEqual(given, expected)) return new Response('Not found', { status: 404 });
