@@ -12,12 +12,13 @@ export function PlanButton({ plan, label, available, secondary }: { plan: 'month
 
 /** Shown when the checkout route sent someone back because they need to sign in, or billing isn't set up yet. */
 export function CheckoutNotice() {
-  const [state, setState] = useState<{ plan?: string; unavailable?: boolean }>({});
+  const [state, setState] = useState<{ plan?: string; unavailable?: boolean; error?: boolean }>({});
   useEffect(() => {
     const q = new URLSearchParams(location.search);
-    setState({ plan: q.get('signin') ?? undefined, unavailable: q.get('billing') === 'unavailable' });
+    setState({ plan: q.get('signin') ?? undefined, unavailable: q.get('billing') === 'unavailable', error: q.get('billing') === 'error' });
   }, []);
   if (state.unavailable) return <div className="banner warn" role="status">Subscriptions aren’t open yet. Everything is free in the meantime.</div>;
+  if (state.error) return <div className="banner error" role="alert">Checkout couldn’t be opened and you haven’t been charged. Please try again in a few minutes.</div>;
   if (!state.plan) return null;
   return (
     <form action={signInForCheckout} className="banner" role="status">

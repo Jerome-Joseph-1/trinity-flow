@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { currentUser } from '@/auth';
-import { billingEnabled, polarEnvironment } from '@/lib/billing';
+import { billingEnabled } from '@/lib/billing';
+import { dodoEnvironment } from '@/lib/dodo';
 import { db, isAdmin } from '@/lib/server';
 import { SubmitButton } from '../ui';
 import { cancelAtPeriodEnd, grantPro, linkSubscription, resyncAll, revokeGrant, revokeNow, uncancel } from './actions';
@@ -10,7 +11,12 @@ export const metadata: Metadata = { title: 'Admin', robots: { index: false, foll
 export const dynamic = 'force-dynamic';
 
 const d = (v: string | Date | null) => (v ? new Date(v).toISOString().slice(0, 16).replace('T', ' ') : '—');
-const money = (cents: number | null, cur: string | null) => (cents == null ? '—' : `${(cents / 100).toFixed(2)} ${(cur ?? '').toUpperCase()}`);
+// Dodo charges in local currencies, and not all have two decimals (yen has none).
+const money = (minor: number | null, cur: string | null) => {
+  if (minor == null || !cur) return '—';
+  const f = new Intl.NumberFormat('en', { style: 'currency', currency: cur, currencyDisplay: 'code' });
+  return f.format(minor / 10 ** (f.resolvedOptions().maximumFractionDigits ?? 2));
+};
 const mb = (b: number) => `${(b / 1048576).toFixed(1)} MB`;
 
 const PAGE = 50;
@@ -23,9 +29,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const pool = await db();
   const [stats, subs, unlinked, grants, events, log, heavy] = await Promise.all([
     pool.query(`SELECT (SELECT count(*) FROM accounts) AS accounts,
-      (SELECT count(*) FROM subscriptions WHERE status IN ('active','trialing')) AS active,
-      (SELECT count(*) FROM subscriptions WHERE status IN ('active','trialing') AND cancel_at_period_end) AS cancelling,
-      (SELECT count(*) FROM subscriptions WHERE status IN ('past_due','unpaid')) AS past_due,
+      (SELECT count(*) FROM subscriptions WHERE status = 'active') AS active,
+      (SELECT count(*) FROM subscriptions WHERE status = 'active' AND cancel_at_period_end) AS cancelling,
+      (SELECT count(*) FROM subscriptions WHERE status IN ('past_due','on_hold')) AS past_due,
       (SELECT count(*) FROM subscriptions WHERE canceled_at > now() - interval '30 days') AS cancelled_30d,
       (SELECT count(*) FROM grants WHERE until > now()) AS grants,
       (SELECT count(*) FROM webhook_events WHERE error IS NOT NULL AND received_at > now() - interval '7 days') AS webhook_errors,
@@ -42,7 +48,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   return (
     <main className="admin">
       <h1>Admin</h1>
-      <p className="muted">Polar: {billingEnabled() ? polarEnvironment : 'not configured'} · last webhook {d(s.last_webhook)}. Refunds and disputes are handled in the Polar dashboard.</p>
+      <p className="muted">Dodo Payments: {billingEnabled() ? dodoEnvironment() : 'not configured'} · last webhook {d(s.last_webhook)}. Refunds and disputes are handled in the Dodo Payments dashboard.</p>
 
       <div className="stats">
         {[['Accounts', s.accounts], ['Active', s.active], ['Cancelling', s.cancelling], ['Past due', s.past_due], ['Cancelled (30d)', s.cancelled_30d], ['Manual grants', s.grants], ['Webhook errors (7d)', s.webhook_errors]]
@@ -52,7 +58,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <section>
         <h2>Fix things</h2>
         <div className="admin-forms">
-          <form action={resyncAll}><p>Missed or failed webhooks? Pull every subscription from Polar again.</p><SubmitButton className="btn sec">Resync from Polar</SubmitButton></form>
+          <form action={resyncAll}><p>Missed or failed webhooks? Pull every subscription from Dodo Payments again.</p><SubmitButton className="btn sec">Resync from Dodo</SubmitButton></form>
           <form action={grantPro}>
             <p>Emergency or goodwill access: give an account Pro without a payment.</p>
             <input className="input" name="owner" placeholder="Account email" required />
@@ -91,7 +97,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               <td className="acts">
                 {r.status === 'active' && !r.cancel_at_period_end && <form action={cancelAtPeriodEnd}><input type="hidden" name="id" value={r.id} /><SubmitButton className="btn sm">Cancel at period end</SubmitButton></form>}
                 {r.cancel_at_period_end && r.status === 'active' && <form action={uncancel}><input type="hidden" name="id" value={r.id} /><SubmitButton className="btn sm">Uncancel</SubmitButton></form>}
-                {['active', 'trialing', 'past_due'].includes(r.status) && <form action={revokeNow}><input type="hidden" name="id" value={r.id} /><SubmitButton className="btn sm danger-text">Revoke now</SubmitButton></form>}
+                {['active', 'past_due', 'on_hold', 'paused'].includes(r.status) && <form action={revokeNow}><input type="hidden" name="id" value={r.id} /><SubmitButton className="btn sm danger-text">Revoke now</SubmitButton></form>}
                 <form action={linkSubscription}><input type="hidden" name="id" value={r.id} /><input className="input xs" name="owner" placeholder="Re-link to email" /><SubmitButton className="btn sm">Link</SubmitButton></form>
               </td>
             </tr>
